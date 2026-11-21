@@ -1,0 +1,14 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "공지예보 (Notice Forecast)",
+    short_name: "공지예보",
+    description: "나에게 필요한 학교 공지를 놓치지 않도록 알려주는 공지예보",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#ffffff",
+    theme_color: "#111827",
+    lang: "ko",
+  };
+}
