@@ -1,0 +1,183 @@
+"use client";
+
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import ChipGroup from "@/components/ChipGroup";
+import Select from "@/components/Select";
+import { Close } from "@/components/icons";
+import { Section, Toggle, primaryButton } from "@/components/ui";
+import { getDevice, saveSettings } from "@/lib/api";
+import { ApiError } from "@/lib/apiError";
+import { DEPARTMENTS, EXTRA_DEPARTMENTS } from "@/lib/departments";
+import { getProfile, saveProfile, toMatchFilter, type Profile } from "@/lib/profile";
+
+const NETWORK_ERROR = "저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+const GPA = ["4.0 이상", "3.5 이상", "3.0 이상", "2.5 이상", "2.0 이상", "2.0 미만"];
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="border-b border-line py-3 last:border-0">
+      <p className="mb-1 flex items-baseline justify-between text-callout font-semibold">
+        {label}
+        {hint && <span className="text-footnote font-normal text-ink-muted">{hint}</span>}
+      </p>
+      {children}
+    </div>
+  );
+}
+
+const EMPTY: Profile = {
+  dept: "",
+  extraDepts: [],
+  grade: "",
+  status: "",
+  interests: [],
+  gpa: null,
+  dorm: false,
+  intl: false,
+};
+
+export default function OnboardingForm({ children }: { children: ReactNode }) {
+  const [saved, setSaved] = useState<Profile | null>();
+
+  useEffect(() => {
+    getProfile().then(setSaved);
+  }, []);
+
+  if (saved === undefined) return null;
+  return <Form saved={saved}>{children}</Form>;
+}
+
+function Form({ saved, children }: { saved: Profile | null; children: ReactNode }) {
+  const router = useRouter();
+  const [p, setP] = useState<Profile>({ ...EMPTY, ...saved });
+  const pick = (v: string) => (v ? [v] : []);
+  const set =
+    <K extends keyof Profile>(key: K) =>
+    (value: Profile[K]) =>
+      setP((s) => ({ ...s, [key]: value }));
+  const ready = Boolean(p.dept && p.grade && p.status && p.interests.length);
+
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const { alertSettings } = await getDevice();
+      await saveSettings({ alertSettings, matchFilter: toMatchFilter(p) });
+      await saveProfile(p);
+      router.push(saved ? "/settings" : "/onboarding/notify");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : NETWORK_ERROR);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit}>
+      <section className="px-5 pt-3">
+        <Field label="학과">
+          <Select
+            label="학과"
+            placeholder="학과를 선택해 주세요"
+            options={DEPARTMENTS}
+            value={p.dept || null}
+            onChange={set("dept")}
+            className="mt-1 text-body"
+          />
+        </Field>
+        <Field label="복수·부·융합전공" hint="선택 · 최대 3개">
+          <Select
+            label="추가 전공 선택"
+            placeholder={p.extraDepts.length < 3 ? "추가 전공 선택" : "최대 3개까지 골랐어요"}
+            options={EXTRA_DEPARTMENTS.filter((d) => d !== p.dept && !p.extraDepts.includes(d))}
+            value={null}
+            disabled={p.extraDepts.length >= 3}
+            onChange={(d) => set("extraDepts")([...p.extraDepts, d])}
+            className="mt-1 text-body"
+          />
+          {p.extraDepts.length > 0 && (
+            <div role="group" aria-label="고른 추가 전공" className="mt-1 flex flex-wrap gap-x-2">
+              {p.extraDepts.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed
+                  aria-label={`${d} 빼기`}
+                  onClick={() => set("extraDepts")(p.extraDepts.filter((x) => x !== d))}
+                  className="flex h-tap items-center text-callout"
+                >
+                  <span className="flex h-8.5 items-center gap-1 rounded-full border-[1.5px] border-brand bg-brand-soft pr-2.5 pl-3.5 font-bold text-brand-text">
+                    {d}
+                    <Close size={14} strokeWidth={2.6} />
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </Field>
+        <Field label="학년">
+          <ChipGroup
+            label="학년"
+            options={["1학년", "2학년", "3학년", "4학년"]}
+            defaultValue={pick(p.grade)}
+            onChange={([v = ""]) => set("grade")(v)}
+          />
+        </Field>
+        <Field label="학적">
+          <ChipGroup
+            label="학적"
+            options={["재학", "휴학", "복학 예정"]}
+            defaultValue={pick(p.status)}
+            onChange={([v = ""]) => set("status")(v)}
+          />
+        </Field>
+        <Field label="관심 영역" hint="중복 선택 가능">
+          <ChipGroup
+            label="관심 영역"
+            multiple
+            options={["학사", "장학", "기숙사", "비교과", "진로·취업"]}
+            defaultValue={p.interests}
+            onChange={set("interests")}
+          />
+        </Field>
+      </section>
+
+      <Section
+        title="더 정확하게 (선택)"
+        desc="입력하지 않으면 해당 조건이 있는 공지는 '조건부'로 보여요."
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-line py-3.5 text-body">
+          직전 학기 평점
+          <Select
+            label="직전 학기 평점"
+            options={GPA}
+            rows={3}
+            value={p.gpa}
+            onChange={set("gpa")}
+            className="w-36 text-callout"
+          />
+        </div>
+        <Toggle label="기숙사생" on={p.dorm} onChange={set("dorm")} />
+        <Toggle label="외국인 유학생" on={p.intl} onChange={set("intl")} />
+      </Section>
+
+      {children}
+
+      <div className="mt-5 border-t border-line px-5 pt-4 pb-7">
+        {error && (
+          <p role="alert" className="mb-3 text-center text-footnote text-warning-text">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={!ready || busy} className={primaryButton}>
+          {busy ? "저장하는 중…" : saved ? "저장" : "다음"}
+        </button>
+      </div>
+    </form>
+  );
+}

@@ -1,20 +1,35 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "공지예보 (Notice Forecast)",
-  description: "맞춤형 공지 알림 서비스 공지예보",
+  title: { default: "공지예보", template: "%s | 공지예보" },
+  description: "놓치기 쉬운 공지를 미리 알려주는 AI 공지 예보 서비스",
+  applicationName: "공지예보",
+  appleWebApp: { capable: true, title: "공지예보", statusBarStyle: "default" },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#2563eb",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko">
-      <body className="antialiased">{children}</body>
+    <html lang="ko" className="h-full antialiased">
+      <body className="min-h-full sm:bg-surface-200">
+        <div className="relative mx-auto min-h-dvh bg-surface-000 sm:max-w-phone sm:shadow-(--shadow-pop)">
+          {children}
+        </div>
+        <ServiceWorkerRegister />
+      </body>
     </html>
   );
 }
