@@ -159,6 +159,12 @@ function Readable(n: ReadableDetail) {
           </Section>
         )}
 
+        {n.contact && (
+          <Section title="문의처">
+            <p className="text-body leading-6">{n.contact}</p>
+          </Section>
+        )}
+
         <section className="px-5 pt-7">
           <p className="text-footnote leading-5 text-ink-muted">
             출처: {n.source}

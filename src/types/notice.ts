@@ -48,6 +48,7 @@ export interface ReadableDetail extends DetailBase {
   verdict?: Verdict;
   summary?: string;
   howToApply?: string;
+  contact?: string;
   due?: string;
   deadline?: string;
   deadlineAt?: string;

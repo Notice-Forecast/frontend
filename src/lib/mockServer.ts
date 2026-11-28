@@ -13,6 +13,7 @@ import type {
   StatusEntry,
 } from "@/types/api";
 import { ApiError } from "./apiError";
+import { DEPARTMENTS } from "./departments";
 
 const KEY = "gongji:mock-server:v2";
 
@@ -302,6 +303,9 @@ export async function mockRequest<T>(
   });
 
   if (method === "GET" && path === "/devices/me") return me() as T;
+
+  if (method === "GET" && path === "/departments")
+    return { items: DEPARTMENTS.map((name) => ({ name })) } as T;
 
   if (method === "GET" && path === "/forecasts") {
     const following: ForecastFollow[] = Object.entries(device.follows ?? FOLLOWS).map(

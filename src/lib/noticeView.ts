@@ -167,6 +167,7 @@ export function toDetail(n: Notice, profile: Profile): NoticeDetail {
     verdict: card.forStudents === false ? "ineligible" : verdict,
     summary: card.summary,
     howToApply: card.howToApply || undefined,
+    contact: card.contact || undefined,
     due: n.deadlineAt ? due(n.deadlineAt) : undefined,
     deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
     deadlineAt: n.deadlineAt ?? undefined,
