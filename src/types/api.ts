@@ -1,5 +1,6 @@
 export type Category =
   "ACADEMIC" | "SCHOLARSHIP" | "CAREER" | "EVENT" | "DORM" | "GENERAL" | "DEPARTMENT";
+export type Topic = "ACADEMIC" | "SCHOLARSHIP" | "DORM" | "EVENT" | "CAREER" | "GENERAL";
 export type ConditionField =
   | "GRADE"
   | "DEPARTMENT"
@@ -73,6 +74,8 @@ export interface Notice {
     extractedAt: string | null;
   };
   card: Card | null;
+  topic?: Topic | null;
+  pastRounds?: { title: string; posted?: string; postedAt?: string }[];
   changeSummary: string | null;
   changes: Change[];
   myStatus: MyStatus | null;
@@ -84,6 +87,7 @@ export interface NoticeListItem {
   department: string | null;
   sourceName: string;
   category: Category | null;
+  topic?: Topic | null;
   postedAt: string;
   deadlineAt: string | null;
   revision: number;

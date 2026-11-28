@@ -1,11 +1,11 @@
-import type { Category, Notice, NoticeListItem } from "@/types/api";
+import type { Notice, NoticeListItem, Topic } from "@/types/api";
 import type { DismissedNotice, HiddenNotice, Match, NoticeDetail, NoticeRow } from "@/types/notice";
 import { dateTime, due, isPast, monthDay, stamp, toTime, withinHours } from "./dates";
 import { CHECK_HINT, judge, type Verdict } from "./judge";
 import type { Kind } from "./kind";
 import type { Profile } from "./profile";
 
-const INTEREST: Partial<Record<Category, string>> = {
+const INTEREST: Partial<Record<Topic, string>> = {
   ACADEMIC: "학사",
   SCHOLARSHIP: "장학",
   DORM: "기숙사",
@@ -66,7 +66,8 @@ function matchOf(n: NoticeListItem, verdict: Verdict, profile: Profile, hint?: s
     return "needsOriginal";
   if (n.extractionStatus === "PENDING") return { reference: "AI 정리 중" };
   if (!n.conditions.length) {
-    const interest = n.category && INTEREST[n.category];
+    const topic = n.topic ?? (n.category as Topic | null);
+    const interest = topic && INTEREST[topic];
     return { reference: interest && profile.interests.includes(interest) ? "관심 영역" : "안내" };
   }
   if (verdict === "conditional") return { conditional: hint ?? "확인 필요" };
@@ -147,7 +148,10 @@ export function toDetail(n: Notice, profile: Profile): NoticeDetail {
       postedDay: monthDay(n.postedAt, true),
       deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
       reason: UNREADABLE[n.extraction.reason ?? n.extraction.status] ?? UNREADABLE.IMAGE_ONLY,
-      similar: [],
+      similar: (n.pastRounds ?? []).slice(0, 3).map((r) => {
+        const posted = r.posted ?? r.postedAt;
+        return { title: r.title, date: posted ? monthDay(posted) : "" };
+      }),
     };
   }
 
