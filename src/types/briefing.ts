@@ -19,15 +19,22 @@ export interface ForecastCard {
 export interface WeekItem {
   day: string;
   kind: Kind;
+  note?: string;
   title: string;
   bar: [start: number, width: number];
   hot?: boolean;
   due: string;
+  href?: string;
 }
 
 export interface DoneItem {
   title: string;
   date: string;
+}
+
+export interface Clash {
+  label: string;
+  titles: string[];
 }
 
 export interface Briefing {
@@ -37,6 +44,7 @@ export interface Briefing {
   summary: string;
   alert?: AlertCard;
   done?: DoneItem[];
-  forecast: ForecastCard;
+  forecast?: ForecastCard;
   week?: { title: string; items: WeekItem[] };
+  clash?: Clash;
 }

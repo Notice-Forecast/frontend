@@ -1,11 +1,5 @@
-import RequireProfile from "@/components/RequireProfile";
-import HomeScreen from "@/components/home/HomeScreen";
-import { briefings } from "@/lib/mock";
+import LiveHome from "@/components/home/LiveHome";
 
 export default function Home() {
-  return (
-    <RequireProfile>
-      <HomeScreen briefing={briefings.storm} />
-    </RequireProfile>
-  );
+  return <LiveHome />;
 }

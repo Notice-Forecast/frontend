@@ -159,6 +159,7 @@ export function toDetail(n: Notice, profile: Profile): NoticeDetail {
     ...base,
     kind: kindOf(n, verdict),
     planned: n.myStatus === "PLANNED",
+    simulated: n.isSimulated,
     verdict: card.forStudents === false ? "ineligible" : verdict,
     summary: card.summary,
     howToApply: card.howToApply || undefined,

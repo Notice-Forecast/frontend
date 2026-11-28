@@ -44,6 +44,7 @@ interface DetailBase {
 export interface ReadableDetail extends DetailBase {
   unreadable?: false;
   planned?: boolean;
+  simulated?: boolean;
   verdict?: Verdict;
   summary?: string;
   howToApply?: string;

@@ -1,0 +1,54 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { getAllNotices, getNotice } from "@/lib/api";
+import { buildBriefing, needsDetail } from "@/lib/briefing";
+import { getProfile } from "@/lib/profile";
+import type { Briefing } from "@/types/briefing";
+import HomeScreen from "./HomeScreen";
+
+async function load() {
+  const profile = await getProfile();
+  if (!profile) return null;
+  const [open, applied] = await Promise.all([
+    getAllNotices(),
+    getAllNotices({ myStatus: "APPLIED", openOnly: false }),
+  ]);
+  const details = await Promise.all(
+    open
+      .filter((n) => needsDetail(n, profile))
+      .slice(0, 12)
+      .map((n) => getNotice(n.id).catch(() => null))
+  );
+  return buildBriefing(
+    open,
+    details.filter((d) => d !== null),
+    applied,
+    profile
+  );
+}
+
+export default function LiveHome() {
+  const router = useRouter();
+  const [briefing, setBriefing] = useState<Briefing>();
+  const [failed, setFailed] = useState(false);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    load()
+      .then((b) => (b ? setBriefing(b) : router.replace("/onboarding")))
+      .catch(() => setFailed(true));
+  }, [router, version]);
+
+  return (
+    <HomeScreen
+      briefing={briefing}
+      failed={failed}
+      onRetry={() => {
+        setFailed(false);
+        setVersion((v) => v + 1);
+      }}
+    />
+  );
+}
