@@ -1,38 +1,41 @@
-import { createEvent, type EventAttributes } from "ics";
+import { createEvents, type DateArray, type EventAttributes } from "ics";
 
-export interface CalendarNoticeInput {
+export interface CalendarItem {
+  uid: string;
   title: string;
-  description?: string;
+  at: string;
+  allDay: boolean;
   url?: string;
-  startDate: Date;
 }
 
-/**
- * 공지 일정을 .ics 문자열로 생성합니다.
- */
-export function buildNoticeIcs(input: CalendarNoticeInput): Promise<string> {
-  const { startDate, title, description, url } = input;
-  const event: EventAttributes = {
-    title,
-    description,
-    url,
-    start: [
-      startDate.getFullYear(),
-      startDate.getMonth() + 1,
-      startDate.getDate(),
-      startDate.getHours(),
-      startDate.getMinutes(),
-    ],
-    duration: { hours: 1 },
-  };
+const toDateArray = (at: string, allDay: boolean): DateArray => {
+  if (allDay) {
+    const [y, m, d] = at.slice(0, 10).split("-").map(Number);
+    return [y, m, d];
+  }
+  const d = new Date(at);
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes()];
+};
 
-  return new Promise((resolve, reject) => {
-    createEvent(event, (error, value) => {
-      if (error || !value) {
-        reject(error ?? new Error("Failed to generate ICS event"));
-        return;
-      }
-      resolve(value);
-    });
-  });
+const toEvent = ({ uid, title, at, allDay, url }: CalendarItem): EventAttributes => ({
+  uid: `${uid}@gongji-yebo`,
+  title,
+  url,
+  start: toDateArray(at, allDay),
+  duration: allDay ? { days: 1 } : { hours: 1 },
+  alarms: allDay
+    ? []
+    : [{ action: "display", description: title, trigger: { days: 1, before: true } }],
+});
+
+export function downloadIcs(items: CalendarItem[], filename: string) {
+  const { error, value } = createEvents(items.map(toEvent));
+  if (error || !value) throw error ?? new Error("ics 생성 실패");
+
+  const href = URL.createObjectURL(new Blob([value], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(href);
 }

@@ -6,9 +6,21 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "공지예보",
     description: "나에게 필요한 학교 공지를 놓치지 않도록 알려주는 공지예보",
     start_url: "/",
+    scope: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#111827",
+    orientation: "portrait",
     lang: "ko",
+    background_color: "#ffffff",
+    theme_color: "#2563eb",
+    icons: [
+      { src: "/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icon-512x512.png", sizes: "512x512", type: "image/png" },
+      {
+        src: "/icon-maskable-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+    ],
   };
 }

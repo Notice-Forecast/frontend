@@ -1,0 +1,161 @@
+import Link from "next/link";
+import Logo from "@/components/Logo";
+import Sky from "@/components/Sky";
+import TabBar from "@/components/TabBar";
+import WeatherIcon, { WeatherDefs } from "@/components/WeatherIcon";
+import { Alert as AlertIcon, Bell, Check, Rays } from "@/components/icons";
+import { KIND_LABEL, SKY_OF, isUrgent } from "@/lib/kind";
+import type { AlertCard, Briefing, DoneItem, ForecastCard, WeekItem } from "@/types/briefing";
+
+const cardHead = "mb-3.5 flex items-center gap-1.5 border-b border-line pb-3 text-module-label";
+
+function TodayCard({ kind, title, body, meta, href }: AlertCard) {
+  return (
+    <Link href={href} className="glass block rounded-lg px-5 pt-4 pb-5 text-ink">
+      <p className={`${cardHead} ${isUrgent(kind) ? "text-warning-text" : "text-caution"}`}>
+        {isUrgent(kind) ? (
+          <AlertIcon size={14} />
+        ) : (
+          <span className="size-2 rounded-full bg-caution" />
+        )}
+        {KIND_LABEL[kind]}
+      </p>
+      <h2 className="text-headline">{title}</h2>
+      <p className="mt-1.5 text-callout">{body}</p>
+      <p className="mt-3 text-footnote text-ink-muted">{meta}</p>
+    </Link>
+  );
+}
+
+function ForecastPreview({ category, range, body, meta, href }: ForecastCard) {
+  return (
+    <Link href={href} className="glass block rounded-lg px-5 pt-4 pb-5 text-ink">
+      <p className={`${cardHead} text-brand-text`}>
+        <Rays size={14} />
+        예보 · {category}
+      </p>
+      <p className="text-[44px] leading-12 font-light tracking-[-0.03em] tabular-nums">{range}</p>
+      <p className="mt-2 text-callout">{body}</p>
+      <p className="mt-1.5 text-footnote text-ink-muted">{meta}</p>
+    </Link>
+  );
+}
+
+function RangeBar({ kind, bar: [start, width], hot }: WeekItem) {
+  const fill =
+    kind === "forecast"
+      ? "ring-[1.5px] ring-ink/75 ring-inset"
+      : hot
+        ? "bg-linear-to-r from-caution to-warning"
+        : "bg-ink/75";
+  return (
+    <span className="relative h-1.5 rounded-full bg-surface-200 shadow-(--shadow-inset)">
+      <span
+        className={`absolute inset-y-0 rounded-full ${fill}`}
+        style={{ left: `${start}%`, width: `${width}%` }}
+      />
+      <span className="absolute -top-0.75 left-[6%] size-3 rounded-full bg-today shadow-[0_0_0_2px_var(--color-sky-bottom),0_1px_4px_rgba(0,0,0,0.35)]" />
+    </span>
+  );
+}
+
+function Week({ title, items }: { title: string; items: WeekItem[] }) {
+  return (
+    <article className="glass rounded-lg px-5 pt-4 pb-2">
+      <p className="mb-0.5 border-b border-line pb-3 text-module-label text-ink-muted">{title}</p>
+      {items.map((item) => (
+        <div
+          key={item.title}
+          className="grid min-h-14.5 grid-cols-[28px_34px_1fr_76px_44px] items-center border-b border-line text-callout last:border-0"
+        >
+          <span className="font-semibold">{item.day}</span>
+          <WeatherIcon kind={item.kind} />
+          <span>
+            <span className="block">{item.title}</span>
+            <span className="mt-px block text-caption font-semibold text-ink-muted">
+              {KIND_LABEL[item.kind]}
+            </span>
+          </span>
+          <RangeBar {...item} />
+          <span
+            className={`text-right tabular-nums ${
+              isUrgent(item.kind)
+                ? "font-semibold text-warning-text"
+                : item.kind === "forecast"
+                  ? "text-brand-text"
+                  : ""
+            } ${item.due === "오늘" ? "font-semibold" : ""}`}
+          >
+            {item.due}
+          </span>
+        </div>
+      ))}
+    </article>
+  );
+}
+
+function Done({ items }: { items: DoneItem[] }) {
+  return (
+    <article className="glass rounded-lg px-5 pt-4 pb-2">
+      <p className="mb-0.5 border-b border-line pb-3 text-module-label text-ink-muted">
+        이번 주 끝낸 신청
+      </p>
+      {items.map(({ title, date }) => (
+        <div
+          key={title}
+          className="grid min-h-13 grid-cols-[28px_1fr_auto] items-center gap-2 border-b border-line text-callout last:border-0"
+        >
+          <span className="grid size-5.5 place-items-center rounded-full bg-today text-sky-top">
+            <Check size={14} strokeWidth={3} />
+          </span>
+          {title}
+          <span className="text-footnote text-ink-muted tabular-nums">{date} 완료</span>
+        </div>
+      ))}
+    </article>
+  );
+}
+
+export default function HomeScreen({ briefing }: { briefing: Briefing }) {
+  const { status, statusCount, count, summary, alert, done, forecast, week } = briefing;
+  const sky = SKY_OF[status] ?? "clear";
+
+  return (
+    <div data-theme={sky} className="relative min-h-dvh pb-32 text-ink">
+      <Sky sky={sky} />
+      <WeatherDefs />
+      <div className="relative mx-auto max-w-content">
+        <header className="flex h-14 items-center justify-between pt-3 pr-4 pl-5">
+          <Logo />
+          <Link
+            href="/settings"
+            aria-label="알림 설정"
+            className="grid size-tap place-items-center rounded-md bg-surface-200 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+          >
+            <Bell />
+          </Link>
+        </header>
+
+        <section className="px-4 py-10 text-center">
+          <p className="inline-flex items-center gap-2 text-hero-condition font-semibold">
+            <WeatherIcon kind={status} size={30} />
+            {KIND_LABEL[status]} {statusCount}
+          </p>
+          <p className="mt-2 text-hero-number tabular-nums [text-shadow:0_4px_24px_rgba(0,0,0,0.18)]">
+            {count}
+          </p>
+          <p className="mt-1.5 text-hero-condition">오늘 시작할 일</p>
+          <p className="mt-1.5 text-headline font-medium text-ink-muted">{summary}</p>
+        </section>
+
+        <main className="flex flex-col gap-4 px-4">
+          {alert && <TodayCard {...alert} />}
+          {done && <Done items={done} />}
+          <ForecastPreview {...forecast} />
+          {week && <Week {...week} />}
+        </main>
+      </div>
+      <TabBar current="today" />
+    </div>
+  );
+}

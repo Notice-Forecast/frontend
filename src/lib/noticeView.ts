@@ -1,0 +1,193 @@
+import type { Category, Notice, NoticeListItem } from "@/types/api";
+import type { DismissedNotice, HiddenNotice, Match, NoticeDetail, NoticeRow } from "@/types/notice";
+import { dateTime, due, isPast, monthDay, stamp, toTime, withinHours } from "./dates";
+import { CHECK_HINT, judge, type Verdict } from "./judge";
+import type { Kind } from "./kind";
+import type { Profile } from "./profile";
+
+const INTEREST: Partial<Record<Category, string>> = {
+  ACADEMIC: "학사",
+  SCHOLARSHIP: "장학",
+  DORM: "기숙사",
+  EVENT: "비교과",
+  CAREER: "진로·취업",
+};
+
+const FIELD: Record<string, string> = {
+  APPLY_START: "신청 시작",
+  APPLY_END: "신청 마감",
+  PREP_START: "준비 시작",
+  DOCUMENT: "서류 준비",
+  EVENT: "일정",
+  CONDITIONS: "자격 조건",
+  DOCUMENTS: "제출 서류",
+};
+
+const UNREADABLE: Record<string, { title: string; body: string }> = {
+  IMAGE_ONLY: {
+    title: "본문이 이미지라 내용을 읽지 못했어요",
+    body: "학교 홈페이지의 본문 이미지는 자동으로 가져올 수 없어요. 대상과 마감은 원문에서 직접 확인해 주세요.",
+  },
+  ATTACHMENT_UNREADABLE: {
+    title: "첨부파일을 읽지 못했어요",
+    body: "중요한 내용이 첨부파일에 있는데 열 수 없는 형식이에요. 대상과 마감은 원문 첨부에서 직접 확인해 주세요.",
+  },
+  ROSTER: {
+    title: "명단 발표 공지예요",
+    body: "합격자·선정자 명단 공지라 따로 정리하지 않았어요. 원문에서 이름을 확인해 주세요.",
+  },
+  VALIDATION_FAILED: {
+    title: "AI가 정리한 내용이 원문과 달라 보여요",
+    body: "날짜나 조건이 원문과 맞지 않아 정리 결과를 보여 드리지 않아요. 원문에서 직접 확인해 주세요.",
+  },
+  PENDING: {
+    title: "AI가 아직 공지를 정리하고 있어요",
+    body: "보통 몇 분 안에 끝나요. 급하다면 원문에서 먼저 확인해 주세요.",
+  },
+};
+
+const dept = (n: Pick<Notice, "department" | "sourceName">) => n.department ?? n.sourceName;
+
+const asDate = (value: string | null) =>
+  value && /^\d{4}-\d{2}-\d{2}/.test(value) ? dateTime(value) : (value ?? "없음");
+
+function kindOf(n: NoticeListItem | Notice, verdict: Verdict): Kind {
+  const planned = n.myStatus === "PLANNED";
+  if (n.deadlineAt && withinHours(n.deadlineAt, 24) && (planned || verdict === "eligible"))
+    return "deadline";
+  if (n.changeSummary) return "changed";
+  if ("isNew" in n ? n.isNew : Date.now() - toTime(n.postedAt) < 48 * 3600_000) return "new";
+  return "ref";
+}
+
+function matchOf(n: NoticeListItem, verdict: Verdict, profile: Profile, hint?: string): Match {
+  if (n.myStatus === "PLANNED") return "planned";
+  if (n.extractionStatus === "NEEDS_ORIGINAL" || n.extractionStatus === "FAILED")
+    return "needsOriginal";
+  if (n.extractionStatus === "PENDING") return { reference: "AI 정리 중" };
+  if (!n.conditions.length) {
+    const interest = n.category && INTEREST[n.category];
+    return { reference: interest && profile.interests.includes(interest) ? "관심 영역" : "안내" };
+  }
+  if (verdict === "conditional") return { conditional: hint ?? "확인 필요" };
+  return "eligible";
+}
+
+const hiddenReason = (label: string) =>
+  label.endsWith("제외") ? `${label} 공지` : `${label} 대상`;
+
+export function sortNotices(items: NoticeListItem[], profile: Profile) {
+  const rows: NoticeRow[] = [];
+  const hidden: HiddenNotice[] = [];
+  const dismissed: DismissedNotice[] = [];
+
+  for (const n of items) {
+    if (n.myStatus === "DISMISSED") {
+      dismissed.push({
+        id: n.id,
+        title: n.title,
+        dept: dept(n),
+        posted: monthDay(n.postedAt),
+        dismissed: n.myStatusUpdatedAt ? monthDay(n.myStatusUpdatedAt) : "",
+      });
+      continue;
+    }
+    const { verdict, results } = judge(n.conditions, profile);
+    if (n.myStatus !== "PLANNED" && n.myStatus !== "APPLIED") {
+      if (n.forStudents === false) {
+        hidden.push({ id: n.id, title: n.title, by: "기타", reason: "학생 대상 공지가 아니에요" });
+        continue;
+      }
+      if (verdict === "ineligible") {
+        const unmet = results.find((r) => r.state === "unmet")!;
+        hidden.push({ id: n.id, title: n.title, by: unmet.by, reason: hiddenReason(unmet.label) });
+        continue;
+      }
+    }
+    const check = results.find((r) => r.state === "check");
+    const kind = kindOf(n, verdict);
+    rows.push({
+      id: n.id,
+      kind,
+      title: n.title,
+      dept: dept(n),
+      deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
+      posted: monthDay(n.postedAt),
+      due: n.deadlineAt ? due(n.deadlineAt) : undefined,
+      match: matchOf(n, verdict, profile, check && (CHECK_HINT[check.field] ?? check.label)),
+      href: `/notices/${n.id}`,
+    });
+  }
+
+  const rank = (r: NoticeRow) => ["deadline", "changed"].indexOf(r.kind) + 1 || 3;
+  const deadlineOf = (id: number) => {
+    const at = items.find((n) => n.id === id)?.deadlineAt;
+    return at ? toTime(at) : Infinity;
+  };
+  rows.sort((a, b) => rank(a) - rank(b) || deadlineOf(a.id) - deadlineOf(b.id));
+
+  return { rows, hidden, dismissed };
+}
+
+export function toDetail(n: Notice, profile: Profile): NoticeDetail {
+  const base = {
+    id: n.id,
+    title: n.title,
+    dept: dept(n),
+    posted: monthDay(n.postedAt),
+    source: `${n.sourceName}${n.department ? ` ${n.department}` : ""} 공지`,
+    url: n.sourceUrl,
+  };
+
+  if (n.extraction.status !== "DONE" || !n.card) {
+    return {
+      ...base,
+      unreadable: true,
+      kind: "ref",
+      postedDay: monthDay(n.postedAt, true),
+      deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
+      reason: UNREADABLE[n.extraction.reason ?? n.extraction.status] ?? UNREADABLE.IMAGE_ONLY,
+      similar: [],
+    };
+  }
+
+  const { card } = n;
+  const { verdict, results } = judge(card.conditions, profile);
+  const changed = n.changes.length > 0;
+
+  return {
+    ...base,
+    kind: kindOf(n, verdict),
+    planned: n.myStatus === "PLANNED",
+    verdict: card.forStudents === false ? "ineligible" : verdict,
+    summary: card.summary,
+    howToApply: card.howToApply || undefined,
+    due: n.deadlineAt ? due(n.deadlineAt) : undefined,
+    deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
+    deadlineAt: n.deadlineAt ?? undefined,
+    revised: changed ? stamp(n.updatedAt) : undefined,
+    changes: changed
+      ? n.changes.map((c) => ({
+          at: stamp(c.changedAt),
+          summary: n.changeSummary ?? `${FIELD[c.field] ?? "내용"}이 바뀌었어요.`,
+          field: FIELD[c.field] ?? c.field,
+          before: asDate(c.before),
+          after: asDate(c.after),
+          note: "바뀐 항목만 골라 알려 드려요.",
+          simulated: n.isSimulated,
+        }))
+      : undefined,
+    conditions: results,
+    schedule: [...card.schedule]
+      .sort((a, b) => toTime(a.at) - toTime(b.at))
+      .map((s) => ({
+        date: monthDay(s.at),
+        task: s.label,
+        due: due(s.at),
+        done: isPast(s.at),
+      })),
+    checklist: card.documents.length
+      ? card.documents.map((d) => ({ label: d.note ? `${d.name} (${d.note})` : d.name }))
+      : undefined,
+  };
+}
