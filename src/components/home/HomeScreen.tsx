@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import Sky from "@/components/Sky";
-import TabBar from "@/components/TabBar";
+import { NavTheme } from "@/components/TabBar";
 import WeatherIcon, { WeatherDefs } from "@/components/WeatherIcon";
 import { Alert as AlertIcon, Bell, Check, Rays } from "@/components/icons";
 import { KIND_LABEL, SKY_OF, isUrgent } from "@/lib/kind";
@@ -198,7 +198,7 @@ export default function HomeScreen({ briefing, failed, onRetry }: Props) {
           <Loading />
         )}
       </div>
-      <TabBar current="today" />
+      <NavTheme sky={sky} />
     </div>
   );
 }

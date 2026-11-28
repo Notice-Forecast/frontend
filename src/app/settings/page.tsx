@@ -1,4 +1,3 @@
-import TabBar from "@/components/TabBar";
 import { Section } from "@/components/ui";
 import AlertSettings from "./AlertSettings";
 import IcsButton from "./IcsButton";
@@ -24,7 +23,6 @@ export default function SettingsPage() {
         <ProfileRows />
       </Section>
 
-      <TabBar current="me" />
     </main>
   );
 }

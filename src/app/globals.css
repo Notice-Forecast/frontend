@@ -6,8 +6,14 @@
 }
 
 :root {
-  --nav: rgba(255, 255, 255, 0.78);
+  --nav: rgba(255, 255, 255, 0.92);
   --nav-active: rgba(34, 40, 49, 0.08);
+  --nav-fade: var(--color-surface-000);
+  --nav-glass: rgba(255, 255, 255, 0.6);
+}
+[data-theme] {
+  --nav-fade: transparent;
+  --nav-glass: rgba(255, 255, 255, 0.2);
 }
 [data-theme="storm"] {
   --nav: rgba(20, 23, 30, 0.72);

@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2563eb"/>
-  <path fill="#ffffff" d="M256 104c-17 0-30 13-30 30v9c-58 13-98 64-98 124v66l-30 38c-7 9-1 21 10 21h296c11 0 17-12 10-21l-30-38v-66c0-60-40-111-98-124v-9c0-17-13-30-30-30z"/>
-  <path fill="#ffffff" d="M210 412a46 46 0 0 0 92 0z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17468f"/><stop offset="1" stop-color="#2f66ae"/></linearGradient>
+<radialGradient id="sun" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffcc4d"/><stop offset=".5" stop-color="#f2b01e"/><stop offset="1" stop-color="#d68400"/></radialGradient>
+<linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6f0"/></linearGradient>
+</defs><rect width="64" height="64" rx="14" fill="url(#sky)"/><circle cx="45" cy="19" r="10" fill="url(#sun)"/>
+<g transform="translate(4 9) scale(1.75)"><path d="M8 25.5h15a6 6 0 0 0 .6-11.97A8 8 0 0 0 8.7 13.4 6 6 0 0 0 8 25.5z" fill="url(#cloud)"/><rect x="14.3" y="12.6" width="3.4" height="7" rx="1.7" fill="#17468f"/><circle cx="16" cy="22.6" r="1.8" fill="#17468f"/></g></svg>

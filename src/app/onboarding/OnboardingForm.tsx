@@ -89,8 +89,8 @@ function Form({
       router.push(saved ? "/settings" : "/onboarding/notify");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : NETWORK_ERROR);
-      setBusy(false);
     }
+    setBusy(false);
   };
 
   return (
