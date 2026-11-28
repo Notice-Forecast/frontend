@@ -44,6 +44,7 @@ export interface Card {
   schedule: ScheduleItem[];
   documents: { name: string; type?: DocumentType; note?: string }[];
   howToApply: string;
+  contact?: string | null;
 }
 
 export interface Change {

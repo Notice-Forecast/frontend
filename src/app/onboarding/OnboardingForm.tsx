@@ -6,9 +6,9 @@ import ChipGroup from "@/components/ChipGroup";
 import Select from "@/components/Select";
 import { Close } from "@/components/icons";
 import { Section, Toggle, primaryButton } from "@/components/ui";
-import { getDevice, saveSettings } from "@/lib/api";
+import { getDepartments, getDevice, saveSettings } from "@/lib/api";
 import { ApiError } from "@/lib/apiError";
-import { DEPARTMENTS, EXTRA_DEPARTMENTS } from "@/lib/departments";
+import { DEPARTMENTS } from "@/lib/departments";
 import { getProfile, saveProfile, toMatchFilter, type Profile } from "@/lib/profile";
 
 const NETWORK_ERROR = "저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
@@ -39,16 +39,32 @@ const EMPTY: Profile = {
 
 export default function OnboardingForm({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState<Profile | null>();
+  const [depts, setDepts] = useState(DEPARTMENTS);
 
   useEffect(() => {
     getProfile().then(setSaved);
+    getDepartments()
+      .then((list) => list.length && setDepts(list))
+      .catch(() => {});
   }, []);
 
   if (saved === undefined) return null;
-  return <Form saved={saved}>{children}</Form>;
+  return (
+    <Form saved={saved} depts={depts}>
+      {children}
+    </Form>
+  );
 }
 
-function Form({ saved, children }: { saved: Profile | null; children: ReactNode }) {
+function Form({
+  saved,
+  depts,
+  children,
+}: {
+  saved: Profile | null;
+  depts: string[];
+  children: ReactNode;
+}) {
   const router = useRouter();
   const [p, setP] = useState<Profile>({ ...EMPTY, ...saved });
   const pick = (v: string) => (v ? [v] : []);
@@ -84,7 +100,7 @@ function Form({ saved, children }: { saved: Profile | null; children: ReactNode 
           <Select
             label="학과"
             placeholder="학과를 선택해 주세요"
-            options={DEPARTMENTS}
+            options={depts}
             value={p.dept || null}
             onChange={set("dept")}
             className="mt-1 text-body"
@@ -94,7 +110,7 @@ function Form({ saved, children }: { saved: Profile | null; children: ReactNode 
           <Select
             label="추가 전공 선택"
             placeholder={p.extraDepts.length < 3 ? "추가 전공 선택" : "최대 3개까지 골랐어요"}
-            options={EXTRA_DEPARTMENTS.filter((d) => d !== p.dept && !p.extraDepts.includes(d))}
+            options={depts.filter((d) => d !== p.dept && !p.extraDepts.includes(d))}
             value={null}
             disabled={p.extraDepts.length >= 3}
             onChange={(d) => set("extraDepts")([...p.extraDepts, d])}

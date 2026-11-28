@@ -93,13 +93,13 @@ function evaluate(rule: Rule, profile: Profile): Pick<ConditionResult, "state" |
       return { state: state(ok), by: "학년" };
     }
     case "DEPARTMENT": {
-      if (op === "NOT_IN")
+      if (op === "NOT_IN") {
+        if (values.includes(filter.department)) return { state: "unmet", by: "학과" };
         return {
-          state: state(
-            ![filter.department, ...filter.extraDepartments].some((d) => values.includes(d))
-          ),
+          state: filter.extraDepartments.some((d) => values.includes(d)) ? "check" : "met",
           by: "학과",
         };
+      }
       if (values.includes(filter.department)) return { state: "met", by: "학과" };
       return {
         state: filter.extraDepartments.some((d) => values.includes(d)) ? "check" : "unmet",

@@ -113,6 +113,9 @@ export const saveSettings = (settings: DeviceSettings) =>
 
 export const getDevice = () => withDevice<Device>("GET", "/devices/me");
 
+export const getDepartments = async () =>
+  (await call<{ items: { name: string }[] }>("GET", "/departments")).items.map((d) => d.name);
+
 export const getFollows = async () =>
   (await withDevice<{ following: ForecastFollow[] }>("GET", "/forecasts")).following;
 

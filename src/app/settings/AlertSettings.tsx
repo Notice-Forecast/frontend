@@ -121,7 +121,7 @@ export default function AlertSettings() {
             onChange={(on) => changeAlert(key, on)}
           />
         ))}
-        <Note label="예보" desc="예보 탭에서 공지마다 바로·하루 한 번" value="예보 구독" />
+        <Note label="예보" desc="예보 탭에서 공지마다 바로·매일 오후 6시" value="예보 구독" />
         <Note label="참고" desc="조건부·관심 영역 공지" value="공지 목록에만" />
         {error && <Alert>{error}</Alert>}
       </Section>

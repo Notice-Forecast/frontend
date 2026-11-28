@@ -46,6 +46,9 @@ export default function Subscription({ id, initial, direct }: Props) {
             required
             onChange={([label]) => change(id, label === NOTIFY.DAILY ? "DAILY" : "IMMEDIATE")}
           />
+          {notify === "DAILY" && (
+            <p className="text-footnote text-ink-muted">매일 오후 6시에 모아서 알려드려요.</p>
+          )}
           <button
             type="button"
             onClick={() => change(id, null)}
