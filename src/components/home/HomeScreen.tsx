@@ -5,7 +5,15 @@ import TabBar from "@/components/TabBar";
 import WeatherIcon, { WeatherDefs } from "@/components/WeatherIcon";
 import { Alert as AlertIcon, Bell, Check, Rays } from "@/components/icons";
 import { KIND_LABEL, SKY_OF, isUrgent } from "@/lib/kind";
-import type { AlertCard, Briefing, DoneItem, ForecastCard, WeekItem } from "@/types/briefing";
+import { Bone, LoadError } from "@/components/states";
+import type {
+  AlertCard,
+  Briefing,
+  Clash,
+  DoneItem,
+  ForecastCard,
+  WeekItem,
+} from "@/types/briefing";
 
 const cardHead = "mb-3.5 flex items-center gap-1.5 border-b border-line pb-3 text-module-label";
 
@@ -64,16 +72,17 @@ function Week({ title, items }: { title: string; items: WeekItem[] }) {
     <article className="glass rounded-lg px-5 pt-4 pb-2">
       <p className="mb-0.5 border-b border-line pb-3 text-module-label text-ink-muted">{title}</p>
       {items.map((item) => (
-        <div
+        <Link
           key={item.title}
-          className="grid min-h-14.5 grid-cols-[28px_34px_1fr_76px_44px] items-center border-b border-line text-callout last:border-0"
+          href={item.href ?? "/notices"}
+          className="grid min-h-14.5 grid-cols-[28px_34px_1fr_76px_44px] items-center border-b border-line text-callout text-ink last:border-0"
         >
           <span className="font-semibold">{item.day}</span>
           <WeatherIcon kind={item.kind} />
-          <span>
-            <span className="block">{item.title}</span>
+          <span className="min-w-0">
+            <span className="line-clamp-1 pr-2">{item.title}</span>
             <span className="mt-px block text-caption font-semibold text-ink-muted">
-              {KIND_LABEL[item.kind]}
+              {item.note ?? KIND_LABEL[item.kind]}
             </span>
           </span>
           <RangeBar {...item} />
@@ -88,9 +97,49 @@ function Week({ title, items }: { title: string; items: WeekItem[] }) {
           >
             {item.due}
           </span>
-        </div>
+        </Link>
       ))}
     </article>
+  );
+}
+
+function ClashCard({ label, titles }: Clash) {
+  return (
+    <article className="glass rounded-lg px-5 pt-4 pb-5">
+      <p className={`${cardHead} text-caution`}>
+        <AlertIcon size={14} />
+        마감 충돌
+      </p>
+      <h2 className="text-headline">
+        {label} 마감이 {titles.length}건 겹쳐요
+      </h2>
+      <p className="mt-1.5 text-callout">한꺼번에 몰리지 않게 서류를 미리 준비해 두세요.</p>
+      <ul className="mt-3 grid gap-1 text-footnote text-ink-muted">
+        {titles.map((t) => (
+          <li key={t} className="line-clamp-1">
+            · {t}
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+function Loading() {
+  return (
+    <>
+      <section role="status" aria-busy className="flex flex-col items-center px-4 py-10">
+        <span className="sr-only">불러오는 중</span>
+        <Bone className="h-6 w-28 rounded-full" />
+        <Bone className="mt-4 h-20 w-16 rounded-lg" />
+        <Bone className="mt-3 h-6 w-32" />
+        <Bone className="mt-3 h-4.5 w-48" />
+      </section>
+      <main className="flex flex-col gap-4 px-4">
+        <Bone className="h-40 rounded-lg" />
+        <Bone className="h-56 rounded-lg" />
+      </main>
+    </>
   );
 }
 
@@ -116,9 +165,14 @@ function Done({ items }: { items: DoneItem[] }) {
   );
 }
 
-export default function HomeScreen({ briefing }: { briefing: Briefing }) {
-  const { status, statusCount, count, summary, alert, done, forecast, week } = briefing;
-  const sky = SKY_OF[status] ?? "clear";
+interface Props {
+  briefing?: Briefing;
+  failed?: boolean;
+  onRetry?: () => void;
+}
+
+export default function HomeScreen({ briefing, failed, onRetry }: Props) {
+  const sky = (briefing && SKY_OF[briefing.status]) ?? "clear";
 
   return (
     <div data-theme={sky} className="relative min-h-dvh pb-32 text-ink">
@@ -136,26 +190,51 @@ export default function HomeScreen({ briefing }: { briefing: Briefing }) {
           </Link>
         </header>
 
-        <section className="px-4 py-10 text-center">
-          <p className="inline-flex items-center gap-2 text-hero-condition font-semibold">
-            <WeatherIcon kind={status} size={30} />
-            {KIND_LABEL[status]} {statusCount}
-          </p>
-          <p className="mt-2 text-hero-number tabular-nums [text-shadow:0_4px_24px_rgba(0,0,0,0.18)]">
-            {count}
-          </p>
-          <p className="mt-1.5 text-hero-condition">오늘 시작할 일</p>
-          <p className="mt-1.5 text-headline font-medium text-ink-muted">{summary}</p>
-        </section>
-
-        <main className="flex flex-col gap-4 px-4">
-          {alert && <TodayCard {...alert} />}
-          {done && <Done items={done} />}
-          <ForecastPreview {...forecast} />
-          {week && <Week {...week} />}
-        </main>
+        {failed ? (
+          <LoadError what="오늘의 예보" onRetry={onRetry ?? (() => location.reload())} />
+        ) : briefing ? (
+          <BriefingView {...briefing} />
+        ) : (
+          <Loading />
+        )}
       </div>
       <TabBar current="today" />
     </div>
+  );
+}
+
+function BriefingView({
+  status,
+  statusCount,
+  count,
+  summary,
+  alert,
+  done,
+  forecast,
+  week,
+  clash,
+}: Briefing) {
+  return (
+    <>
+      <section className="px-4 py-10 text-center">
+        <p className="inline-flex items-center gap-2 text-hero-condition font-semibold">
+          <WeatherIcon kind={status} size={30} />
+          {KIND_LABEL[status]} {statusCount}
+        </p>
+        <p className="mt-2 text-hero-number tabular-nums [text-shadow:0_4px_24px_rgba(0,0,0,0.18)]">
+          {count}
+        </p>
+        <p className="mt-1.5 text-hero-condition">오늘 시작할 일</p>
+        <p className="mt-1.5 text-headline font-medium text-ink-muted">{summary}</p>
+      </section>
+
+      <main className="flex flex-col gap-4 px-4">
+        {alert && <TodayCard {...alert} />}
+        {done && <Done items={done} />}
+        {clash && <ClashCard {...clash} />}
+        {forecast && <ForecastPreview {...forecast} />}
+        {week && <Week {...week} />}
+      </main>
+    </>
   );
 }

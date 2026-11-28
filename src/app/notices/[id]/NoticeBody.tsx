@@ -50,6 +50,11 @@ function Readable(n: ReadableDetail) {
         <div className="flex items-center gap-2">
           <KindLabel kind={n.kind} />
           <VerdictBadge planned={n.planned} verdict={n.verdict} />
+          {n.simulated && (
+            <span className="rounded-full bg-surface-200 px-2.5 py-1 text-caption font-semibold text-ink-muted">
+              가상
+            </span>
+          )}
           {n.due && (
             <span
               className={`ml-auto text-[22px] font-semibold tabular-nums ${n.kind === "deadline" ? "text-warning-text" : ""}`}
@@ -64,6 +69,11 @@ function Readable(n: ReadableDetail) {
           {n.deadline && ` · 마감 ${n.deadline}`}
         </Muted>
         {n.summary && <p className="mt-3.5 text-body leading-6">{n.summary}</p>}
+        {n.simulated && (
+          <p className="mt-3.5 text-footnote text-ink-muted">
+            시연을 위해 변경 내역을 가상으로 만든 공지예요.
+          </p>
+        )}
         <p className="mt-3.5 flex items-center gap-1.5 rounded-sm bg-surface-200 px-3 py-2.5 text-footnote text-ink-muted">
           <Info size={16} />
           AI가 정리한 정보예요. 신청 전에 원문을 꼭 확인하세요.
