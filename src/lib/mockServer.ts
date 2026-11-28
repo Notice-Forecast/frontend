@@ -3,8 +3,8 @@ import type {
   ApiErrorBody,
   Device,
   DeviceSettings,
-  ForecastFollow,
-  ForecastNotify,
+  FollowSource,
+  ForecastDetail,
   MatchFilter,
   MyStatus,
   Notice,
@@ -15,7 +15,7 @@ import type {
 import { ApiError } from "./apiError";
 import { DEPARTMENTS } from "./departments";
 
-const KEY = "gongji:mock-server:v2";
+const KEY = "gongji:mock-server:v3";
 
 interface MockDevice {
   restoreCode: string;
@@ -23,7 +23,7 @@ interface MockDevice {
   statuses: Record<number, MyStatus>;
   alertSettings: AlertSettings;
   matchFilter: MatchFilter | null;
-  follows?: Record<number, ForecastNotify>;
+  follows?: Record<number, FollowSource>;
   pushSubscribed?: boolean;
 }
 
@@ -60,7 +60,43 @@ function checkSettings({ alertSettings, matchFilter }: Partial<DeviceSettings>) 
 }
 
 const SEED: Record<number, MyStatus> = { 1024: "PLANNED", 1029: "DISMISSED" };
-const FOLLOWS: Record<number, ForecastNotify> = { 1: "IMMEDIATE", 2: "IMMEDIATE" };
+const FOLLOWS: Record<number, FollowSource> = { 1: "RECOMMENDED", 2: "MANUAL" };
+
+const series = (
+  seriesId: number,
+  name: string,
+  category: ForecastDetail["category"],
+  [expectedFrom, expectedTo]: [string, string],
+  past: [term: string, postedAt: string][],
+  reason: string,
+  prepare: string[] = []
+): ForecastDetail => ({
+  seriesId,
+  name,
+  category,
+  expectedFrom,
+  expectedTo,
+  confidence: past.length >= 4 ? "HIGH" : "MEDIUM",
+  reason,
+  past: past.map(([term, postedAt], i) => ({ term, postedAt, noticeId: seriesId * 100 + i })),
+  prepare,
+  follow: null,
+});
+
+const SERIES = [
+  series(1, "교내 장학 신청", "SCHOLARSHIP", ["2026-12-07", "2026-12-11"],
+    [["2026-1", "2026-05-26"], ["2025-2", "2025-11-25"]],
+    "두 번 모두 학기 종료 4주 전에 올라왔어요.", ["성적증명서 발급", "소득분위 확인"]),
+  series(2, "가톨릭대 직무인턴 모집", "CAREER", ["2026-12-14", "2026-12-18"],
+    [["2026-1", "2026-06-02"], ["2025-2", "2025-12-02"], ["2025-1", "2025-06-03"]],
+    "최근 3개 학기 평균 학기 종료 2주 전에 올라왔어요.", ["자기소개서 초안"]),
+  series(3, "국가장학금 1차 신청 안내", "SCHOLARSHIP", ["2026-12-03", "2026-12-09"],
+    [["2026-1", "2026-05-28"], ["2025-2", "2025-11-27"], ["2025-1", "2025-05-29"], ["2024-2", "2024-11-28"]],
+    "최근 4개 학기 모두 학기 종료 3주 전쯤 올라왔어요."),
+  series(4, "동계 교내 근로장학생 모집", "SCHOLARSHIP", ["2026-12-21", "2026-12-26"],
+    [["2025-2", "2025-12-22"], ["2024-2", "2024-12-20"]],
+    "두 번 모두 종강 직후에 올라왔어요."),
+];
 const NOTICE_IDS = [1024, 1025, 1026, 1027, 1028, 1029];
 
 const NOTICES: Record<number, Omit<Notice, "myStatus">> = {
@@ -308,20 +344,37 @@ export async function mockRequest<T>(
     return { items: DEPARTMENTS.map((name) => ({ name })) } as T;
 
   if (method === "GET" && path === "/forecasts") {
-    const following: ForecastFollow[] = Object.entries(device.follows ?? FOLLOWS).map(
-      ([seriesId, notify]) => ({ seriesId: Number(seriesId), notify })
-    );
-    return { following } as T;
+    const follows = device.follows ?? FOLLOWS;
+    const summary = ({ past, reason: _r, prepare: _p, follow: _f, ...rest }: ForecastDetail) => ({
+      ...rest,
+      pastCount: past.length,
+    });
+    return {
+      following: SERIES.filter((f) => follows[f.seriesId]).map((f) => ({
+        ...summary(f),
+        source: follows[f.seriesId],
+        notify: "IMMEDIATE",
+      })),
+      recommended: SERIES.filter((f) => !follows[f.seriesId]).map(summary),
+    } as T;
+  }
+
+  const detailId = Number(path.match(/^\/forecasts\/(\d+)$/)?.[1]);
+  if (method === "GET" && detailId) {
+    const found = SERIES.find((f) => f.seriesId === detailId);
+    if (!found) fail(404, "SERIES_NOT_FOUND", "예보 계열을 찾을 수 없습니다.");
+    const source = (device.follows ?? FOLLOWS)[detailId];
+    return { ...found, follow: source ? { notify: "IMMEDIATE" } : null } as T;
   }
 
   const seriesId = Number(path.match(/^\/devices\/me\/forecast-follows\/(\d+)$/)?.[1]);
   if (seriesId && (method === "PUT" || method === "DELETE")) {
     const follows = { ...(device.follows ?? FOLLOWS) };
     if (method === "PUT") {
-      const { notify } = body as { notify: ForecastNotify };
-      if (notify !== "IMMEDIATE" && notify !== "DAILY")
+      const { notify, source } = body as { notify: string; source?: FollowSource };
+      if (notify !== "IMMEDIATE")
         fail(400, "VALIDATION_FAILED", "입력한 내용을 다시 확인해 주세요.");
-      follows[seriesId] = notify;
+      follows[seriesId] = source ?? "MANUAL";
     } else delete follows[seriesId];
     device.follows = follows;
     save(devices);

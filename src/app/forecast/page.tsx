@@ -1,6 +1,5 @@
 import Link from "next/link";
 import TabBar from "@/components/TabBar";
-import { forecastItems } from "@/lib/mock";
 import ForecastList from "./ForecastList";
 
 export const metadata = { title: "예보" };
@@ -15,7 +14,7 @@ export default function ForecastsPage() {
         </p>
       </header>
 
-      <ForecastList items={forecastItems} />
+      <ForecastList />
 
       <p className="mt-3 text-footnote leading-5 text-ink-muted">
         예측은 지난 공지의 게시 날짜로 계산해요.{" "}

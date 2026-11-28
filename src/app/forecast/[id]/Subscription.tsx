@@ -1,28 +1,24 @@
 "use client";
 
-import ChipGroup from "@/components/ChipGroup";
 import { MatchBadge, secondaryButton } from "@/components/ui";
 import { useFollows } from "@/lib/subscriptions";
-import type { ForecastNotify } from "@/types/api";
-
-const NOTIFY: Record<ForecastNotify, string> = { IMMEDIATE: "바로", DAILY: "하루 한 번" };
+import type { FollowSource } from "@/types/api";
 
 interface Props {
   id: number;
-  initial: boolean;
-  direct?: boolean;
+  initial: FollowSource | null;
+  suggested: boolean;
 }
 
-export default function Subscription({ id, initial, direct }: Props) {
-  const { follows, change, failed } = useFollows({ [id]: initial ? "IMMEDIATE" : null });
-  const notify = follows[id];
-  const byRecommendation = initial && !direct;
+export default function Subscription({ id, initial, suggested }: Props) {
+  const { follows, change, failed } = useFollows({ [id]: initial });
+  const source = follows[id];
 
   return (
     <section className="px-5 pt-7">
       <div className="mb-1 flex items-center justify-between">
         <h2 className="text-title-3 font-bold tracking-[-0.01em]">게시되면 알림</h2>
-        {notify && <MatchBadge small>구독 중</MatchBadge>}
+        {source && <MatchBadge small>구독 중</MatchBadge>}
       </div>
 
       {failed && (
@@ -31,24 +27,13 @@ export default function Subscription({ id, initial, direct }: Props) {
         </p>
       )}
 
-      {notify ? (
+      {source ? (
         <>
-          <p className="mb-2 text-footnote text-ink-muted">
-            {byRecommendation
-              ? "내 정보와 맞아 추천됐고, 구독 중이에요."
-              : "직접 구독했어요. 공지가 올라오면 알려드려요."}
+          <p className="text-footnote text-ink-muted">
+            {source === "RECOMMENDED"
+              ? "내 정보와 맞아 추천됐고, 구독 중이에요. 공지가 올라오면 바로 알려드려요."
+              : "직접 구독했어요. 공지가 올라오면 바로 알려드려요."}
           </p>
-          <ChipGroup
-            key={notify}
-            label="알림 방식"
-            options={Object.values(NOTIFY)}
-            defaultValue={[NOTIFY[notify]]}
-            required
-            onChange={([label]) => change(id, label === NOTIFY.DAILY ? "DAILY" : "IMMEDIATE")}
-          />
-          {notify === "DAILY" && (
-            <p className="text-footnote text-ink-muted">매일 오후 6시에 모아서 알려드려요.</p>
-          )}
           <button
             type="button"
             onClick={() => change(id, null)}
@@ -64,7 +49,7 @@ export default function Subscription({ id, initial, direct }: Props) {
           </p>
           <button
             type="button"
-            onClick={() => change(id, "IMMEDIATE")}
+            onClick={() => change(id, suggested || initial === "RECOMMENDED" ? "RECOMMENDED" : "MANUAL")}
             className={`${secondaryButton} w-full`}
           >
             예보 받기

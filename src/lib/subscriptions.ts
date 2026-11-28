@@ -1,30 +1,19 @@
-import { useEffect, useState } from "react";
-import type { ForecastNotify } from "@/types/api";
-import { followForecast, getFollows, unfollowForecast } from "./api";
+import { useState } from "react";
+import type { FollowSource } from "@/types/api";
+import { followForecast, unfollowForecast } from "./api";
 
-export type Follows = Record<number, ForecastNotify | null>;
+export type Follows = Record<number, FollowSource | null>;
 
 export function useFollows(initial: Follows) {
   const [follows, setFollows] = useState(initial);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    getFollows()
-      .then((list) =>
-        setFollows((f) => ({
-          ...Object.fromEntries(Object.keys(f).map((id) => [id, null])),
-          ...Object.fromEntries(list.map(({ seriesId, notify }) => [seriesId, notify])),
-        }))
-      )
-      .catch(() => setFailed(true));
-  }, []);
-
-  const change = async (id: number, notify: ForecastNotify | null) => {
+  const change = async (id: number, source: FollowSource | null) => {
     const prev = follows;
-    setFollows({ ...follows, [id]: notify });
+    setFollows({ ...follows, [id]: source });
     setFailed(false);
     try {
-      await (notify ? followForecast(id, notify) : unfollowForecast(id));
+      await (source ? followForecast(id, "IMMEDIATE", source) : unfollowForecast(id));
     } catch {
       setFollows(prev);
       setFailed(true);

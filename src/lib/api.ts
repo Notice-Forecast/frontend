@@ -4,7 +4,9 @@ import type {
   MyStatus,
   Notice,
   NoticeListItem,
-  ForecastFollow,
+  FollowSource,
+  ForecastDetail,
+  ForecastList,
   ForecastNotify,
   Page,
   PushSubscriptionRequest,
@@ -116,11 +118,13 @@ export const getDevice = () => withDevice<Device>("GET", "/devices/me");
 export const getDepartments = async () =>
   (await call<{ items: { name: string }[] }>("GET", "/departments")).items.map((d) => d.name);
 
-export const getFollows = async () =>
-  (await withDevice<{ following: ForecastFollow[] }>("GET", "/forecasts")).following;
+export const getForecasts = () => withDevice<ForecastList>("GET", "/forecasts");
 
-export const followForecast = (seriesId: number, notify: ForecastNotify) =>
-  withDevice<void>("PUT", `/devices/me/forecast-follows/${seriesId}`, { notify });
+export const getForecast = (seriesId: number) =>
+  withDevice<ForecastDetail>("GET", `/forecasts/${seriesId}`);
+
+export const followForecast = (seriesId: number, notify: ForecastNotify, source: FollowSource) =>
+  withDevice<void>("PUT", `/devices/me/forecast-follows/${seriesId}`, { notify, source });
 
 export const unfollowForecast = (seriesId: number) =>
   withDevice<void>("DELETE", `/devices/me/forecast-follows/${seriesId}`);
