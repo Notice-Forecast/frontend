@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import WeatherIcon from "@/components/WeatherIcon";
 import { EmptyState, ForecastDetailSkeleton, LoadError } from "@/components/states";
 import { CheckItem, Muted, PageHeader, Row, Section } from "@/components/ui";
 import { getForecast, getForecasts } from "@/lib/api";
@@ -50,7 +49,7 @@ export default function ForecastView({ id }: { id: number }) {
       ) : "forecast" in state ? (
         <Body {...state} />
       ) : state.error === "missing" ? (
-        <EmptyState art={<WeatherIcon kind="forecast" size={60} />} title="예보를 찾을 수 없어요">
+        <EmptyState art="search" title="예보를 찾을 수 없어요">
           없어졌거나 주소가 바뀐 예보예요.
         </EmptyState>
       ) : (

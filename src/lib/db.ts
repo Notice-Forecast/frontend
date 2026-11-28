@@ -7,6 +7,7 @@ interface Meta {
   deviceId: string;
   restoreCode: string;
   briefingTime: string;
+  notificationsSeenAt: string;
 }
 
 interface Schema extends DBSchema {

@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import WeatherIcon from "@/components/WeatherIcon";
-import { Search } from "@/components/icons";
+import { BellPlus, Plus, Search } from "@/components/icons";
 import { EmptyState, ForecastListSkeleton, LoadError } from "@/components/states";
-import { MatchBadge } from "@/components/ui";
+import { MatchBadge, outlineButton } from "@/components/ui";
 import { getForecasts } from "@/lib/api";
 import { forecastMeta, forecastWhen } from "@/lib/forecastView";
 import { useFollows } from "@/lib/subscriptions";
@@ -77,7 +76,7 @@ function List({ data }: { data: Data }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="반복 공지 찾기 (예: 직무인턴)"
+          placeholder="반복 공지 찾기 (예: 졸업시험)"
           className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-ink-muted"
         />
       </label>
@@ -90,12 +89,16 @@ function List({ data }: { data: Data }) {
 
       {!shown.length ? (
         <EmptyState
-          art={<Search size={48} strokeWidth={1.8} className="text-brand-text" />}
-          title={`'${query.trim()}'와 맞는 예보가 없어요`}
+          art="search"
+          title={
+            <>
+              <span className="whitespace-nowrap">‘{query.trim()}’</span> 예보를 찾지 못했어요
+            </>
+          }
         >
-          공지 제목에 들어가는 단어로 찾아보세요.
+          매 학기 반복되는 공지만 예보해요.
           <br />
-          예: 장학, 인턴, 기숙사
+          더 짧은 이름으로 찾아보세요. 예: 졸업, 장학
         </EmptyState>
       ) : (
         <>
@@ -118,13 +121,16 @@ function List({ data }: { data: Data }) {
                 ))}
               </ul>
             ) : (
-              <div className="mt-3 mb-5 flex items-center gap-3.5 rounded-md border-[1.5px] border-dashed border-line-strong px-4 py-4">
-                <WeatherIcon kind="forecast" />
-                <p className="text-footnote text-ink-muted">
-                  <span className="block text-callout font-semibold text-ink">
+              <div className="mt-3 mb-5 flex items-center gap-3.5 rounded-lg border-[1.5px] border-dashed border-line-strong px-5 py-4.5">
+                <span className="grid size-10 flex-none place-items-center rounded-full border-[1.5px] border-dashed border-[#6b7480] text-[#6b7480]">
+                  <Plus size={18} strokeWidth={2.2} />
+                </span>
+                <p className="min-w-0 flex-1 text-footnote text-ink-muted text-pretty">
+                  <span className="block text-body leading-[22px] font-semibold text-ink">
                     {query ? "검색어와 맞는 구독이 없어요" : "아직 구독한 예보가 없어요"}
                   </span>
-                  아래 추천에서 &apos;예보 받기&apos;를 누르면 공지가 올라올 때 알려드려요.
+                  아래 추천에서 <span className="whitespace-nowrap">‘예보 받기’를</span> 누르면
+                  공지가 올라올 때 알려드려요.
                 </p>
               </div>
             )}
@@ -145,11 +151,10 @@ function List({ data }: { data: Data }) {
                     <button
                       type="button"
                       onClick={() => change(f.seriesId, "RECOMMENDED")}
-                      className="group flex h-tap flex-none items-center"
+                      className={outlineButton}
                     >
-                      <span className="inline-flex h-8.5 items-center rounded-full bg-brand-soft px-3.5 text-label font-semibold whitespace-nowrap text-brand-text transition-colors group-hover:bg-brand/15 group-active:bg-brand/25">
-                        예보 받기
-                      </span>
+                      <BellPlus size={17} strokeWidth={2.2} />
+                      <span>예보 받기</span>
                     </button>
                   }
                 />

@@ -340,6 +340,21 @@ export async function mockRequest<T>(
 
   if (method === "GET" && path === "/devices/me") return me() as T;
 
+  if (method === "GET" && path === "/devices/me/notifications") {
+    const ago = (hours: number) => new Date(Date.now() - hours * 3600_000).toISOString();
+    return {
+      items: [
+        { id: 5, type: "DEADLINE", title: "계절학기 수강신청 오늘 18:00 마감", body: "신청 예정으로 둔 공지예요.", noticeId: 1024, seriesId: null, sentAt: ago(1) },
+        { id: 4, type: "PREP_START", title: "오늘부터 준비하세요", body: "동계방학 기숙사 입사 신청 · 마감 12/4 17:00", noticeId: 1025, seriesId: null, sentAt: ago(2) },
+        { id: 3, type: "NEW_NOTICE", title: "동계방학 기숙사 입사 신청", body: "동계방학 기숙사 입사 신청은 12/4 17시까지입니다.", noticeId: 1025, seriesId: null, sentAt: ago(26) },
+        { id: 2, type: "NOTICE_CHANGED", title: "공지가 바뀌었어요", body: "신청 마감이 12/1 18:00에서 12/3 18:00로 바뀌었어요.", noticeId: 1028, seriesId: null, sentAt: ago(72) },
+        { id: 1, type: "FORECAST_POSTED", title: "구독한 예보: 교내 장학 신청이 올라왔어요", body: "예상 기간 안에 게시됐어요.", noticeId: null, seriesId: 1, sentAt: ago(100) },
+      ],
+      sentLastWeek: 5,
+      newNoticesLastWeek: 41,
+    } as T;
+  }
+
   if (method === "GET" && path === "/departments")
     return { items: DEPARTMENTS.map((name) => ({ name })) } as T;
 

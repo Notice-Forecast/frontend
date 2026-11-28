@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import WeatherIcon, { WeatherDefs } from "@/components/WeatherIcon";
+import { WeatherDefs } from "@/components/WeatherIcon";
 import { ExternalLink } from "@/components/icons";
 import { EmptyState, LoadError, NoticeDetailSkeleton } from "@/components/states";
 import { PageHeader } from "@/components/ui";
@@ -59,7 +59,7 @@ export default function NoticeView({ id }: { id: number }) {
       ) : !state ? (
         <NoticeDetailSkeleton />
       ) : "error" in state && state.error === "missing" ? (
-        <EmptyState art={<WeatherIcon kind="ref" size={60} />} title="공지를 찾을 수 없어요">
+        <EmptyState art="clouds" title="공지를 찾을 수 없어요">
           삭제됐거나 주소가 바뀐 공지예요.
         </EmptyState>
       ) : (

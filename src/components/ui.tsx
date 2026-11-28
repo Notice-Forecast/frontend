@@ -6,6 +6,8 @@ export const primaryButton =
   "flex h-13 w-full items-center justify-center rounded-md bg-brand text-headline font-bold text-brand-ink transition-colors disabled:cursor-default disabled:bg-surface-200 disabled:text-ink-muted/60";
 export const secondaryButton =
   "flex h-13 items-center justify-center rounded-md border-[1.5px] border-brand bg-surface-000 px-5 text-headline text-ink";
+export const outlineButton =
+  "inline-flex h-11 flex-none items-center gap-1.5 rounded-md border-[1.5px] border-brand bg-surface-000 pr-3.5 pl-3 text-[15px] font-bold whitespace-nowrap text-ink transition-colors hover:bg-brand-soft active:bg-brand/15 [&>*]:translate-y-px [&>span]:leading-5";
 
 export function PageHeader({
   title,

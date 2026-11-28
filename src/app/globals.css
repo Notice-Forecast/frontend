@@ -273,12 +273,12 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-6px);
   }
 }
 
 .float {
-  animation: float 4.8s ease-in-out infinite;
+  animation: float 3.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,6 +8,7 @@ import type {
   ForecastDetail,
   ForecastList,
   ForecastNotify,
+  NotificationList,
   Page,
   PushSubscriptionRequest,
   ReportReason,
@@ -114,6 +115,12 @@ export const saveSettings = (settings: DeviceSettings) =>
   withDevice<Device>("PUT", "/devices/me/settings", settings);
 
 export const getDevice = () => withDevice<Device>("GET", "/devices/me");
+
+export const getNotifications = () =>
+  withDevice<NotificationList>("GET", "/devices/me/notifications").catch((e) => {
+    if (e instanceof ApiError && e.status === 404) return { items: [] };
+    throw e;
+  });
 
 export const getDepartments = async () =>
   (await call<{ items: { name: string }[] }>("GET", "/departments")).items.map((d) => d.name);

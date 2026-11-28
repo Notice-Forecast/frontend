@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import WeatherIcon from "@/components/WeatherIcon";
-import { EmptyState, LoadError, NoticeListSkeleton } from "@/components/states";
+import { EmptyState, LoadError, NoticeListSkeleton, emptyLink } from "@/components/states";
 import NoticeItem from "./NoticeItem";
 import { useNotices } from "./NoticesProvider";
 
@@ -16,22 +15,20 @@ export default function MyNotices() {
   if (!rows.length)
     return (
       <EmptyState
-        art={<WeatherIcon kind="prep" size={60} />}
+        art="sun"
         title="이번 주는 맑아요"
         action={
           hidden.length > 0 && (
             <Link
               href="/notices/hidden"
-              className="text-callout font-semibold underline underline-offset-4"
+              className={emptyLink}
             >
               숨긴 공지 {hidden.length}건 보기
             </Link>
           )
         }
       >
-        나에게 맞는 새 공지가 없어요.
-        <br />
-        새로 올라오면 바로 알려드릴게요.
+        지금 열린 공지 중 나에게 해당되는 공지가 없어요.
       </EmptyState>
     );
 

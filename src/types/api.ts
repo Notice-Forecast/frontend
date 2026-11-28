@@ -166,6 +166,29 @@ export interface ForecastDetail extends Omit<ForecastSummary, "pastCount"> {
   follow: { notify: ForecastNotify } | null;
 }
 
+export type NotificationType =
+  | "DEADLINE"
+  | "PREP_START"
+  | "NEW_NOTICE"
+  | "NOTICE_CHANGED"
+  | "FORECAST_POSTED";
+
+export interface NotificationItem {
+  id: number;
+  type: NotificationType;
+  title: string;
+  body: string;
+  noticeId: number | null;
+  seriesId: number | null;
+  sentAt: string;
+}
+
+export interface NotificationList {
+  items: NotificationItem[];
+  sentLastWeek?: number;
+  newNoticesLastWeek?: number;
+}
+
 export interface PushSubscriptionRequest {
   endpoint: string;
   keys: { p256dh: string; auth: string };
