@@ -136,9 +136,34 @@ export interface Device {
 
 export type ForecastNotify = "IMMEDIATE" | "DAILY";
 
-export interface ForecastFollow {
+export type Confidence = "LOW" | "MEDIUM" | "HIGH";
+export type FollowSource = "RECOMMENDED" | "MANUAL";
+
+export interface ForecastSummary {
   seriesId: number;
+  name: string;
+  category: Category | null;
+  expectedFrom: string | null;
+  expectedTo: string | null;
+  confidence: Confidence;
+  pastCount: number;
+}
+
+export interface ForecastFollow extends ForecastSummary {
+  source: FollowSource;
   notify: ForecastNotify;
+}
+
+export interface ForecastList {
+  following: ForecastFollow[];
+  recommended: ForecastSummary[];
+}
+
+export interface ForecastDetail extends Omit<ForecastSummary, "pastCount"> {
+  reason: string;
+  past: { term: string; postedAt: string; noticeId: number }[];
+  prepare: string[];
+  follow: { notify: ForecastNotify } | null;
 }
 
 export interface PushSubscriptionRequest {

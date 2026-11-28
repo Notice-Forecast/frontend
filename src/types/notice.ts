@@ -39,6 +39,7 @@ interface DetailBase {
   posted: string;
   source: string;
   url: string;
+  attachments?: { name: string; url: string }[];
 }
 
 export interface ReadableDetail extends DetailBase {

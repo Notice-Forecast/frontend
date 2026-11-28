@@ -138,6 +138,7 @@ export function toDetail(n: Notice, profile: Profile): NoticeDetail {
     posted: monthDay(n.postedAt),
     source: `${n.sourceName}${n.department ? ` ${n.department}` : ""} 공지`,
     url: n.sourceUrl,
+    attachments: n.attachments ?? [],
   };
 
   if (n.extraction.status !== "DONE" || !n.card) {

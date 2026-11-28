@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getAllNotices, getNotice } from "@/lib/api";
+import { getAllNotices, getForecasts, getNotice } from "@/lib/api";
 import { buildBriefing, needsDetail } from "@/lib/briefing";
+import { forecastCard } from "@/lib/forecastView";
 import { getProfile } from "@/lib/profile";
 import type { Briefing } from "@/types/briefing";
 import HomeScreen from "./HomeScreen";
@@ -11,9 +12,10 @@ import HomeScreen from "./HomeScreen";
 async function load() {
   const profile = await getProfile();
   if (!profile) return null;
-  const [open, applied] = await Promise.all([
+  const [open, applied, forecasts] = await Promise.all([
     getAllNotices(),
     getAllNotices({ myStatus: "APPLIED", openOnly: false }),
+    getForecasts().catch(() => null),
   ]);
   const details = await Promise.all(
     open
@@ -21,12 +23,15 @@ async function load() {
       .slice(0, 12)
       .map((n) => getNotice(n.id).catch(() => null))
   );
-  return buildBriefing(
-    open,
-    details.filter((d) => d !== null),
-    applied,
-    profile
-  );
+  return {
+    ...buildBriefing(
+      open,
+      details.filter((d) => d !== null),
+      applied,
+      profile
+    ),
+    forecast: forecasts ? forecastCard(forecasts) : undefined,
+  };
 }
 
 export default function LiveHome() {

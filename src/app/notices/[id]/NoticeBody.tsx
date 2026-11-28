@@ -1,5 +1,5 @@
 import WeatherIcon from "@/components/WeatherIcon";
-import { CalendarCheck, ImageIcon, Info } from "@/components/icons";
+import { CalendarCheck, ExternalLink, ImageIcon, Info } from "@/components/icons";
 import {
   CheckBadge,
   CheckItem,
@@ -41,6 +41,29 @@ function VerdictBadge({ planned, verdict }: Pick<ReadableDetail, "planned" | "ve
   if (verdict === "conditional") return <CheckBadge>조건부</CheckBadge>;
   if (verdict === "ineligible") return <NeutralBadge>해당 안 됨</NeutralBadge>;
   return <MatchBadge />;
+}
+
+function Attachments({ attachments = [] }: Pick<NoticeDetail, "attachments">) {
+  if (!attachments.length) return null;
+  return (
+    <Section title="첨부파일">
+      <ul>
+        {attachments.map((a) => (
+          <li key={a.url} className="border-b border-line last:border-0">
+            <a
+              href={a.url}
+              target="_blank"
+              rel="noreferrer"
+              className="flex min-h-13 items-center justify-between gap-3 text-body"
+            >
+              <span className="min-w-0 break-all">{a.name}</span>
+              <ExternalLink size={18} className="flex-none text-ink-muted" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
 }
 
 function Readable(n: ReadableDetail) {
@@ -165,6 +188,8 @@ function Readable(n: ReadableDetail) {
           </Section>
         )}
 
+        <Attachments attachments={n.attachments} />
+
         <section className="px-5 pt-7">
           <p className="text-footnote leading-5 text-ink-muted">
             출처: {n.source}
@@ -217,6 +242,8 @@ function Unreadable(n: UnreadableDetail) {
           원문에서 확인하기
         </a>
       </section>
+
+      <Attachments attachments={n.attachments} />
 
       <Section title="알 수 있는 것">
         <Row label="게시 부서">

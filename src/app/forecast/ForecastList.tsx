@@ -1,20 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import WeatherIcon from "@/components/WeatherIcon";
 import { Search } from "@/components/icons";
-import { EmptyState } from "@/components/states";
+import { EmptyState, ForecastListSkeleton, LoadError } from "@/components/states";
 import { MatchBadge } from "@/components/ui";
+import { getForecasts } from "@/lib/api";
+import { forecastMeta, forecastWhen } from "@/lib/forecastView";
 import { useFollows } from "@/lib/subscriptions";
-import type { ForecastItem } from "@/types/forecast";
+import type { ForecastList as Data, ForecastSummary } from "@/types/api";
 
-function Item({ item, meta, action }: { item: ForecastItem; meta: string; action: ReactNode }) {
+function Item({ item, meta, action }: { item: ForecastSummary; meta: string; action: ReactNode }) {
   return (
     <li className="flex items-center gap-3 border-b border-line py-3.5 last:border-0">
-      <Link href={`/forecast/${item.id}`} className="min-w-0 flex-1 text-ink">
-        <span className="block text-body leading-[22px] font-semibold">{item.title}</span>
-        <span className="mt-1 block text-footnote">{item.when}</span>
+      <Link href={`/forecast/${item.seriesId}`} className="min-w-0 flex-1 text-ink">
+        <span className="block text-body leading-[22px] font-semibold">{item.name}</span>
+        <span className="mt-1 block text-footnote">{forecastWhen(item)}</span>
         <span className="mt-0.5 block text-footnote text-ink-muted">{meta}</span>
       </Link>
       {action}
@@ -22,19 +24,50 @@ function Item({ item, meta, action }: { item: ForecastItem; meta: string; action
   );
 }
 
-export default function ForecastList({ items }: { items: ForecastItem[] }) {
+export default function ForecastList() {
+  const [data, setData] = useState<Data>();
+  const [failed, setFailed] = useState(false);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    getForecasts()
+      .then(setData)
+      .catch(() => setFailed(true));
+  }, [version]);
+
+  if (failed)
+    return (
+      <LoadError
+        what="예보"
+        onRetry={() => {
+          setFailed(false);
+          setVersion((v) => v + 1);
+        }}
+      />
+    );
+  if (!data) return <ForecastListSkeleton />;
+  return <List data={data} />;
+}
+
+function List({ data }: { data: Data }) {
   const [query, setQuery] = useState("");
+  const items = [...data.following, ...data.recommended];
   const {
     follows: subs,
     change,
     failed,
-  } = useFollows(Object.fromEntries(items.map((f) => [f.id, f.subscribed ? "IMMEDIATE" : null])));
+  } = useFollows(
+    Object.fromEntries([
+      ...data.following.map((f) => [f.seriesId, f.source]),
+      ...data.recommended.map((f) => [f.seriesId, null]),
+    ])
+  );
 
-  const shown = items.filter((f) => f.title.includes(query.trim()));
-  const subscribed = shown.filter((f) => subs[f.id]);
-  const recommended = shown.filter((f) => !subs[f.id]);
-  const meta = (f: ForecastItem) =>
-    subs[f.id] && !f.subscribed ? `${f.meta} · 직접 구독` : f.meta;
+  const shown = items.filter((f) => f.name.includes(query.trim()));
+  const subscribed = shown.filter((f) => subs[f.seriesId]);
+  const recommended = shown.filter((f) => !subs[f.seriesId]);
+  const meta = (f: ForecastSummary) =>
+    subs[f.seriesId] === "MANUAL" ? `${forecastMeta(f)} · 직접 구독` : forecastMeta(f);
 
   return (
     <>
@@ -77,7 +110,7 @@ export default function ForecastList({ items }: { items: ForecastItem[] }) {
               <ul>
                 {subscribed.map((f) => (
                   <Item
-                    key={f.id}
+                    key={f.seriesId}
                     item={f}
                     meta={meta(f)}
                     action={<MatchBadge small>구독 중</MatchBadge>}
@@ -105,13 +138,13 @@ export default function ForecastList({ items }: { items: ForecastItem[] }) {
             <ul>
               {recommended.map((f) => (
                 <Item
-                  key={f.id}
+                  key={f.seriesId}
                   item={f}
                   meta={meta(f)}
                   action={
                     <button
                       type="button"
-                      onClick={() => change(f.id, "IMMEDIATE")}
+                      onClick={() => change(f.seriesId, "RECOMMENDED")}
                       className="group flex h-tap flex-none items-center"
                     >
                       <span className="inline-flex h-8.5 items-center rounded-full bg-brand-soft px-3.5 text-label font-semibold whitespace-nowrap text-brand-text transition-colors group-hover:bg-brand/15 group-active:bg-brand/25">
