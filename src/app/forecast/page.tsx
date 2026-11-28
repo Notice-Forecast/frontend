@@ -1,5 +1,4 @@
 import Link from "next/link";
-import TabBar from "@/components/TabBar";
 import ForecastList from "./ForecastList";
 
 export const metadata = { title: "예보" };
@@ -22,7 +21,6 @@ export default function ForecastsPage() {
           적중 기록 보기
         </Link>
       </p>
-      <TabBar current="forecast" />
     </main>
   );
 }

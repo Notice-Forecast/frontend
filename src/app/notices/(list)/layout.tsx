@@ -1,4 +1,3 @@
-import TabBar from "@/components/TabBar";
 import { WeatherDefs } from "@/components/WeatherIcon";
 import ListHeader from "./ListHeader";
 import NoticesProvider from "./NoticesProvider";
@@ -11,7 +10,6 @@ export default function NoticesLayout({ children }: LayoutProps<"/notices">) {
         <ListHeader />
         {children}
       </NoticesProvider>
-      <TabBar current="notices" />
     </main>
   );
 }

@@ -1,4 +1,3 @@
-import TabBar from "@/components/TabBar";
 import { ForecastListSkeleton } from "@/components/states";
 
 export default function Loading() {
@@ -12,7 +11,6 @@ export default function Loading() {
       </header>
       <div className="field h-12 rounded-md" />
       <ForecastListSkeleton />
-      <TabBar current="forecast" />
     </main>
   );
 }
