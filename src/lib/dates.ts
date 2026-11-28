@@ -15,7 +15,7 @@ export function monthDay(at: string, weekday = false) {
   return weekday ? `${md}(${WEEKDAY[d.getUTCDay()]})` : md;
 }
 
-const clock = (at: string) => kst(at).toISOString().slice(11, 16);
+export const clock = (at: string) => kst(at).toISOString().slice(11, 16);
 
 export const dateTime = (at: string) =>
   hasTime(at) ? `${monthDay(at, true)} ${clock(at)}` : monthDay(at, true);

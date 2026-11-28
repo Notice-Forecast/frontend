@@ -182,8 +182,8 @@ export default function HomeScreen({ briefing, failed, onRetry }: Props) {
         <header className="flex h-14 items-center justify-between pt-3 pr-4 pl-5">
           <Logo />
           <Link
-            href="/settings"
-            aria-label="알림 설정"
+            href="/notifications"
+            aria-label="알림 내역"
             className="grid size-tap place-items-center rounded-md bg-surface-200 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
           >
             <Bell />

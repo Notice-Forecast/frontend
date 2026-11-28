@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import ChipGroup from "@/components/ChipGroup";
-import WeatherIcon from "@/components/WeatherIcon";
 import { ChevronRight } from "@/components/icons";
 import { EmptyState, LoadError, NoticeListSkeleton } from "@/components/states";
 import { useNotices } from "../NoticesProvider";
@@ -27,9 +26,20 @@ export default function HiddenList() {
 
   return (
     <>
-      <p className="mt-3 flex items-center justify-between gap-3 rounded-sm bg-surface-200 px-3 py-2.5 text-footnote text-ink-muted">
-        기준: {data.basis}
-        <Link href="/settings" className="inline-flex min-h-6 flex-none items-center font-semibold">
+      <p className="mt-3 flex items-start gap-3 rounded-sm bg-surface-200 px-3 py-2.5 text-footnote text-ink-muted">
+        <span className="min-w-0 flex-1">
+          기준:{" "}
+          {data.basis.split(" · ").map((part, i) => (
+            <span key={part}>
+              {i > 0 && " · "}
+              <span className="whitespace-nowrap">{part}</span>
+            </span>
+          ))}
+        </span>
+        <Link
+          href="/settings"
+          className="-my-0.75 inline-flex min-h-6 flex-none items-center font-semibold whitespace-nowrap text-brand-text"
+        >
           내 정보 수정
         </Link>
       </p>
@@ -46,18 +56,13 @@ export default function HiddenList() {
             />
           </div>
           <ul>
-            {shown.map(({ id, title, reason }) => (
+            {shown.map(({ id, title }) => (
               <li key={id} className="border-b border-line last:border-0">
                 <Link
                   href={`/notices/${id}`}
                   className="flex min-h-tap items-center gap-3 py-3.5 text-ink"
                 >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-body leading-[22px]">{title}</span>
-                    <span className="mt-1 block text-footnote text-ink-muted">
-                      숨긴 이유: {reason}
-                    </span>
-                  </span>
+                  <span className="min-w-0 flex-1 text-body leading-[22px]">{title}</span>
                   <ChevronRight size={18} className="flex-none text-ink-muted/60" />
                 </Link>
               </li>
@@ -69,8 +74,8 @@ export default function HiddenList() {
           </p>
         </>
       ) : (
-        <EmptyState art={<WeatherIcon kind="ref" size={60} />} title="숨긴 공지가 없어요">
-          지금 열린 공지는 모두 내 정보와 맞아요.
+        <EmptyState art="sunCloud" title="숨긴 공지가 없어요">
+          지금 열린 공지는 모두 내 학과·학년·학적에 맞았어요.
         </EmptyState>
       )}
     </>
