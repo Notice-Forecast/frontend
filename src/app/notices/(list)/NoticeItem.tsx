@@ -38,7 +38,7 @@ export default function NoticeItem({
         </span>
         <span className={`tabular-nums ${kind === "deadline" ? tone : ""}`}>{due}</span>
       </span>
-      <span className="mt-1.5 block text-headline">{title}</span>
+      <span className="mt-1.5 line-clamp-2 text-headline">{title}</span>
       <span className="mt-2 flex items-center justify-between">
         <span className="text-footnote text-ink-muted">
           {dept} · {deadline ? `마감 ${deadline}` : `${posted} 게시`}

@@ -1,5 +1,6 @@
 import type { ConditionResult, HiddenBy, Verdict } from "@/lib/judge";
 import type { Kind } from "@/lib/kind";
+import type { Topic } from "./api";
 
 export type Match = "planned" | "eligible" | "needsOriginal" | "pending" | { conditional: string } | null;
 
@@ -13,6 +14,7 @@ export interface NoticeRow {
   due?: string;
   match: Match;
   info: boolean;
+  topic: Topic;
   href: string;
 }
 
