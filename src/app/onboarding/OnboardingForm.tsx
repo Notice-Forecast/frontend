@@ -37,10 +37,14 @@ const EMPTY: Profile = {
 
 export default function OnboardingForm({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState<Profile | null>();
+  const [editing, setEditing] = useState(false);
   const [depts, setDepts] = useState<string[] | null>([]);
 
   useEffect(() => {
-    getProfile().then(setSaved);
+    getProfile().then((p) => {
+      setEditing(Boolean(p) && new URLSearchParams(location.search).has("edit"));
+      setSaved(p);
+    });
     getDepartments()
       .then(setDepts)
       .catch(() => setDepts(null));
@@ -48,7 +52,7 @@ export default function OnboardingForm({ children }: { children: ReactNode }) {
 
   if (saved === undefined) return null;
   return (
-    <Form saved={saved} depts={depts}>
+    <Form saved={saved} editing={editing} depts={depts}>
       {children}
     </Form>
   );
@@ -56,10 +60,12 @@ export default function OnboardingForm({ children }: { children: ReactNode }) {
 
 function Form({
   saved,
+  editing,
   depts,
   children,
 }: {
   saved: Profile | null;
+  editing: boolean;
   depts: string[] | null;
   children: ReactNode;
 }) {
@@ -84,7 +90,7 @@ function Form({
       const { alertSettings } = await getDevice();
       await saveSettings({ alertSettings, matchFilter: toMatchFilter(p) });
       await saveProfile(p);
-      router.push(saved ? "/settings" : "/onboarding/notify");
+      router.push(editing ? "/settings" : "/onboarding/notify");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : NETWORK_ERROR);
     }
@@ -190,7 +196,7 @@ function Form({
           </p>
         )}
         <button type="submit" disabled={!ready || busy} className={primaryButton}>
-          {busy ? "저장하는 중…" : saved ? "저장" : "다음"}
+          {busy ? "저장하는 중…" : editing ? "저장" : "다음"}
         </button>
       </div>
     </form>
