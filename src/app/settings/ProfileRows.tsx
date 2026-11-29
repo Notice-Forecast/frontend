@@ -20,7 +20,7 @@ export default function ProfileRows() {
     profile === undefined ? "" : profile ? `${profile.dept} ${profile.grade}` : "입력 안 함";
 
   const reset = async () => {
-    if (!confirm("학과·학년·관심 영역과 신청 예정 기록을 모두 지울까요? 되돌릴 수 없어요.")) return;
+    if (!confirm("학과·학년·학적과 신청 예정 기록을 모두 지울까요? 되돌릴 수 없어요.")) return;
     setBusy(true);
     setFailed(false);
     try {
@@ -36,8 +36,8 @@ export default function ProfileRows() {
 
   return (
     <>
-      <Link href="/onboarding" className={`${row} text-ink`}>
-        학과·학년·관심 영역
+      <Link href="/onboarding?edit" className={`${row} text-ink`}>
+        학과·학년·학적
         <span className="inline-flex items-center gap-1.5 text-footnote text-ink-muted">
           <span className="text-right leading-[18px]">
             {label}
