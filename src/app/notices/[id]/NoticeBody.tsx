@@ -1,3 +1,4 @@
+import Link from "next/link";
 import WeatherIcon from "@/components/WeatherIcon";
 import { CalendarCheck, ExternalLink, ImageIcon, Info } from "@/components/icons";
 import {
@@ -102,10 +103,16 @@ function Readable(n: ReadableDetail) {
             시연을 위해 변경 내역을 가상으로 만든 공지예요.
           </p>
         )}
-        <p className="mt-3.5 flex items-center gap-1.5 rounded-sm bg-surface-200 px-3 py-2.5 text-footnote text-ink-muted">
-          <Info size={16} />
-          AI가 정리한 정보예요. 신청 전에 원문을 꼭 확인하세요.
-        </p>
+        <div className="mt-3.5 flex items-center gap-1.5 rounded-sm bg-surface-200 px-3 py-2.5 text-footnote text-ink-muted">
+          <Info size={16} className="flex-none" />
+          <span className="min-w-0 flex-1">AI가 정리한 정보예요. 신청 전에 원문을 꼭 확인하세요.</span>
+          <Link
+            href={`/notices/${n.id}/reading`}
+            className="-my-2 inline-flex min-h-tap flex-none items-center pl-2 font-semibold whitespace-nowrap text-brand-text underline underline-offset-3"
+          >
+            AI가 읽은 과정
+          </Link>
+        </div>
       </section>
 
       <main>

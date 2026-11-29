@@ -1,5 +1,12 @@
 import type { Notice, NoticeListItem } from "@/types/api";
-import type { HiddenNotice, Match, NoticeDetail, NoticeRow, TidiedNotice } from "@/types/notice";
+import type {
+  HiddenNotice,
+  Match,
+  NoticeDetail,
+  NoticeRow,
+  Reading,
+  TidiedNotice,
+} from "@/types/notice";
 import { dateTime, daysLeft, due, isPast, monthDay, stamp, toTime, withinHours } from "./dates";
 import { CHECK_HINT, judge, type Verdict } from "./judge";
 import type { Kind } from "./kind";
@@ -213,5 +220,41 @@ export function toDetail(n: Notice, profile: Profile): NoticeDetail {
     checklist: card.documents.length
       ? card.documents.map((d) => ({ label: d.note ? `${d.name} (${d.note})` : d.name }))
       : undefined,
+  };
+}
+
+export function toReading(n: Notice, profile: Profile): Reading | null {
+  const detail = toDetail(n, profile);
+  if (detail.unreadable || !n.card) return null;
+  const { card } = n;
+  const quotes = [...new Set(card.conditions.map((c) => c.evidence).filter(Boolean))];
+  const join = (items: string[]) => items.join(" · ");
+  const loose = (field: string) => field === "FREE_TEXT" || field === "SELF_CHOICE";
+  const labels = detail.conditions.map((c) => c.label);
+  const pick = (wanted: boolean) =>
+    labels.filter((_, i) => loose(card.conditions[i].field) === wanted);
+  const basic = pick(false);
+  const extra = pick(true);
+  const fields: Reading["fields"] = [
+    ["대상", detail.info ? "안내 공지" : basic.length ? join(basic) : "제한 없음"],
+  ];
+  if (extra.length) fields.push(["자격", join(extra)]);
+  fields.push(
+    ["마감", detail.deadline ?? "없음"],
+    ["서류", card.documents.length ? join(card.documents.map((d) => d.name)) : "없음"]
+  );
+  if (card.howToApply) fields.push(["신청", card.howToApply]);
+  if (card.contact) fields.push(["문의", card.contact]);
+
+  return {
+    dept: detail.dept,
+    posted: detail.posted,
+    title: n.title,
+    lines: quotes.length ? quotes.map((q) => `[[${q}]]`) : [card.summary],
+    evidence: quotes.length,
+    fields,
+    verdict: detail.planned ? "planned" : detail.info ? "info" : (detail.verdict ?? "eligible"),
+    kind: detail.kind,
+    href: `/notices/${n.id}`,
   };
 }
