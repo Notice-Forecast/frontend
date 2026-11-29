@@ -395,7 +395,8 @@ function Readable(n: ReadableDetail & StatusHandler) {
                   n.steps ? "mt-2" : ""
                 }`}
               >
-                문의 · {n.contact}
+                {n.steps && "문의 · "}
+                {n.contact}
               </p>
             )}
           </Section>
@@ -421,7 +422,7 @@ function Readable(n: ReadableDetail & StatusHandler) {
 
       {n.info && (
         <section className="px-5 pt-4">
-          <Report id={n.id} />
+          <Report id={n.id} info />
         </section>
       )}
       <div aria-hidden className="h-44" />

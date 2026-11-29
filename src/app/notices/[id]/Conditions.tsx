@@ -56,7 +56,9 @@ export default function Conditions({ items }: { items: ReadableDetail["condition
           className="mt-3 rounded-md bg-surface-200 p-4 shadow-(--shadow-inset)"
         >
           <figcaption className="text-caption font-semibold text-ink-muted">
-            &apos;{label}&apos;의 근거
+            {evidence && splitMarks(evidence).join("").trim() === label.trim()
+              ? "원문 근거"
+              : <>&apos;{label}&apos;의 근거</>}
           </figcaption>
           <blockquote className="mt-2 text-callout leading-6">
             {evidence

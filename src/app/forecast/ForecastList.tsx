@@ -139,7 +139,7 @@ function List({ data }: { data: Data }) {
           <section className="-mx-5 mt-2 border-t-8 border-surface-200 px-5 pt-7">
             <h2 className="text-title-3 font-bold tracking-[-0.01em]">추천 {recommended.length}</h2>
             <p className="mt-0.5 mb-1 text-footnote text-ink-muted">
-              내 정보·관심 영역과 맞는 반복 공지예요. 구독하기 전에는 알림을 보내지 않아요.
+              내 정보와 맞는 반복 공지예요. 구독하기 전에는 알림을 보내지 않아요.
             </p>
             <ul>
               {recommended.map((f) => (
