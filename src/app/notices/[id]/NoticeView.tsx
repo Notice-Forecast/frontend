@@ -8,13 +8,32 @@ import { EmptyState, LoadError, Spinner } from "@/components/states";
 import { PageHeader } from "@/components/ui";
 import { getNotice } from "@/lib/api";
 import { ApiError } from "@/lib/apiError";
+import { cacheNotices, getCachedNotice } from "@/lib/db";
 import { toDetail } from "@/lib/noticeView";
-import { getProfile } from "@/lib/profile";
-import { getSeen, markSeen } from "@/lib/seen";
-import type { NoticeDetail } from "@/types/notice";
+import { getProfile, type Profile } from "@/lib/profile";
+import { getSeen, markSeen, type Seen } from "@/lib/seen";
+import type { MyStatus, Notice } from "@/types/api";
 import NoticeBody from "./NoticeBody";
 
-type State = { detail: NoticeDetail } | { error: "missing" | "failed" } | null;
+interface Loaded {
+  notice: Notice;
+  profile: Profile;
+  seen: Seen;
+}
+
+type State = Loaded | { error: "missing" | "failed" } | null;
+
+async function load(id: number) {
+  try {
+    const notice = await getNotice(id);
+    cacheNotices([notice]).catch(() => {});
+    return notice;
+  } catch (e) {
+    const cached = e instanceof ApiError ? undefined : await getCachedNotice(id).catch(() => undefined);
+    if (!cached) throw e;
+    return cached;
+  }
+}
 
 export default function NoticeView({ id }: { id: number }) {
   const router = useRouter();
@@ -22,10 +41,10 @@ export default function NoticeView({ id }: { id: number }) {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    Promise.all([getNotice(id), getProfile()])
+    Promise.all([load(id), getProfile()])
       .then(([notice, profile]) => {
         if (!profile) return router.replace("/onboarding");
-        setState({ detail: toDetail(notice, profile, getSeen()) });
+        setState({ notice, profile, seen: getSeen() });
         markSeen(notice.id, notice.revision);
       })
       .catch((e) =>
@@ -35,7 +54,15 @@ export default function NoticeView({ id }: { id: number }) {
       );
   }, [id, version, router]);
 
-  const detail = state && "detail" in state ? state.detail : undefined;
+  const loaded = state && "notice" in state ? state : undefined;
+  const detail = loaded && toDetail(loaded.notice, loaded.profile, loaded.seen);
+
+  const onStatus = (myStatus: MyStatus | null) => {
+    if (!loaded) return;
+    const notice = { ...loaded.notice, myStatus };
+    setState({ ...loaded, notice });
+    cacheNotices([notice]).catch(() => {});
+  };
 
   return (
     <div className="mx-auto max-w-content">
@@ -59,7 +86,7 @@ export default function NoticeView({ id }: { id: number }) {
         }
       />
       {detail ? (
-        <NoticeBody {...detail} />
+        <NoticeBody {...detail} onStatus={onStatus} />
       ) : !state ? (
         <Spinner label="공지를 불러오고 있어요" />
       ) : "error" in state && state.error === "missing" ? (

@@ -31,6 +31,7 @@ import type {
   ReasonIcon,
   UnreadableDetail,
 } from "@/types/notice";
+import type { MyStatus } from "@/types/api";
 import Conditions from "./Conditions";
 import PlanButtons from "./PlanButtons";
 import Report from "./Report";
@@ -237,7 +238,9 @@ function Attachments({ attachments = [] }: Pick<NoticeDetail, "attachments">) {
   );
 }
 
-function Readable(n: ReadableDetail) {
+type StatusHandler = { onStatus?: (status: MyStatus | null) => void };
+
+function Readable(n: ReadableDetail & StatusHandler) {
   return (
     <>
       <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
@@ -430,6 +433,7 @@ function Readable(n: ReadableDetail) {
           url={n.url}
           info={n.info}
           initial={n.myStatus}
+          onSaved={n.onStatus}
         />
       </div>
     </>
@@ -513,6 +517,6 @@ function Unreadable(n: UnreadableDetail) {
   );
 }
 
-export default function NoticeBody(n: NoticeDetail) {
+export default function NoticeBody(n: NoticeDetail & StatusHandler) {
   return n.unreadable ? <Unreadable {...n} /> : <Readable {...n} />;
 }
