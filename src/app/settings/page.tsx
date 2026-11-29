@@ -1,6 +1,7 @@
 import { Section } from "@/components/ui";
 import AlertSettings from "./AlertSettings";
 import AlertVolume from "./AlertVolume";
+import DeviceId from "./DeviceId";
 import IcsButton from "./IcsButton";
 import ProfileRows from "./ProfileRows";
 
@@ -24,6 +25,7 @@ export default function SettingsPage() {
         <ProfileRows />
       </Section>
 
+      <DeviceId />
     </main>
   );
 }
