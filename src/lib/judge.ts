@@ -48,6 +48,8 @@ function inList(op: Rule["op"], matched: boolean) {
   return null;
 }
 
+const deptKey = (name: string) => name.replace(/[\s·ㆍ・‧•]/g, "");
+
 const state = (ok: boolean | null): ConditionState =>
   ok === null ? "check" : ok ? "met" : "unmet";
 
@@ -93,18 +95,11 @@ function evaluate(rule: Rule, profile: Profile): Pick<ConditionResult, "state" |
       return { state: state(ok), by: "학년" };
     }
     case "DEPARTMENT": {
-      if (op === "NOT_IN") {
-        if (values.includes(filter.department)) return { state: "unmet", by: "학과" };
-        return {
-          state: filter.extraDepartments.some((d) => values.includes(d)) ? "check" : "met",
-          by: "학과",
-        };
-      }
-      if (values.includes(filter.department)) return { state: "met", by: "학과" };
-      return {
-        state: filter.extraDepartments.some((d) => values.includes(d)) ? "check" : "unmet",
-        by: "학과",
-      };
+      const targets = values.map(deptKey);
+      const main = targets.includes(deptKey(filter.department));
+      const extra = filter.extraDepartments.some((d) => targets.includes(deptKey(d)));
+      if (op === "NOT_IN") return { state: main ? "unmet" : extra ? "check" : "met", by: "학과" };
+      return { state: main ? "met" : extra ? "check" : "unmet", by: "학과" };
     }
     case "GPA": {
       const band = profile.gpa ? GPA_BANDS[profile.gpa] : undefined;
