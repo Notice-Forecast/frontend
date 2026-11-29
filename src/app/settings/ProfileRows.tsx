@@ -36,7 +36,7 @@ export default function ProfileRows() {
 
   return (
     <>
-      <Link href="/onboarding?edit" className={`${row} text-ink`}>
+      <Link href="/settings/profile" className={`${row} text-ink`}>
         학과·학년·학적
         <span className="inline-flex items-center gap-1.5 text-footnote text-ink-muted">
           <span className="text-right leading-[18px]">

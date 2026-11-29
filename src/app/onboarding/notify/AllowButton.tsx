@@ -2,13 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Info } from "@/components/icons";
 import { primaryButton } from "@/components/ui";
 import { enablePush, type PushResult } from "@/lib/push";
 
 const MESSAGE: Partial<Record<PushResult, string>> = {
   unsupported:
     "이 브라우저에서는 알림을 받을 수 없어요. 아이폰은 위 순서대로 홈 화면에 추가한 뒤 다시 눌러 주세요.",
-  denied: "알림이 꺼져 있어요. 브라우저 설정에서 공지예보 알림을 허용해 주세요.",
+  denied: "알림이 꺼져 있어요. 브라우저 설정에서 공지예보 알림을 허용한 뒤 다시 눌러 주세요.",
 };
 
 export default function AllowButton() {
@@ -27,8 +28,9 @@ export default function AllowButton() {
   return (
     <>
       {message && (
-        <p role="alert" className="text-center text-footnote leading-5 text-warning-text">
-          {message}
+        <p role="alert" className="mb-3 flex items-start gap-1.5 text-callout font-semibold text-warning-text">
+          <Info size={18} strokeWidth={2.2} className="mt-0.5 flex-none rotate-180" />
+          <span className="text-pretty">{message}</span>
         </p>
       )}
       <button type="button" onClick={allow} disabled={busy} className={primaryButton}>
