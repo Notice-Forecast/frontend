@@ -10,7 +10,10 @@ export const metadata: Metadata = {
   applicationName: "공지예보",
   appleWebApp: { capable: true, title: "공지예보", statusBarStyle: "default" },
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
     apple: "/apple-touch-icon.png",
   },
 };
