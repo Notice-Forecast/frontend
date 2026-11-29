@@ -13,6 +13,8 @@ const TABS = [
 ] as const;
 
 const LAST = TABS.length - 1;
+const PILL = 52;
+const RADIUS = 18;
 
 const tabOf = (path: string) =>
   path === "/" || path.startsWith("/home/")
@@ -63,16 +65,15 @@ function refractMap() {
   canvas.height = H;
   const g = canvas.getContext("2d")!;
   const img = g.createImageData(W, H);
-  const r = H / 2;
+  const r = (H * RADIUS) / PILL;
   const band = 11;
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
-      const cx = Math.min(Math.max(x + 0.5, r), W - r);
-      const dx = x + 0.5 - cx;
-      const dy = y + 0.5 - r;
+      const dx = x + 0.5 - Math.min(Math.max(x + 0.5, r), W - r);
+      const dy = y + 0.5 - Math.min(Math.max(y + 0.5, r), H - r);
       const d = Math.hypot(dx, dy) || 1;
       const edge = r - d;
-      const s = edge < band ? Math.pow(1 - Math.max(edge, 0) / band, 2) : 0;
+      const s = edge < band && (dx || dy) ? Math.pow(1 - Math.max(edge, 0) / band, 2) : 0;
       const k = (y * W + x) * 4;
       img.data[k] = 128 + (dx / d) * s * 127;
       img.data[k + 1] = 128 + (dy / d) * s * 127;
@@ -157,6 +158,7 @@ export default function TabBar() {
       const ly = 6 + 26 - lh / 2;
       lens.style.width = `${lw}px`;
       lens.style.height = `${lh}px`;
+      lens.style.borderRadius = `${(RADIUS * lh) / PILL}px`;
       lens.style.transform = `translate(${lx}px, ${ly}px)`;
       lens.style.opacity = String(Math.min(1, p * 4));
       lensRow.style.width = `${row.getBoundingClientRect().width}px`;
@@ -353,13 +355,13 @@ export default function TabBar() {
           aria-hidden
           className="pointer-events-none absolute top-0 left-0 opacity-0 will-change-transform"
         >
-          <div className="absolute inset-0 rounded-full bg-(--nav-lens) shadow-[0_6px_18px_rgba(15,23,34,0.14),0_1px_3px_rgba(15,23,34,0.10),inset_0_0_0_1px_rgba(255,255,255,0.9),inset_0_1.5px_1px_rgba(255,255,255,1),inset_0_-1px_2px_rgba(15,23,34,0.06)]" />
-          <div className="absolute inset-0 overflow-hidden rounded-full [filter:url(#nav-refract)]">
+          <div className="absolute inset-0 rounded-[inherit] bg-(--nav-lens) shadow-[0_6px_18px_rgba(15,23,34,0.14),0_1px_3px_rgba(15,23,34,0.10),inset_0_0_0_1px_rgba(255,255,255,0.9),inset_0_1.5px_1px_rgba(255,255,255,1),inset_0_-1px_2px_rgba(15,23,34,0.06)]" />
+          <div className="absolute inset-0 overflow-hidden rounded-[inherit] [filter:url(#nav-refract)]">
             <div ref={lensRowRef} className="absolute top-0 grid h-13 grid-cols-4">
               <LensTabs />
             </div>
           </div>
-          <div className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.9)]" />
+          <div className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.9)]" />
         </div>
       </nav>
     </div>
