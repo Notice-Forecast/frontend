@@ -1,5 +1,6 @@
 import { Refresh } from "./icons";
 import type { ReactNode } from "react";
+import { eulReul } from "@/lib/josa";
 
 const sunPaths = (
   <path
@@ -156,11 +157,6 @@ export function EmptyState({
   );
 }
 
-const josa = (word: string) => {
-  const code = word.charCodeAt(word.length - 1) - 0xac00;
-  return code >= 0 && code <= 11171 && code % 28 ? "을" : "를";
-};
-
 export function RetryButton({ onRetry }: { onRetry: () => void }) {
   return (
     <button type="button" onClick={onRetry} className={`${pillButton} mt-5`}>
@@ -226,7 +222,7 @@ export function LoadError({ what, onRetry }: { what: string; onRetry: () => void
     <div role="alert">
       <EmptyState
         art="rain"
-        title={`${what}${josa(what)} 불러오지 못했어요`}
+        title={`${what}${eulReul(what)} 불러오지 못했어요`}
         action={<RetryButton onRetry={onRetry} />}
       >
         인터넷 연결을 확인하고 다시 시도해 주세요.

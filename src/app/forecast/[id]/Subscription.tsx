@@ -1,6 +1,6 @@
 "use client";
 
-import { MatchBadge, secondaryButton } from "@/components/ui";
+import { secondaryButton } from "@/components/ui";
 import { useFollows } from "@/lib/subscriptions";
 import type { FollowSource } from "@/types/api";
 
@@ -16,10 +16,7 @@ export default function Subscription({ id, initial, suggested }: Props) {
 
   return (
     <section className="px-5 pt-7">
-      <div className="mb-1 flex items-center justify-between">
-        <h2 className="text-title-3 font-bold tracking-[-0.01em]">게시되면 알림</h2>
-        {source && <MatchBadge small>구독 중</MatchBadge>}
-      </div>
+      <h2 className="mb-1 text-title-3 font-bold tracking-[-0.01em]">게시되면 알림</h2>
 
       {failed && (
         <p role="alert" className="mb-2 text-footnote text-warning-text">
@@ -29,11 +26,15 @@ export default function Subscription({ id, initial, suggested }: Props) {
 
       {source ? (
         <>
-          <p className="text-footnote text-ink-muted">
-            {source === "RECOMMENDED"
-              ? "내 정보와 맞아 추천됐고, 구독 중이에요. 공지가 올라오면 바로 알려드려요."
-              : "직접 구독했어요. 공지가 올라오면 바로 알려드려요."}
-          </p>
+          <div role="radiogroup" aria-label="알림 방식" className="flex h-tap items-center">
+            <span
+              role="radio"
+              aria-checked
+              className="flex h-8.5 items-center rounded-full border-[1.5px] border-brand bg-brand-soft px-3.5 text-callout font-bold text-brand-text"
+            >
+              바로
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => change(id, null)}
