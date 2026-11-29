@@ -1,8 +1,7 @@
 import type { ConditionResult, HiddenBy, Verdict } from "@/lib/judge";
 import type { Kind } from "@/lib/kind";
 
-export type Match =
-  "planned" | "eligible" | "needsOriginal" | { conditional: string } | { reference: string };
+export type Match = "planned" | "eligible" | "needsOriginal" | "pending" | { conditional: string } | null;
 
 export interface NoticeRow {
   id: number;
@@ -13,6 +12,7 @@ export interface NoticeRow {
   posted?: string;
   due?: string;
   match: Match;
+  info: boolean;
   href: string;
 }
 
@@ -23,12 +23,13 @@ export interface HiddenNotice {
   reason: string;
 }
 
-export interface DismissedNotice {
+export interface TidiedNotice {
   id: number;
   title: string;
   dept: string;
   posted: string;
-  dismissed: string;
+  status: "APPLIED" | "DISMISSED";
+  at: string;
 }
 
 interface DetailBase {
@@ -45,6 +46,7 @@ interface DetailBase {
 export interface ReadableDetail extends DetailBase {
   unreadable?: false;
   planned?: boolean;
+  info?: boolean;
   simulated?: boolean;
   verdict?: Verdict;
   summary?: string;

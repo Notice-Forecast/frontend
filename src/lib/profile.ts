@@ -7,13 +7,17 @@ export interface Profile {
   extraDepts: string[];
   grade: string;
   status: string;
-  interests: string[];
   gpa: string | null;
-  dorm: boolean;
+  dormNotices: boolean;
   intl: boolean;
 }
 
-export const getProfile = async () => (await getMeta("profile")) ?? null;
+export const getProfile = async (): Promise<Profile | null> => {
+  const saved = (await getMeta("profile")) as (Partial<Profile> & Pick<Profile, "dept">) | undefined;
+  if (!saved) return null;
+  const { dept, extraDepts = [], grade = "", status = "", gpa = null, intl = false } = saved;
+  return { dept, extraDepts, grade, status, gpa, intl, dormNotices: saved.dormNotices ?? true };
+};
 export const saveProfile = (p: Profile) => setMeta("profile", p);
 
 export function useProfile() {

@@ -1,5 +1,6 @@
 export type Category =
   "ACADEMIC" | "SCHOLARSHIP" | "CAREER" | "EVENT" | "DORM" | "GENERAL" | "DEPARTMENT";
+export type NoticeKind = "APPLY" | "INFO";
 export type Topic = "ACADEMIC" | "SCHOLARSHIP" | "DORM" | "EVENT" | "CAREER" | "GENERAL";
 export type ConditionField =
   | "GRADE"
@@ -45,6 +46,7 @@ export interface Card {
   documents: { name: string; type?: DocumentType; note?: string }[];
   howToApply: string;
   contact?: string | null;
+  kind?: NoticeKind | null;
 }
 
 export interface Change {
@@ -91,6 +93,8 @@ export interface NoticeListItem {
   topic?: Topic | null;
   postedAt: string;
   deadlineAt: string | null;
+  kind?: NoticeKind | null;
+  prepStartAt?: string | null;
   revision: number;
   isNew: boolean;
   extractionStatus: ExtractionStatus;

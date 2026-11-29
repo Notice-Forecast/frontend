@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { Undo } from "@/components/icons";
 import { EmptyState, LoadError, NoticeListSkeleton } from "@/components/states";
-import { outlineButton } from "@/components/ui";
+import { MatchBadge, NeutralBadge, outlineButton } from "@/components/ui";
 import { saveStatus } from "@/lib/api";
+import type { TidiedNotice } from "@/types/notice";
 import { useNotices } from "../NoticesProvider";
 
 export default function DismissedList() {
@@ -15,13 +16,13 @@ export default function DismissedList() {
   if (failed) return <LoadError what="공지" onRetry={reload} />;
   if (!data) return <NoticeListSkeleton rows={2} />;
 
-  const list = data.dismissed.filter((n) => !restored.includes(n.id));
+  const list = data.tidied.filter((n) => !restored.includes(n.id));
 
-  const restore = async (id: number) => {
+  const restore = async ({ id, status }: TidiedNotice) => {
     setRestored((r) => [...r, id]);
     setError(false);
     try {
-      await saveStatus(id, null);
+      await saveStatus(id, status === "APPLIED" ? "PLANNED" : null);
       reload();
     } catch {
       setRestored((r) => r.filter((x) => x !== id));
@@ -31,16 +32,15 @@ export default function DismissedList() {
 
   if (!list.length)
     return (
-      <EmptyState art="clouds" title="관심 없음으로 둔 공지가 없어요">
-        알림이 필요 없는 공지는 공지 상세에서{" "}
-        <span className="whitespace-nowrap">‘관심 없음’으로</span> 둘 수 있어요.
+      <EmptyState art="clouds" title="정리한 공지가 없어요">
+        신청을 마친 공지와 알림이 필요 없는 공지는 공지 상세에서 정리할 수 있어요.
       </EmptyState>
     );
 
   return (
     <>
       <p className="mt-3 rounded-sm bg-surface-200 px-3 py-2.5 text-footnote text-ink-muted">
-        직접 ‘관심 없음’으로 둔 공지예요.
+        신청 완료로 표시했거나 ‘관심 없음’으로 둔 공지예요.
         <br />
         알림을 보내지 않고 목록에서도 빼 둬요.
       </p>
@@ -49,18 +49,25 @@ export default function DismissedList() {
           <li key={n.id} className="flex items-center gap-3 border-b border-line py-3.5">
             <span className="min-w-0 flex-1">
               <span className="block text-body leading-[22px]">{n.title}</span>
-              <span className="mt-1 block text-footnote text-ink-muted">
-                <span className="whitespace-nowrap">{n.dept}</span> ·{" "}
-                <span className="whitespace-nowrap">{n.posted} 게시</span>
-                {n.dismissed && (
-                  <>
-                    {" "}
-                    · <span className="whitespace-nowrap">{n.dismissed}에 관심 없음으로 둠</span>
-                  </>
+              <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-footnote text-ink-muted">
+                {n.status === "APPLIED" ? (
+                  <MatchBadge small>신청 완료</MatchBadge>
+                ) : (
+                  <NeutralBadge>관심 없음</NeutralBadge>
                 )}
+                <span>
+                  <span className="whitespace-nowrap">{n.dept}</span> ·{" "}
+                  <span className="whitespace-nowrap">{n.posted} 게시</span>
+                  {n.at && (
+                    <>
+                      {" "}
+                      · <span className="whitespace-nowrap">{n.at}에 정리</span>
+                    </>
+                  )}
+                </span>
               </span>
             </span>
-            <button type="button" onClick={() => restore(n.id)} className={outlineButton}>
+            <button type="button" onClick={() => restore(n)} className={outlineButton}>
               <Undo size={17} strokeWidth={2.2} />
               <span>되돌리기</span>
             </button>
@@ -68,7 +75,7 @@ export default function DismissedList() {
         ))}
       </ul>
       <p className="mt-3 text-footnote leading-5 text-ink-muted">
-        되돌리면 ‘내 공지’ 또는 ‘숨긴 공지’로 다시 돌아가요.
+        되돌리면 신청 완료는 ‘신청 예정’으로, 관심 없음은 ‘내 공지’나 ‘숨긴 공지’로 다시 돌아가요.
       </p>
       {error && (
         <p role="alert" className="mt-3 text-footnote text-warning-text">

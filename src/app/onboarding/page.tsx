@@ -18,7 +18,7 @@ export default function OnboardingPage() {
           <br />
           골라 드릴게요
         </h1>
-        <p className="mt-2.5 text-body text-ink-muted">네 가지만 알려 주세요. 30초면 끝나요.</p>
+        <p className="mt-2.5 text-body text-ink-muted">학과·학년·학적 세 가지만 알려 주세요. 30초면 끝나요.</p>
       </section>
 
       <OnboardingForm>
@@ -26,7 +26,7 @@ export default function OnboardingPage() {
           <Lock size={18} className="mt-px flex-none" />
           <span>
             학과·추가 전공·학년·학적은 맞는 공지를 고르려고 익명으로 서버에 저장해요.{" "}
-            <strong>평점·기숙사생·유학생 정보는 이 브라우저에만 저장돼요.</strong> 이름·학번은 받지
+            <strong>평점·유학생 정보와 기숙사 공지 보기 설정은 이 브라우저에만 저장돼요.</strong> 이름·학번은 받지
             않아요.
           </span>
         </p>
