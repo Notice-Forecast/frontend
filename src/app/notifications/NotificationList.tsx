@@ -51,7 +51,7 @@ function Row({ n, unread }: { n: NotificationItem; unread: boolean }) {
         <span className="mt-0.5 block text-body leading-[22px] font-semibold">
           {n.title ?? label}
         </span>
-        {n.body && <span className="mt-0.5 block text-footnote text-ink-muted">{n.body}</span>}
+        {n.body && <span className="mt-0.5 line-clamp-3 text-footnote text-ink-muted">{n.body}</span>}
       </span>
       {unread ? (
         <span aria-label="읽지 않음" className="mt-2 size-2 flex-none rounded-full bg-brand" />

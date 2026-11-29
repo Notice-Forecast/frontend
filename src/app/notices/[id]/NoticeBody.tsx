@@ -374,7 +374,7 @@ function Readable(n: ReadableDetail & StatusHandler) {
                   {n.steps.map((step, i) => (
                     <li
                       key={step}
-                      className="grid grid-cols-[36px_1fr] items-start border-b border-line py-3 text-body leading-6 last:border-0"
+                      className="grid grid-cols-[36px_1fr] items-start border-b border-line py-3 text-body leading-6 [overflow-wrap:anywhere] last:border-0"
                     >
                       <span
                         aria-hidden

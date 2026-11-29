@@ -40,8 +40,8 @@ function ForecastPreview({ category, range, body, meta, href }: ForecastCard) {
   return (
     <Link href={href} className="glass block rounded-lg px-5 pt-4 pb-5 text-ink">
       <p className={`${cardHead} text-brand-text`}>
-        <Rays size={14} />
-        예보 · {category}
+        <Rays size={14} className="flex-none" />
+        <span className="line-clamp-1">예보 · {category}</span>
       </p>
       <p className="text-[44px] leading-12 font-light tracking-[-0.03em] tabular-nums">{range}</p>
       <p className="mt-2 text-callout">{body}</p>
@@ -130,6 +130,7 @@ function NewsCard({ count, items }: News) {
 }
 
 function ClashCard({ label, items }: Clash) {
+  const more = items.length - 4;
   return (
     <article className="glass rounded-lg px-5 pt-4 pb-5">
       <p className={`${cardHead} text-caution`}>
@@ -141,7 +142,7 @@ function ClashCard({ label, items }: Clash) {
       </h2>
       <p className="mt-1.5 text-callout">한꺼번에 몰리지 않게 서류를 미리 준비해 두세요.</p>
       <ul className="mt-3 grid gap-1 text-footnote text-ink-muted">
-        {items.map((n) => (
+        {items.slice(0, 4).map((n) => (
           <li key={n.href}>
             <Link href={n.href} className="flex items-center gap-1 text-ink-muted">
               <span className="line-clamp-1 flex-1">· {n.title}</span>
@@ -149,6 +150,14 @@ function ClashCard({ label, items }: Clash) {
             </Link>
           </li>
         ))}
+        {more > 0 && (
+          <li>
+            <Link href="/notices" className="flex items-center gap-1 text-ink-muted">
+              <span className="flex-1">외 {more}건 더 보기</span>
+              <ChevronRight size={14} className="flex-none" />
+            </Link>
+          </li>
+        )}
       </ul>
     </article>
   );

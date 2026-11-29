@@ -9,7 +9,7 @@ import { clearLocalData } from "@/lib/db";
 import { useProfile } from "@/lib/profile";
 
 const row =
-  "flex min-h-14 items-center justify-between border-b border-line text-body last:border-0";
+  "flex min-h-14 items-center justify-between gap-3 border-b border-line text-body last:border-0";
 
 export default function ProfileRows() {
   const router = useRouter();
@@ -37,7 +37,7 @@ export default function ProfileRows() {
   return (
     <>
       <Link href="/settings/profile" className={`${row} text-ink`}>
-        학과·학년·학적
+        <span className="flex-none">학과·학년·학적</span>
         <span className="inline-flex items-center gap-1.5 text-footnote text-ink-muted">
           <span className="text-right leading-[18px]">
             {label}

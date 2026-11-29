@@ -45,11 +45,13 @@ export default function NoticeItem({
         </span>
       )}
       <span className="line-clamp-2 text-headline">{title}</span>
-      <span className="mt-2 flex items-center justify-between">
-        <span className="text-footnote text-ink-muted">
+      <span className="mt-2 flex items-center justify-between gap-2">
+        <span className="min-w-0 text-footnote text-ink-muted">
           {dept} · {deadline ? `마감 ${deadline}` : `${posted} 게시`}
         </span>
-        <MatchLabel match={match} />
+        <span className="flex-none">
+          <MatchLabel match={match} />
+        </span>
       </span>
     </Link>
   );

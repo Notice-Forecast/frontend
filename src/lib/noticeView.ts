@@ -334,7 +334,9 @@ export function toReading(n: Notice, profile: Profile): Reading | null {
     dept: detail.dept,
     posted: detail.posted,
     title: n.title,
-    lines: quotes.length ? quotes.map((q) => `[[${q}]]`) : [card.summary],
+    lines: quotes.length
+      ? quotes.map((q) => `[[${q}]]`)
+      : [card.summary || "원문에서 근거 문장을 찾지 못했어요."],
     evidence: quotes.length,
     fields,
     verdict: detail.planned ? "planned" : detail.info ? "info" : (detail.verdict ?? "eligible"),
