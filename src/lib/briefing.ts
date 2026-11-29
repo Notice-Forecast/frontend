@@ -156,15 +156,18 @@ export function buildBriefing(
       .map((n) => `${monthDay(n.deadlineAt!, true)} · ${n.title}`),
   };
 
-  const fresh = open.filter(
-    (n) =>
-      n.kind === "INFO" &&
-      n.isNew &&
-      n.myStatus !== "DISMISSED" &&
-      visible(n, profile)
-  );
+  const fresh = open
+    .filter((n) => n.kind === "INFO" && n.isNew && n.myStatus !== "DISMISSED" && visible(n, profile))
+    .sort((a, b) => toTime(b.postedAt) - toTime(a.postedAt));
   const news: News | undefined = fresh.length
-    ? { count: fresh.length, titles: fresh.slice(0, 3).map((n) => n.title) }
+    ? {
+        count: fresh.length,
+        items: fresh.slice(0, 3).map((n) => ({
+          href: `/notices/${n.id}`,
+          title: n.title,
+          meta: `${dept(n)} · ${monthDay(n.postedAt)} 게시`,
+        })),
+      }
     : undefined;
 
   const done = applied
