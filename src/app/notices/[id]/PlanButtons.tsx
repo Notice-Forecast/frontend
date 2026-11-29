@@ -10,6 +10,7 @@ interface Props {
   title: string;
   deadlineAt?: string;
   url: string;
+  info?: boolean;
 }
 
 const ERROR = {
@@ -31,7 +32,7 @@ function Undo({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-export default function PlanButtons({ id, title, deadlineAt, url }: Props) {
+export default function PlanButtons({ id, title, deadlineAt, url, info }: Props) {
   const { status, change, error } = useMyStatus(id);
   const addToCalendar = () =>
     deadlineAt &&
@@ -52,9 +53,9 @@ export default function PlanButtons({ id, title, deadlineAt, url }: Props) {
     <button
       type="button"
       onClick={addToCalendar}
-      className={`${secondaryButton} w-37 flex-none gap-1.5 px-0`}
+      className={`${secondaryButton} w-37 flex-none gap-1.5 px-0 whitespace-nowrap`}
     >
-      <CalendarPlus size={18} />
+      <CalendarPlus size={18} className="flex-none" />
       캘린더에 추가
     </button>
   );
@@ -67,6 +68,8 @@ export default function PlanButtons({ id, title, deadlineAt, url }: Props) {
     <Undo label="신청 완료로 표시했어요" onClick={() => change("PLANNED")} />
   ) : status === "DISMISSED" ? (
     "관심 없음으로 표시했어요. 이 공지는 알림을 보내지 않아요."
+  ) : info ? (
+    "안내만 하는 공지예요. 필요 없으면 관심 없음으로 숨겨 두세요."
   ) : (
     "신청 예정으로 두면 준비 시작·공지 변경·마감 알림을 보내드려요."
   );
@@ -80,7 +83,21 @@ export default function PlanButtons({ id, title, deadlineAt, url }: Props) {
         {message}
       </p>
 
-      {status === "PLANNED" ? (
+      {info ? (
+        <button
+          type="button"
+          aria-pressed={status === "DISMISSED"}
+          onClick={() => change(status === "DISMISSED" ? null : "DISMISSED")}
+          className={`w-full gap-2 ${
+            status === "DISMISSED"
+              ? `${pressed} border-line-strong bg-surface-200 text-ink-muted`
+              : secondaryButton
+          }`}
+        >
+          {status === "DISMISSED" && <Check size={18} strokeWidth={2.6} />}
+          관심 없음
+        </button>
+      ) : status === "PLANNED" ? (
         <div className="flex gap-2">
           <button type="button" onClick={() => change("APPLIED")} className={primaryButton}>
             신청 완료로 표시

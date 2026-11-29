@@ -220,15 +220,21 @@ function Readable(n: ReadableDetail) {
         </section>
       </main>
 
-      {n.info ? (
-        <section className="px-5 pt-4 pb-10">
+      {n.info && (
+        <section className="px-5 pt-4">
           <Report id={n.id} />
         </section>
-      ) : (
-        <div className="mt-8 border-t border-line px-4 pt-4 pb-[calc(28px+env(safe-area-inset-bottom))]">
-          <PlanButtons id={n.id} title={n.title} deadlineAt={n.deadlineAt} url={n.url} />
-        </div>
       )}
+      <div aria-hidden className="h-44" />
+      <div className="fixed inset-x-0 bottom-0 z-10 bg-[linear-gradient(180deg,transparent,var(--color-surface-000)_24px)] px-4 pt-7 pb-[calc(28px+env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-phone">
+        <PlanButtons
+          id={n.id}
+          title={n.title}
+          deadlineAt={n.deadlineAt}
+          url={n.url}
+          info={n.info}
+        />
+      </div>
     </>
   );
 }
