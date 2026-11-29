@@ -1,6 +1,5 @@
 import type { Briefing, ForecastCard, WeekItem } from "@/types/briefing";
 import type { BacktestRow } from "@/types/forecast";
-import type { NoticeDetail } from "@/types/notice";
 import type { Sky } from "./kind";
 
 const DORM = "/notices/1025";
@@ -134,100 +133,6 @@ export const briefings: Record<Sky, Briefing> = {
     forecast: scholarship,
   },
 };
-
-export const noticeDetails: NoticeDetail[] = [
-  {
-    id: 1024,
-    kind: "deadline",
-    planned: true,
-    title: "2026학년도 겨울 계절학기 수강신청 안내",
-    dept: "학사지원팀",
-    posted: "11/10",
-    revised: "11/15",
-    due: "오늘",
-    deadline: "11/18(수) 18:00",
-    deadlineAt: "2026-11-18T18:00:00+09:00",
-    changes: [
-      {
-        at: "11/15(일) 21:04",
-        summary: "마감이 11/16에서 11/18로 연장됐어요.",
-        simulated: true,
-        field: "신청 마감",
-        before: "11/16(월) 18:00",
-        after: "11/18(수) 18:00",
-        note: "신청 예정이라 변경 알림을 보내드렸어요.",
-      },
-    ],
-    changesBase: "이전 변경 없음 · 11/10 게시본 기준",
-    conditions: [
-      { label: "2026학년도 2학기 재학생", state: "met" },
-      { label: "직전 학기까지 4학기 이상 이수", state: "met" },
-    ],
-    schedule: [
-      { date: "11/12", task: "희망 과목 정하기", due: "완료", done: true },
-      { date: "11/18", task: "18:00 마감", due: "오늘" },
-    ],
-    source:
-      "가톨릭대학교 학사지원팀(2026.11.10., 11.15. 수정), '2026학년도 겨울 계절학기 수강신청 안내'",
-    url: "#",
-  },
-  {
-    id: 1025,
-    kind: "new",
-    title: "2027 동계방학 기숙사 입사 신청",
-    dept: "생활관운영팀",
-    posted: "11/16",
-    due: "D-3",
-    deadline: "11/21(토) 17:00",
-    deadlineAt: "2026-11-21T17:00:00+09:00",
-    conditions: [
-      {
-        label: "2학기 재학생",
-        state: "met",
-        evidence:
-          "신청 대상: [[2026학년도 2학기 재학생]] 중 동계방학 중 거주를 희망하는 자 (직전 학기 평점 2.0 이상)",
-        where: "출처: 본문",
-      },
-      {
-        label: "직전 학기 평점 2.0 이상",
-        state: "met",
-        evidence:
-          "신청 대상: 2026학년도 2학기 재학생 중 동계방학 중 거주를 희망하는 자 ([[직전 학기 평점 2.0 이상]])",
-        where: "출처: 본문",
-      },
-      {
-        label: "방학 중 거주 희망",
-        state: "choice",
-        evidence:
-          "신청 대상: 2026학년도 2학기 재학생 중 [[동계방학 중 거주를 희망하는 자]] (직전 학기 평점 2.0 이상)",
-        where: "출처: 본문",
-      },
-    ],
-    schedule: [
-      { date: "11/18", task: "신청서 작성 시작", due: "오늘 시작" },
-      { date: "11/20", task: "건강 확인 서류 발급", due: "D-2" },
-      { date: "11/21", task: "17:00 마감", due: "D-3" },
-    ],
-    checklist: [{ label: "입사 신청서 작성", done: true }, { label: "건강 확인 서류" }],
-    source: "가톨릭대학교 생활관운영팀(2026.11.16.), '2027학년도 동계방학 기숙사 입사 신청 안내'",
-    url: "#",
-  },
-  {
-    id: 1028,
-    unreadable: true,
-    kind: "open",
-    title: "2026 겨울 진로 캠프 참가자 모집",
-    dept: "학생지원팀",
-    posted: "11/19",
-    postedDay: "11/19(목)",
-    similar: [
-      { title: "2025 겨울 진로 캠프 참가자 모집", date: "2025.11.20" },
-      { title: "2026 여름 진로 캠프 참가자 모집", date: "2026.05.21" },
-    ],
-    source: "가톨릭대학교 학생지원팀(2026.11.19.), '2026 겨울 진로 캠프 참가자 모집'",
-    url: "#",
-  },
-];
 
 export const backtest: BacktestRow[] = [
   { title: "동계 기숙사 모집", predicted: "11/9~11/15", actual: "11/12", range: [30, 30], hit: 44 },

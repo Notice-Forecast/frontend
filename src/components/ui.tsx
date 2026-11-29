@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import BackButton from "./BackButton";
-import { Check } from "./icons";
+import { Check, Question } from "./icons";
 
 export const primaryButton =
   "flex h-13 w-full items-center justify-center rounded-md bg-brand text-headline font-bold text-brand-ink transition-colors disabled:cursor-default disabled:bg-surface-200 disabled:text-ink-muted/60";
@@ -81,10 +81,11 @@ export function MatchBadge({
   );
 }
 
-export function CheckBadge({ children }: { children: ReactNode }) {
+export function CheckBadge({ children, icon }: { children: ReactNode; icon?: boolean }) {
   return (
-    <span className="inline-flex h-6.5 items-center rounded-full border-[1.5px] border-dashed border-brand px-2.5 pt-px text-label font-bold text-brand-text">
-      {children}
+    <span className="inline-flex h-6.5 items-center gap-1 rounded-full border-[1.5px] border-dashed border-brand px-2.5 text-label font-bold text-brand-text">
+      {icon && <Question size={13} strokeWidth={2.6} />}
+      <span className="pt-px">{children}</span>
     </span>
   );
 }
@@ -134,10 +135,11 @@ export function Toggle({
   );
 }
 
-export function NeutralBadge({ children }: { children: ReactNode }) {
+export function NeutralBadge({ children, icon: Icon }: { children: ReactNode; icon?: typeof Check }) {
   return (
-    <span className="inline-flex h-6.5 items-center rounded-full border-[1.5px] border-line-strong px-2.5 pt-px text-label font-semibold text-ink-muted">
-      {children}
+    <span className="inline-flex h-6.5 items-center gap-1 rounded-full border-[1.5px] border-line-strong px-2.5 text-label font-semibold text-ink-muted">
+      {Icon && <Icon size={13} strokeWidth={2.6} />}
+      <span className="pt-px">{children}</span>
     </span>
   );
 }

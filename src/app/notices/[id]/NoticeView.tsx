@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { WeatherDefs } from "@/components/WeatherIcon";
-import { ExternalLink } from "@/components/icons";
+import { ArrowUpRight } from "@/components/icons";
 import { EmptyState, LoadError, Spinner } from "@/components/states";
 import { PageHeader } from "@/components/ui";
 import { getNotice } from "@/lib/api";
@@ -46,10 +46,11 @@ export default function NoticeView({ id }: { id: number }) {
               href={detail.url}
               target="_blank"
               rel="noreferrer"
-              aria-label="원문 열기"
-              className="grid size-tap place-items-center rounded-md text-ink"
+              aria-label="원문 열기 (학교 홈페이지)"
+              className="inline-flex h-tap items-center gap-0.5 rounded-md px-2.5 text-callout font-semibold text-brand-text"
             >
-              <ExternalLink />
+              원문
+              <ArrowUpRight size={16} strokeWidth={2.2} />
             </a>
           ) : undefined
         }

@@ -1,9 +1,11 @@
 import type { Notice, NoticeListItem, Topic } from "@/types/api";
 import type {
+  ChangeGroup,
   HiddenNotice,
   Match,
   NoticeDetail,
   NoticeRow,
+  ReasonIcon,
   Reading,
   TidiedNotice,
 } from "@/types/notice";
@@ -31,28 +33,77 @@ const FIELD: Record<string, string> = {
   DOCUMENTS: "제출 서류",
 };
 
-const UNREADABLE: Record<string, { title: string; body: string }> = {
+const UNREADABLE: Record<string, { title: string; body: string; icon: ReasonIcon }> = {
   IMAGE_ONLY: {
+    icon: "image",
     title: "본문이 이미지라 내용을 읽지 못했어요",
     body: "학교 홈페이지의 본문 이미지는 자동으로 가져올 수 없어요. 대상과 마감은 원문에서 직접 확인해 주세요.",
   },
   ATTACHMENT_UNREADABLE: {
+    icon: "attachment",
     title: "첨부파일을 읽지 못했어요",
-    body: "중요한 내용이 첨부파일에 있는데 열 수 없는 형식이에요. 대상과 마감은 원문 첨부에서 직접 확인해 주세요.",
+    body: "첨부파일 형식이 열리지 않아 내용을 정리하지 못했어요. 대상과 마감은 원문에서 직접 확인해 주세요.",
   },
   ROSTER: {
+    icon: "roster",
     title: "명단 발표 공지예요",
-    body: "합격자·선정자 명단 공지라 따로 정리하지 않았어요. 원문에서 이름을 확인해 주세요.",
+    body: "합격자나 선발자를 알리는 공지라 정리할 신청 내용이 없어요. 내 이름이 있는지는 원문에서 확인해 주세요.",
   },
   VALIDATION_FAILED: {
+    icon: "mismatch",
     title: "AI가 정리한 내용이 원문과 달라 보여요",
-    body: "날짜나 조건이 원문과 맞지 않아 정리 결과를 보여 드리지 않아요. 원문에서 직접 확인해 주세요.",
+    body: "날짜가 서로 맞지 않는 곳이 있어서 정리한 내용을 숨겼어요. 원문에서 직접 확인해 주세요.",
   },
   PENDING: {
+    icon: "pending",
     title: "AI가 아직 공지를 정리하고 있어요",
-    body: "보통 몇 분 안에 끝나요. 급하다면 원문에서 먼저 확인해 주세요.",
+    body: "방금 올라온 공지라 조금만 기다려 주세요. 그동안 원문을 먼저 볼 수 있어요.",
   },
 };
+
+const VERDICT_TEXT: Record<Verdict, string> = {
+  eligible: "해당",
+  conditional: "조건부",
+  ineligible: "해당 안 됨",
+};
+
+const listOf = (value: string | null) =>
+  (value ?? "")
+    .split(/\s*[,\n]\s*/)
+    .map((v) => v.trim())
+    .filter(Boolean);
+
+const stepsOf = (text: string) =>
+  text
+    .split(/\s*(?:→|->|\n)\s*|(?<=[.!?])\s+/)
+    .map((v) => v.trim())
+    .filter(Boolean);
+
+function groupChanges(n: Notice, verdict: string | undefined): ChangeGroup[] {
+  const byRevision = new Map<number, Notice["changes"]>();
+  for (const c of n.changes) byRevision.set(c.revision, [...(byRevision.get(c.revision) ?? []), c]);
+  return [...byRevision.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([, list], i) => ({
+      at: stamp(list[0].changedAt),
+      summary: i === 0 ? (n.changeSummary ?? undefined) : undefined,
+      items: list.map((c) => {
+        const field = FIELD[c.field] ?? c.field;
+        if (c.field !== "DOCUMENTS") return { field, before: asDate(c.before), after: asDate(c.after) };
+        const before = listOf(c.before);
+        const after = listOf(c.after);
+        return {
+          field,
+          added: after.filter((d) => !before.includes(d)),
+          removed: before.filter((d) => !after.includes(d)),
+        };
+      }),
+      regrade:
+        verdict && list.some((c) => c.field === "CONDITIONS")
+          ? `바뀐 자격으로 다시 판정했어요 · ${verdict}`
+          : undefined,
+    }));
+}
 
 const dept = (n: Pick<Notice, "department" | "sourceName">) => n.department ?? n.sourceName;
 
@@ -197,35 +248,34 @@ export function toDetail(n: Notice, profile: Profile): NoticeDetail {
       prepStartAt: card.schedule.find((s) => s.type === "PREP_START")?.at,
     }),
     planned,
+    applied: n.myStatus === "APPLIED",
     info,
     simulated: n.isSimulated,
     verdict: card.forStudents === false ? "ineligible" : verdict,
     summary: card.summary,
-    howToApply: card.howToApply || undefined,
+    steps: card.howToApply ? stepsOf(card.howToApply) : undefined,
     contact: card.contact || undefined,
     due: n.deadlineAt ? due(n.deadlineAt) : undefined,
     deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
     deadlineAt: n.deadlineAt ?? undefined,
     revised: changed ? stamp(n.updatedAt) : undefined,
-    changes: changed
-      ? n.changes.map((c) => ({
-          at: stamp(c.changedAt),
-          summary: n.changeSummary ?? `${FIELD[c.field] ?? "내용"}이 바뀌었어요.`,
-          field: FIELD[c.field] ?? c.field,
-          before: asDate(c.before),
-          after: asDate(c.after),
-          note: "바뀐 항목만 골라 알려 드려요.",
-          simulated: n.isSimulated,
-        }))
+    changes: changed ? groupChanges(n, verdict && VERDICT_TEXT[verdict]) : undefined,
+    changesBase: changed
+      ? n.changes.length > 1 && new Set(n.changes.map((c) => c.revision)).size > 1
+        ? `${monthDay(n.postedAt)} 게시본 기준 · 최근 변경이 위에 와요`
+        : `이전 변경 없음 · ${monthDay(n.postedAt)} 게시본 기준`
       : undefined,
+    changesNote: planned ? "신청 예정이라 변경 알림을 보내드렸어요." : "바뀐 항목만 골라 알려 드려요.",
     conditions: results,
     schedule: [...card.schedule]
       .sort((a, b) => toTime(a.at) - toTime(b.at))
       .map((s) => ({
         date: monthDay(s.at),
+        when: dateTime(s.at),
         task: s.label,
         due: due(s.at),
         done: isPast(s.at),
+        deadline: s.type === "APPLY_END",
       })),
     checklist: card.documents.length
       ? card.documents.map((d) => ({ label: d.note ? `${d.name} (${d.note})` : d.name }))

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Close } from "@/components/icons";
 import { CheckBadge, MatchBadge, NeutralBadge } from "@/components/ui";
 import type { ConditionState } from "@/lib/judge";
 import { splitMarks } from "@/lib/marks";
@@ -8,11 +9,12 @@ import type { ReadableDetail } from "@/types/notice";
 
 export function StateBadge({ state }: { state: ConditionState }) {
   if (state === "met") return <MatchBadge small>충족</MatchBadge>;
-  if (state === "check") return <CheckBadge>확인 필요</CheckBadge>;
+  if (state === "check") return <CheckBadge icon>확인 필요</CheckBadge>;
   if (state === "choice") return <NeutralBadge>본인 선택</NeutralBadge>;
   return (
-    <span className="inline-flex h-6.5 items-center rounded-full border-[1.5px] border-warning px-2.5 pt-px text-label font-semibold text-warning-text">
-      미충족
+    <span className="inline-flex h-6.5 items-center gap-1 rounded-full border-[1.5px] border-warning px-2.5 text-label font-semibold text-warning-text">
+      <Close size={13} strokeWidth={2.6} />
+      <span className="pt-px">미충족</span>
     </span>
   );
 }

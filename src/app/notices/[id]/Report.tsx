@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import ChipGroup from "@/components/ChipGroup";
-import { Close } from "@/components/icons";
+import { Check, Close } from "@/components/icons";
 import { primaryButton } from "@/components/ui";
 import { reportNotice } from "@/lib/api";
 import type { ReportReason } from "@/types/api";
@@ -132,15 +132,21 @@ export default function Report({ id }: { id: number }) {
           >
             {busy ? "보내는 중…" : "신고 보내기"}
           </button>
+          {!reason && (
+            <p className="mt-2.5 text-center text-footnote text-ink-muted">
+              무엇이 틀렸는지 먼저 골라 주세요.
+            </p>
+          )}
         </div>
       </dialog>
 
       <p
         role="status"
-        className={`pointer-events-none fixed inset-x-0 bottom-[calc(28px+env(safe-area-inset-bottom))] z-20 mx-auto w-fit rounded-full bg-ink px-4.5 py-3 text-callout font-semibold text-surface-000 shadow-(--shadow-pop) transition-all duration-300 ${
+        className={`pointer-events-none fixed inset-x-0 bottom-[calc(28px+env(safe-area-inset-bottom))] z-20 mx-auto w-fit flex items-center gap-2 rounded-full bg-ink px-4.5 py-3 text-callout font-semibold text-surface-000 shadow-(--shadow-pop) transition-all duration-300 ${
           toast ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
         }`}
       >
+        <Check size={16} strokeWidth={2.6} />
         신고를 보냈어요. 다시 확인해 볼게요.
       </p>
     </>
