@@ -50,7 +50,23 @@ export default function ForecastList() {
 
 function List({ data }: { data: Data }) {
   const [query, setQuery] = useState("");
-  const items = [...data.following, ...data.recommended];
+  const [found, setFound] = useState<{ q: string; data: Data }>();
+  const q = query.trim();
+
+  useEffect(() => {
+    if (!q) return;
+    const timer = setTimeout(
+      () => getForecasts(q).then((data) => setFound({ q, data }), () => {}),
+      300
+    );
+    return () => clearTimeout(timer);
+  }, [q]);
+
+  const searched = q && found?.q === q ? found.data : undefined;
+  const searching = Boolean(q) && !searched;
+  const items = searched
+    ? [...searched.following, ...searched.recommended]
+    : [...data.following, ...data.recommended].filter((f) => f.name.includes(q));
   const {
     follows: subs,
     change,
@@ -62,11 +78,14 @@ function List({ data }: { data: Data }) {
     ])
   );
 
-  const shown = items.filter((f) => f.name.includes(query.trim()));
-  const subscribed = shown.filter((f) => subs[f.seriesId]);
-  const recommended = shown.filter((f) => !subs[f.seriesId]);
+  const sourceOf = (f: ForecastSummary) =>
+    f.seriesId in subs
+      ? subs[f.seriesId]
+      : (searched?.following.find((x) => x.seriesId === f.seriesId)?.source ?? null);
+  const subscribed = items.filter((f) => sourceOf(f));
+  const recommended = items.filter((f) => !sourceOf(f));
   const meta = (f: ForecastSummary) =>
-    subs[f.seriesId] === "MANUAL" ? `${forecastMeta(f)} · 직접 구독` : forecastMeta(f);
+    sourceOf(f) === "MANUAL" ? `${forecastMeta(f)} · 직접 구독` : forecastMeta(f);
 
   return (
     <>
@@ -87,12 +106,14 @@ function List({ data }: { data: Data }) {
         </p>
       )}
 
-      {!shown.length ? (
+      {!items.length && searching ? (
+        <Spinner label="찾고 있어요" compact />
+      ) : !items.length ? (
         <EmptyState
           art="search"
           title={
             <>
-              <span className="whitespace-nowrap">‘{query.trim()}’</span> 예보를 찾지 못했어요
+              <span className="whitespace-nowrap">‘{q}’</span> 예보를 찾지 못했어요
             </>
           }
         >

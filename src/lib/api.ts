@@ -129,7 +129,8 @@ export const getBacktest = () => call<Backtest>("GET", "/backtest");
 export const getDepartments = async () =>
   (await call<{ items: { name: string }[] }>("GET", "/departments")).items.map((d) => d.name);
 
-export const getForecasts = () => withDevice<ForecastList>("GET", "/forecasts");
+export const getForecasts = (q?: string) =>
+  withDevice<ForecastList>("GET", `/forecasts${q ? `?q=${encodeURIComponent(q)}` : ""}`);
 
 export const getForecast = (seriesId: number) =>
   withDevice<ForecastDetail>("GET", `/forecasts/${seriesId}`);

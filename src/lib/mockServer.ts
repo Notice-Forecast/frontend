@@ -358,19 +358,20 @@ export async function mockRequest<T>(
   if (method === "GET" && path === "/departments")
     return { items: DEPTS.map((name) => ({ name })) } as T;
 
-  if (method === "GET" && path === "/forecasts") {
+  if (method === "GET" && path.split("?")[0] === "/forecasts") {
+    const q = new URLSearchParams(path.split("?")[1]).get("q") ?? "";
     const follows = device.follows ?? FOLLOWS;
     const summary = ({ past, reason: _r, prepare: _p, follow: _f, ...rest }: ForecastDetail) => ({
       ...rest,
       pastCount: past.length,
     });
     return {
-      following: SERIES.filter((f) => follows[f.seriesId]).map((f) => ({
+      following: SERIES.filter((f) => follows[f.seriesId] && f.name.includes(q)).map((f) => ({
         ...summary(f),
         source: follows[f.seriesId],
         notify: "IMMEDIATE",
       })),
-      recommended: SERIES.filter((f) => !follows[f.seriesId]).map(summary),
+      recommended: SERIES.filter((f) => !follows[f.seriesId] && f.name.includes(q)).map(summary),
     } as T;
   }
 
