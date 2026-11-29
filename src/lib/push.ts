@@ -22,6 +22,27 @@ export const pushSupported = () =>
 
 export const pushGranted = () => pushSupported() && Notification.permission === "granted";
 
+const ASKED = "gongji:notify-asked";
+
+export const markNotifyAsked = () => {
+  try {
+    localStorage.setItem(ASKED, "1");
+  } catch {}
+};
+
+export const shouldAskNotify = () => {
+  try {
+    return (
+      matchMedia("(display-mode: standalone)").matches &&
+      pushSupported() &&
+      Notification.permission === "default" &&
+      !localStorage.getItem(ASKED)
+    );
+  } catch {
+    return false;
+  }
+};
+
 export async function enablePush(): Promise<PushResult> {
   if (!pushSupported()) return "unsupported";
   if ((await Notification.requestPermission()) !== "granted") return "denied";

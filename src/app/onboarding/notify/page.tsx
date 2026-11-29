@@ -15,7 +15,7 @@ export default function NotifyPage() {
   return (
     <main className="mx-auto max-w-content">
       <header className="flex h-14 items-center justify-between px-3 pt-3">
-        <BackButton fallback="/onboarding" />
+        <BackButton />
         <span className="pr-2 text-label text-ink-muted">2 / 2</span>
       </header>
 
@@ -30,7 +30,7 @@ export default function NotifyPage() {
         </p>
       </section>
 
-      <Section title="아이폰이라면">
+      <Section title="아이폰이라면" className="standalone:hidden">
         <ol>
           {IOS_STEPS.map(([title, desc], i) => (
             <li
@@ -49,7 +49,7 @@ export default function NotifyPage() {
         </ol>
       </Section>
 
-      <Section title="안드로이드·PC라면">
+      <Section title="안드로이드·PC라면" className="standalone:hidden">
         <p className="text-callout text-ink-muted">
           아래 버튼을 누르고 브라우저 창에서 &apos;허용&apos;을 고르면 끝이에요.
         </p>

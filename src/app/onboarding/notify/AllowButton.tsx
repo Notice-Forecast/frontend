@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Info } from "@/components/icons";
 import { primaryButton } from "@/components/ui";
-import { enablePush, type PushResult } from "@/lib/push";
+import { enablePush, markNotifyAsked, type PushResult } from "@/lib/push";
 
 const MESSAGE: Partial<Record<PushResult, string>> = {
   unsupported:
@@ -16,6 +16,8 @@ export default function AllowButton() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
+
+  useEffect(markNotifyAsked, []);
 
   const allow = async () => {
     setBusy(true);
