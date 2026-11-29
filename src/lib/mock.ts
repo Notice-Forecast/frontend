@@ -1,6 +1,6 @@
 import type { Briefing, ForecastCard, WeekItem } from "@/types/briefing";
 import type { BacktestRow } from "@/types/forecast";
-import type { NoticeDetail, Reading } from "@/types/notice";
+import type { NoticeDetail } from "@/types/notice";
 import type { Sky } from "./kind";
 
 const DORM = "/notices/1025";
@@ -228,28 +228,6 @@ export const noticeDetails: NoticeDetail[] = [
     url: "#",
   },
 ];
-
-export const readings: Record<number, Reading> = {
-  1025: {
-    dept: "생활관운영팀",
-    title: "2027학년도 동계방학 기숙사 입사 신청 안내",
-    lines: [
-      "1. 신청 대상: [[2026학년도 2학기 재학생 중 동계방학 중 거주를 희망하는 자]] ([[직전 학기 평점 2.0 이상]])",
-      "2. 신청 기간: 2026. 11. 16.(월) ~ [[11. 21.(토) 17:00]]",
-      "3. 제출 서류: [[입사 신청서, 건강 확인 서류]] 각 1부",
-      "4. 신청 방법: [[생활관 포털 → 입사 신청 메뉴]]",
-      "5. 문의: 생활관운영팀",
-    ],
-    fields: [
-      ["대상", "2학기 재학생 · 방학 중 거주 희망"],
-      ["자격", "직전 학기 평점 2.0 이상"],
-      ["마감", "11/21(토) 17:00"],
-      ["서류", "입사 신청서 · 건강 확인 서류"],
-      ["방법", "생활관 포털 → 입사 신청"],
-    ],
-    href: DORM,
-  },
-};
 
 export const backtest: BacktestRow[] = [
   { title: "동계 기숙사 모집", predicted: "11/9~11/15", actual: "11/12", range: [30, 30], hit: 44 },

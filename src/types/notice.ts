@@ -83,8 +83,12 @@ export type NoticeDetail = ReadableDetail | UnreadableDetail;
 
 export interface Reading {
   dept: string;
+  posted: string;
   title: string;
   lines: string[];
+  evidence: number;
   fields: [label: string, value: string][];
+  verdict: Verdict | "planned" | "info";
+  kind: Kind;
   href: string;
 }
