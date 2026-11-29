@@ -7,7 +7,7 @@ import { Section, Toggle } from "@/components/ui";
 import { getDevice, saveSettings } from "@/lib/api";
 import { getMeta, setMeta } from "@/lib/db";
 import { getProfile, toMatchFilter } from "@/lib/profile";
-import { disablePush, enablePush, pushGranted } from "@/lib/push";
+import { disablePush, enablePush } from "@/lib/push";
 import type { AlertSettings as Alerts, Device } from "@/types/api";
 
 const ALERTS: { key: keyof Alerts; label: string; desc: string }[] = [
@@ -47,7 +47,7 @@ export default function AlertSettings() {
     getDevice()
       .then((d) => {
         setDevice(d);
-        setPush(d.pushSubscribed || pushGranted());
+        setPush(d.pushSubscribed);
       })
       .catch(() => setError("설정을 불러오지 못했어요. 잠시 후 다시 열어 주세요."));
     getMeta("briefingTime").then((t) => setTime(t ?? TIMES[0]));

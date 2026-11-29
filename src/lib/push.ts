@@ -20,8 +20,6 @@ const toBytes = (base64: string) =>
 export const pushSupported = () =>
   "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
-export const pushGranted = () => pushSupported() && Notification.permission === "granted";
-
 const ASKED = "gongji:notify-asked";
 
 export const markNotifyAsked = () => {
