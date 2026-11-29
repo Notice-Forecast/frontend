@@ -1,4 +1,4 @@
-import { ForecastListSkeleton } from "@/components/states";
+import { Spinner } from "@/components/states";
 
 export default function Loading() {
   return (
@@ -10,7 +10,7 @@ export default function Loading() {
         </p>
       </header>
       <div className="field h-12 rounded-md" />
-      <ForecastListSkeleton />
+      <Spinner label="예보를 불러오고 있어요" />
     </main>
   );
 }

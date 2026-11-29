@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { EmptyState, ForecastDetailSkeleton, LoadError } from "@/components/states";
+import { EmptyState, LoadError, Spinner } from "@/components/states";
 import { CheckItem, Muted, PageHeader, Row, Section } from "@/components/ui";
 import { getForecast, getForecasts } from "@/lib/api";
 import { ApiError } from "@/lib/apiError";
@@ -45,7 +45,7 @@ export default function ForecastView({ id }: { id: number }) {
     <div className="mx-auto max-w-content pb-10">
       <PageHeader title="예보" back="/forecast" />
       {!state ? (
-        <ForecastDetailSkeleton />
+        <Spinner label="예보를 불러오고 있어요" />
       ) : "forecast" in state ? (
         <Body {...state} />
       ) : state.error === "missing" ? (

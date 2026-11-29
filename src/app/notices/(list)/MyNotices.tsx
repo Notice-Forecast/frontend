@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import ChipGroup from "@/components/ChipGroup";
-import { EmptyState, LoadError, NoticeListSkeleton, emptyLink } from "@/components/states";
+import { EmptyState, LoadError, Spinner, emptyLink } from "@/components/states";
 import NoticeItem from "./NoticeItem";
 import { useNotices } from "./NoticesProvider";
 
@@ -12,7 +12,7 @@ export default function MyNotices() {
   const [info, setInfo] = useState(false);
 
   if (failed) return <LoadError what="공지" onRetry={reload} />;
-  if (!data) return <NoticeListSkeleton />;
+  if (!data) return <Spinner label="공지를 불러오고 있어요" />;
 
   const { rows, hidden } = data;
   const apply = rows.filter((r) => !r.info);

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import WeatherIcon, { WeatherDefs } from "@/components/WeatherIcon";
 import { Gear, Rays } from "@/components/icons";
-import { EmptyState, LoadError, NoticeListSkeleton, emptyLink } from "@/components/states";
+import { EmptyState, LoadError, Spinner, emptyLink } from "@/components/states";
 import { PageHeader } from "@/components/ui";
 import { getNotifications } from "@/lib/api";
 import { clock, daysLeft, stamp, toTime } from "@/lib/dates";
@@ -119,7 +119,7 @@ export default function NotificationList() {
           }}
         />
       ) : !state ? (
-        <NoticeListSkeleton rows={4} />
+        <Spinner label="알림 내역을 불러오고 있어요" />
       ) : !state.items.length ? (
         <EmptyState
           art="bell"

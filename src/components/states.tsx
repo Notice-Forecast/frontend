@@ -170,120 +170,54 @@ export function RetryButton({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export const Bone = ({ className = "" }: { className?: string }) => (
-  <span className={`skeleton block ${className}`} />
-);
-
-function Loading({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Spinner({
+  label,
+  sky,
+  compact,
+}: {
+  label: string;
+  sky?: boolean;
+  compact?: boolean;
+}) {
+  const size = sky ? 44 : 36;
   return (
-    <div role="status" aria-busy className={className}>
-      <span className="sr-only">불러오는 중</span>
-      {children}
+    <div
+      role="status"
+      className={`flex flex-col items-center justify-center ${sky ? "gap-4" : "gap-3.5"} ${
+        compact ? "py-12" : "min-h-[55dvh] pb-10"
+      }`}
+    >
+      <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden className="spin">
+        <circle
+          cx="20"
+          cy="20"
+          r="16"
+          fill="none"
+          strokeWidth="4"
+          className={sky ? "stroke-white/22" : "stroke-line"}
+        />
+        <circle
+          cx="20"
+          cy="20"
+          r="16"
+          fill="none"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray="28 100.5"
+          transform="rotate(-90 20 20)"
+          className={sky ? "stroke-white" : "stroke-brand"}
+        />
+      </svg>
+      <p
+        className={
+          sky
+            ? "text-[17px] leading-6 font-medium text-[#eef2f7]"
+            : "text-[15px] leading-[22px] text-ink-muted"
+        }
+      >
+        {label}
+      </p>
     </div>
-  );
-}
-
-export function NoticeListSkeleton({ rows = 4 }: { rows?: number }) {
-  return (
-    <Loading className="px-5 pt-2">
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="border-b border-line py-4 last:border-0">
-          <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <Bone className="size-5 rounded-full" />
-              <Bone className="h-3.5 w-14" />
-            </span>
-            <Bone className="h-3.5 w-10" />
-          </div>
-          <Bone className={`mt-3 h-4.5 ${i % 2 ? "w-3/5" : "w-4/5"}`} />
-          <div className="mt-3 flex items-center justify-between">
-            <Bone className="h-3 w-36" />
-            <Bone className="h-6.5 w-14 rounded-full" />
-          </div>
-        </div>
-      ))}
-    </Loading>
-  );
-}
-
-export function ForecastListSkeleton() {
-  return (
-    <Loading className="pt-7">
-      <Bone className="h-5 w-20" />
-      <Bone className="mt-2 h-3 w-48" />
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="flex items-center gap-3 border-b border-line py-4 last:border-0">
-          <span className="flex-1">
-            <Bone className={`h-4 ${i % 2 ? "w-1/2" : "w-2/3"}`} />
-            <Bone className="mt-2.5 h-3 w-28" />
-            <Bone className="mt-2 h-3 w-40" />
-          </span>
-          <Bone className="h-8.5 w-20 rounded-full" />
-        </div>
-      ))}
-    </Loading>
-  );
-}
-
-function SectionBones({ rows }: { rows: number }) {
-  return (
-    <div className="px-5 pt-7">
-      <Bone className="h-5 w-28" />
-      <div className="mt-2">
-        {Array.from({ length: rows }, (_, i) => (
-          <div
-            key={i}
-            className="flex min-h-13 items-center justify-between border-b border-line last:border-0"
-          >
-            <Bone className={`h-4 ${i % 2 ? "w-28" : "w-40"}`} />
-            <Bone className="h-6.5 w-12 rounded-full" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function NoticeDetailSkeleton() {
-  return (
-    <Loading>
-      <div className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
-        <div className="flex items-center gap-2">
-          <Bone className="size-5 rounded-full" />
-          <Bone className="h-3.5 w-14" />
-          <Bone className="h-7 w-14 rounded-full" />
-          <Bone className="ml-auto h-6 w-12" />
-        </div>
-        <Bone className="mt-5 h-6 w-11/12" />
-        <Bone className="mt-2.5 h-6 w-2/3" />
-        <Bone className="mt-4 h-3 w-52" />
-        <Bone className="mt-4 h-10 w-full rounded-sm" />
-      </div>
-      <SectionBones rows={3} />
-      <SectionBones rows={2} />
-    </Loading>
-  );
-}
-
-export function ForecastDetailSkeleton() {
-  return (
-    <Loading>
-      <div className="border-b-8 border-surface-200 px-5 pt-7 pb-8">
-        <Bone className="h-4.5 w-1/2" />
-        <Bone className="mt-5 h-14 w-40" />
-        <Bone className="mt-4 h-4 w-44" />
-      </div>
-      <div className="px-5 pt-7">
-        <Bone className="h-5 w-28" />
-        <Bone className="mt-4 h-1.5 w-full rounded-full" />
-        <div className="mt-3 flex justify-between">
-          {[0, 1, 2, 3].map((i) => (
-            <Bone key={i} className="h-3 w-8" />
-          ))}
-        </div>
-      </div>
-      <SectionBones rows={3} />
-    </Loading>
   );
 }
 

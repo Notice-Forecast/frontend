@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { BellPlus, Plus, Search } from "@/components/icons";
-import { EmptyState, ForecastListSkeleton, LoadError } from "@/components/states";
+import { EmptyState, LoadError, Spinner } from "@/components/states";
 import { MatchBadge, outlineButton } from "@/components/ui";
 import { getForecasts } from "@/lib/api";
 import { forecastMeta, forecastWhen } from "@/lib/forecastView";
@@ -44,7 +44,7 @@ export default function ForecastList() {
         }}
       />
     );
-  if (!data) return <ForecastListSkeleton />;
+  if (!data) return <Spinner label="예보를 불러오고 있어요" />;
   return <List data={data} />;
 }
 
