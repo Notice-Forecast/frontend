@@ -56,13 +56,16 @@ export default function HiddenList() {
             />
           </div>
           <ul>
-            {shown.map(({ id, title }) => (
+            {shown.map(({ id, title, reason }) => (
               <li key={id} className="border-b border-line last:border-0">
                 <Link
                   href={`/notices/${id}`}
                   className="flex min-h-tap items-center gap-3 py-3.5 text-ink"
                 >
-                  <span className="min-w-0 flex-1 text-body leading-[22px]">{title}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body leading-[22px]">{title}</span>
+                    <span className="mt-1 block text-footnote text-ink-muted">{reason}</span>
+                  </span>
                   <ChevronRight size={18} className="flex-none text-ink-muted/60" />
                 </Link>
               </li>
