@@ -20,7 +20,7 @@ import { deleteMeta, getMeta, setMeta } from "./db";
 import { mockRequest } from "./mockServer";
 
 const BASE = `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/v1`;
-const MOCK = process.env.NEXT_PUBLIC_API_MOCK !== "false";
+const MOCK = process.env.NEXT_PUBLIC_API_MOCK === "true" || !process.env.NEXT_PUBLIC_API_URL;
 export const API_BASE = MOCK ? "" : BASE;
 
 async function call<T>(

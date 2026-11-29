@@ -71,7 +71,7 @@ export function MatchBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full bg-brand-soft font-bold text-brand-text ring-[1.5px] ring-brand ring-inset ${
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-brand-soft font-bold text-brand-text ring-[1.5px] ring-brand ring-inset ${
         small ? "h-6.5 px-2.5 text-caption" : "h-7 px-3 text-label"
       }`}
     >
@@ -83,7 +83,7 @@ export function MatchBadge({
 
 export function CheckBadge({ children, icon }: { children: ReactNode; icon?: boolean }) {
   return (
-    <span className="inline-flex h-6.5 items-center gap-1 rounded-full border-[1.5px] border-dashed border-brand px-2.5 text-label font-bold text-brand-text">
+    <span className="inline-flex h-6.5 items-center gap-1 whitespace-nowrap rounded-full border-[1.5px] border-dashed border-brand px-2.5 text-label font-bold text-brand-text">
       {icon && <Question size={13} strokeWidth={2.6} />}
       <span className="pt-px">{children}</span>
     </span>
@@ -134,7 +134,7 @@ export function Toggle({
 
 export function NeutralBadge({ children, icon: Icon }: { children: ReactNode; icon?: typeof Check }) {
   return (
-    <span className="inline-flex h-6.5 items-center gap-1 rounded-full border-[1.5px] border-line-strong px-2.5 text-label font-semibold text-ink-muted">
+    <span className="inline-flex h-6.5 items-center gap-1 whitespace-nowrap rounded-full border-[1.5px] border-line-strong px-2.5 text-label font-semibold text-ink-muted">
       {Icon && <Icon size={13} strokeWidth={2.6} />}
       <span className="pt-px">{children}</span>
     </span>
