@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { EmptyState, LoadError, Spinner } from "@/components/states";
-import { CheckItem, Muted, PageHeader, Row, Section } from "@/components/ui";
-import { getForecast, getForecasts } from "@/lib/api";
+import { Info } from "@/components/icons";
+import { Muted, PageHeader, Row, Section } from "@/components/ui";
+import { getForecast, getForecasts, getNotice } from "@/lib/api";
 import { ApiError } from "@/lib/apiError";
 import { toForecast } from "@/lib/forecastView";
 import type { FollowSource } from "@/types/api";
@@ -13,6 +14,7 @@ import Subscription from "./Subscription";
 
 interface Loaded {
   forecast: Forecast;
+  dept: string | null;
   source: FollowSource | null;
   suggested: boolean;
 }
@@ -25,15 +27,20 @@ export default function ForecastView({ id }: { id: number }) {
 
   useEffect(() => {
     Promise.all([getForecast(id), getForecasts().catch(() => null)])
-      .then(([detail, list]) =>
+      .then(async ([detail, list]) => {
+        const forecast = toForecast(detail);
+        const last = forecast.latestNoticeId
+          ? await getNotice(forecast.latestNoticeId).catch(() => null)
+          : null;
         setState({
-          forecast: toForecast(detail),
+          forecast,
+          dept: last && (last.department ?? last.sourceName),
           source: detail.follow
             ? (list?.following.find((f) => f.seriesId === id)?.source ?? "MANUAL")
             : null,
           suggested: Boolean(list?.recommended.some((f) => f.seriesId === id)),
-        })
-      )
+        });
+      })
       .catch((e) =>
         setState({
           error: e instanceof ApiError && e.code === "SERIES_NOT_FOUND" ? "missing" : "failed",
@@ -65,13 +72,17 @@ export default function ForecastView({ id }: { id: number }) {
   );
 }
 
-function Body({ forecast, source, suggested }: Loaded) {
-  const { id, title, hero, range, confidence, bar, axis, history, pattern, prep } = forecast;
+function Body({ forecast, dept, source, suggested }: Loaded) {
+  const { id, title, hero, range, confidence, warning, bar, axis, history, pastCount, pattern, prep } =
+    forecast;
 
   return (
     <>
       <section className="border-b-8 border-surface-200 px-5 pt-7 pb-8">
-        <p className="text-headline">{title}</p>
+        <p className="flex flex-wrap items-center gap-x-2 text-headline">
+          {title}
+          {dept && <span className="text-footnote font-semibold text-ink-muted">{dept}</span>}
+        </p>
         <p className="mt-4 flex items-baseline gap-2">
           <span className="text-hero-number tabular-nums">{hero[0]}</span>
           <span className="text-hero-condition font-semibold">{hero[1]}</span>
@@ -79,6 +90,12 @@ function Body({ forecast, source, suggested }: Loaded) {
         <p className="mt-3 text-body text-ink-muted">
           {range ? `${range} · ` : ""}신뢰도 {confidence}
         </p>
+        {warning && (
+          <p className="mt-3.5 flex items-start gap-2 rounded-md bg-surface-200 px-3.5 py-3 text-callout">
+            <Info size={18} className="mt-0.5 flex-none rotate-180" />
+            {warning}
+          </p>
+        )}
       </section>
 
       {bar && axis && (
@@ -98,7 +115,7 @@ function Body({ forecast, source, suggested }: Loaded) {
         </Section>
       )}
 
-      <Section title={`근거 · 지난 게시 ${history.length}회`}>
+      <Section title={`근거 · 지난 게시 ${pastCount}회`}>
         {history.map(({ term, date }) => (
           <Row key={term + date} label={term}>
             <span className="font-semibold tabular-nums">{date}</span>
@@ -113,13 +130,9 @@ function Body({ forecast, source, suggested }: Loaded) {
         </Link>
       </Section>
 
-      {prep.length > 0 && (
-        <Section title="미리 준비">
-          {prep.map((label) => (
-            <CheckItem key={label} label={label} />
-          ))}
-        </Section>
-      )}
+      <Section title="미리 준비">
+        <p className="text-callout text-ink-muted">{prep}</p>
+      </Section>
 
       <Subscription id={id} initial={source} suggested={suggested} />
     </>
