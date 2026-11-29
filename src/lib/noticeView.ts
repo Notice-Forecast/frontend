@@ -1,4 +1,4 @@
-import type { Notice, NoticeListItem } from "@/types/api";
+import type { Notice, NoticeListItem, Topic } from "@/types/api";
 import type {
   HiddenNotice,
   Match,
@@ -11,6 +11,15 @@ import { dateTime, daysLeft, due, isPast, monthDay, stamp, toTime, withinHours }
 import { CHECK_HINT, judge, type Verdict } from "./judge";
 import type { Kind } from "./kind";
 import type { Profile } from "./profile";
+
+const TOPIC_OF: Record<string, Topic> = {
+  ACADEMIC: "ACADEMIC",
+  SCHOLARSHIP: "SCHOLARSHIP",
+  CAREER: "CAREER",
+  EVENT: "EVENT",
+  DORM: "DORM",
+  GENERAL: "GENERAL",
+};
 
 const FIELD: Record<string, string> = {
   APPLY_START: "신청 시작",
@@ -108,7 +117,7 @@ export function sortNotices(items: NoticeListItem[], profile: Profile) {
         continue;
       }
       if (n.topic === "DORM" && !profile.dormNotices) {
-        hidden.push({ id: n.id, title: n.title, by: "기타", reason: "기숙사 공지 안 보기" });
+        hidden.push({ id: n.id, title: n.title, by: "기타", reason: "기숙사 공지 안 보기로 둔 공지예요" });
         continue;
       }
       if (verdict === "ineligible") {
@@ -128,6 +137,7 @@ export function sortNotices(items: NoticeListItem[], profile: Profile) {
       due: n.deadlineAt ? due(n.deadlineAt) : undefined,
       match: matchOf(n, verdict, check && (CHECK_HINT[check.field] ?? check.label)),
       info,
+      topic: n.topic ?? TOPIC_OF[n.category ?? ""] ?? "GENERAL",
       href: `/notices/${n.id}`,
     });
   }

@@ -14,10 +14,7 @@ export default function ListHeader() {
 
   return (
     <header className="px-5 pt-6">
-      <h1 className="text-title-1 tracking-[-0.01em]">공지</h1>
-      <p className="mt-1.5 mb-4 min-h-6 text-callout text-ink-muted">
-        {data && `지금 열린 공지 ${data.total}건 중 나에게 맞는 공지`}
-      </p>
+      <h1 className="mb-3 text-title-1 tracking-[-0.01em]">공지</h1>
       <ListTabs tabs={tabs} />
     </header>
   );

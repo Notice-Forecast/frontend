@@ -4,14 +4,9 @@ import { useRouter } from "next/navigation";
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { getAllNotices } from "@/lib/api";
 import { sortNotices } from "@/lib/noticeView";
-import { getProfile, type Profile } from "@/lib/profile";
+import { getProfile } from "@/lib/profile";
 
-type Sorted = ReturnType<typeof sortNotices>;
-
-interface Data extends Sorted {
-  total: number;
-  basis: string;
-}
+type Data = ReturnType<typeof sortNotices>;
 
 interface State {
   data?: Data;
@@ -23,16 +18,6 @@ const Ctx = createContext<State>({ failed: false, reload: () => {} });
 
 export const useNotices = () => use(Ctx);
 
-const basisOf = (p: Profile) =>
-  [
-    p.dept,
-    p.extraDepts.length ? `추가 전공 ${p.extraDepts.join(", ")}` : "",
-    p.grade,
-    `학부 ${p.status}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
 async function load(): Promise<Data | null> {
   const profile = await getProfile();
   if (!profile) return null;
@@ -40,11 +25,7 @@ async function load(): Promise<Data | null> {
     getAllNotices(),
     getAllNotices({ myStatus: "APPLIED,DISMISSED", includeDismissed: true, openOnly: false }),
   ]);
-  return {
-    ...sortNotices([...open, ...tidied], profile),
-    total: open.length,
-    basis: basisOf(profile),
-  };
+  return sortNotices([...open, ...tidied], profile);
 }
 
 export default function NoticesProvider({ children }: { children: ReactNode }) {
