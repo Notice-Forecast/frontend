@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Undo } from "@/components/icons";
 import { EmptyState, LoadError, Spinner } from "@/components/states";
@@ -47,7 +48,7 @@ export default function DismissedList() {
       <ul>
         {list.map((n) => (
           <li key={n.id} className="flex items-center gap-3 border-b border-line py-3.5">
-            <span className="min-w-0 flex-1">
+            <Link href={`/notices/${n.id}`} className="min-w-0 flex-1 text-ink">
               <span className="block text-body leading-[22px]">{n.title}</span>
               <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-footnote text-ink-muted">
                 {n.status === "APPLIED" ? (
@@ -66,7 +67,7 @@ export default function DismissedList() {
                   )}
                 </span>
               </span>
-            </span>
+            </Link>
             <button type="button" onClick={() => restore(n)} className={outlineButton}>
               <Undo size={17} strokeWidth={2.2} />
               <span>되돌리기</span>
