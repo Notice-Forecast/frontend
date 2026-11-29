@@ -7,6 +7,7 @@ import { buildBriefing, needsDetail } from "@/lib/briefing";
 import { forecastCard } from "@/lib/forecastView";
 import { getSeen } from "@/lib/seen";
 import { getProfile } from "@/lib/profile";
+import { shouldAskNotify } from "@/lib/push";
 import type { Briefing } from "@/types/briefing";
 import HomeScreen from "./HomeScreen";
 
@@ -43,6 +44,7 @@ export default function LiveHome() {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
+    if (shouldAskNotify()) return router.replace("/onboarding/notify");
     load()
       .then((b) => (b ? setBriefing(b) : router.replace("/onboarding")))
       .catch(() => setFailed(true));

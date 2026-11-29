@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+@custom-variant standalone (@media (display-mode: standalone));
+
 @theme {
   --container-phone: 390px;
 }
