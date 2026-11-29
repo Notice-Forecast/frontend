@@ -14,7 +14,7 @@ const REASONS: Record<string, ReportReason> = {
   기타: "OTHER",
 };
 
-export default function Report({ id }: { id: number }) {
+export default function Report({ id, info }: { id: number; info?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [reason, setReason] = useState<ReportReason>();
   const [comment, setComment] = useState("");
@@ -54,7 +54,7 @@ export default function Report({ id }: { id: number }) {
   return (
     <>
       <p className="mt-4 text-footnote text-ink-muted">
-        판정이 틀렸나요?{" "}
+        {info ? "정리가 틀렸나요?" : "판정이 틀렸나요?"}{" "}
         <button
           type="button"
           onClick={open}

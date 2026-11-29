@@ -110,7 +110,6 @@ export default function AlertSettings() {
           />
         ))}
         <Note label="예보" desc="예보 탭에서 구독한 공지가 올라오면 바로" value="예보 구독" />
-        <Note label="참고" desc="조건부·관심 영역 공지" value="공지 목록에만" />
         {error && <Alert>{error}</Alert>}
       </Section>
 
