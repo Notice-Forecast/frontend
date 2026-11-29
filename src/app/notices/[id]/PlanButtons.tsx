@@ -13,6 +13,7 @@ interface Props {
   url: string;
   info?: boolean;
   initial: MyStatus | null;
+  onSaved?: (status: MyStatus | null) => void;
 }
 
 const pressed =
@@ -30,8 +31,8 @@ function Undo({ label, onClick, done }: { label: string; onClick: () => void; do
   );
 }
 
-export default function PlanButtons({ id, title, deadlineAt, url, info, initial }: Props) {
-  const { status, change, error } = useMyStatus(id, initial);
+export default function PlanButtons({ id, title, deadlineAt, url, info, initial, onSaved }: Props) {
+  const { status, change, error } = useMyStatus(id, initial, onSaved);
   const addToCalendar = () =>
     deadlineAt &&
     downloadIcs(

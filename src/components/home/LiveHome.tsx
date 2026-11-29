@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getAllNotices, getForecasts, getNotice } from "@/lib/api";
+import { cacheNotices } from "@/lib/db";
 import { buildBriefing, needsDetail } from "@/lib/briefing";
 import { forecastCard } from "@/lib/forecastView";
 import { getSeen } from "@/lib/seen";
@@ -24,11 +25,12 @@ async function load() {
       .filter((n) => needsDetail(n))
       .slice(0, 12)
       .map((n) => getNotice(n.id).catch(() => null))
-  );
+  ).then((list) => list.filter((d) => d !== null));
+  cacheNotices(details).catch(() => {});
   return {
     ...buildBriefing(
       open,
-      details.filter((d) => d !== null),
+      details,
       applied,
       profile,
       getSeen()

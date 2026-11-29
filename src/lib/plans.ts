@@ -2,7 +2,11 @@ import { useState } from "react";
 import type { MyStatus } from "@/types/api";
 import { saveStatus } from "./api";
 
-export function useMyStatus(noticeId: number, initial: MyStatus | null) {
+export function useMyStatus(
+  noticeId: number,
+  initial: MyStatus | null,
+  onSaved?: (status: MyStatus | null) => void
+) {
   const [status, setStatus] = useState(initial);
   const [error, setError] = useState(false);
 
@@ -12,6 +16,7 @@ export function useMyStatus(noticeId: number, initial: MyStatus | null) {
     setError(false);
     try {
       await saveStatus(noticeId, next);
+      onSaved?.(next);
     } catch {
       setStatus(prev);
       setError(true);
