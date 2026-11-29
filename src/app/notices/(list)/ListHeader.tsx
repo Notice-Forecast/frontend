@@ -9,7 +9,7 @@ export default function ListHeader() {
   const tabs = [
     { href: "/notices", label: "내 공지", count: count(data?.rows) },
     { href: "/notices/hidden", label: "숨긴 공지", count: count(data?.hidden) },
-    { href: "/notices/dismissed", label: "관심 없음", count: count(data?.dismissed) },
+    { href: "/notices/dismissed", label: "정리한 공지", count: count(data?.tidied) },
   ];
 
   return (

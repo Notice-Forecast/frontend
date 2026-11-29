@@ -15,7 +15,7 @@ const scholarship: ForecastCard = {
 
 const career: WeekItem = {
   day: "토",
-  kind: "ref",
+  kind: "open",
   title: "진로 특강 참가 신청",
   bar: [20, 50],
   due: "D-3",
@@ -215,7 +215,7 @@ export const noticeDetails: NoticeDetail[] = [
   {
     id: 1028,
     unreadable: true,
-    kind: "ref",
+    kind: "open",
     title: "2026 겨울 진로 캠프 참가자 모집",
     dept: "학생지원팀",
     posted: "11/19",

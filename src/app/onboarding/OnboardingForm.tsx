@@ -8,7 +8,6 @@ import { Close } from "@/components/icons";
 import { Section, Toggle, primaryButton } from "@/components/ui";
 import { getDepartments, getDevice, saveSettings } from "@/lib/api";
 import { ApiError } from "@/lib/apiError";
-import { DEPARTMENTS } from "@/lib/departments";
 import { getProfile, saveProfile, toMatchFilter, type Profile } from "@/lib/profile";
 
 const NETWORK_ERROR = "저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
@@ -31,21 +30,20 @@ const EMPTY: Profile = {
   extraDepts: [],
   grade: "",
   status: "",
-  interests: [],
   gpa: null,
-  dorm: false,
+  dormNotices: true,
   intl: false,
 };
 
 export default function OnboardingForm({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState<Profile | null>();
-  const [depts, setDepts] = useState(DEPARTMENTS);
+  const [depts, setDepts] = useState<string[] | null>([]);
 
   useEffect(() => {
     getProfile().then(setSaved);
     getDepartments()
-      .then((list) => list.length && setDepts(list))
-      .catch(() => {});
+      .then(setDepts)
+      .catch(() => setDepts(null));
   }, []);
 
   if (saved === undefined) return null;
@@ -62,7 +60,7 @@ function Form({
   children,
 }: {
   saved: Profile | null;
-  depts: string[];
+  depts: string[] | null;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -72,7 +70,7 @@ function Form({
     <K extends keyof Profile>(key: K) =>
     (value: Profile[K]) =>
       setP((s) => ({ ...s, [key]: value }));
-  const ready = Boolean(p.dept && p.grade && p.status && p.interests.length);
+  const ready = Boolean(p.dept && p.grade && p.status);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,18 +97,23 @@ function Form({
         <Field label="학과">
           <Select
             label="학과"
-            placeholder="학과를 선택해 주세요"
-            options={depts}
+            placeholder={depts?.length ? "학과를 선택해 주세요" : "학과 목록을 불러오는 중…"}
+            options={depts ?? []}
             value={p.dept || null}
             onChange={set("dept")}
             className="mt-1 text-body"
           />
+          {depts === null && (
+            <p role="alert" className="mt-1 text-footnote text-warning-text">
+              학과 목록을 불러오지 못했어요. 새로고침해 주세요.
+            </p>
+          )}
         </Field>
         <Field label="복수·부·융합전공" hint="선택 · 최대 3개">
           <Select
             label="추가 전공 선택"
             placeholder={p.extraDepts.length < 3 ? "추가 전공 선택" : "최대 3개까지 골랐어요"}
-            options={depts.filter((d) => d !== p.dept && !p.extraDepts.includes(d))}
+            options={(depts ?? []).filter((d) => d !== p.dept && !p.extraDepts.includes(d))}
             value={null}
             disabled={p.extraDepts.length >= 3}
             onChange={(d) => set("extraDepts")([...p.extraDepts, d])}
@@ -152,15 +155,6 @@ function Form({
             onChange={([v = ""]) => set("status")(v)}
           />
         </Field>
-        <Field label="관심 영역" hint="중복 선택 가능">
-          <ChipGroup
-            label="관심 영역"
-            multiple
-            options={["학사", "장학", "기숙사", "비교과", "진로·취업"]}
-            defaultValue={p.interests}
-            onChange={set("interests")}
-          />
-        </Field>
       </section>
 
       <Section
@@ -178,7 +172,12 @@ function Form({
             className="w-36 text-callout"
           />
         </div>
-        <Toggle label="기숙사생" on={p.dorm} onChange={set("dorm")} />
+        <Toggle
+          label="기숙사 관련 공지 보기"
+          desc="끄면 기숙사 공지를 '숨긴 공지'로 옮겨요."
+          checked={p.dormNotices}
+          onChange={set("dormNotices")}
+        />
         <Toggle label="외국인 유학생" on={p.intl} onChange={set("intl")} />
       </Section>
 

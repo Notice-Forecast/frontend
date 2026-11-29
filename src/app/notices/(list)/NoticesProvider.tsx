@@ -36,12 +36,12 @@ const basisOf = (p: Profile) =>
 async function load(): Promise<Data | null> {
   const profile = await getProfile();
   if (!profile) return null;
-  const [open, dismissed] = await Promise.all([
+  const [open, tidied] = await Promise.all([
     getAllNotices(),
-    getAllNotices({ myStatus: "DISMISSED", includeDismissed: true, openOnly: false }),
+    getAllNotices({ myStatus: "APPLIED,DISMISSED", includeDismissed: true, openOnly: false }),
   ]);
   return {
-    ...sortNotices([...open, ...dismissed], profile),
+    ...sortNotices([...open, ...tidied], profile),
     total: open.length,
     basis: basisOf(profile),
   };

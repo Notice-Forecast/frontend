@@ -13,9 +13,9 @@ import type {
   StatusEntry,
 } from "@/types/api";
 import { ApiError } from "./apiError";
-import { DEPARTMENTS } from "./departments";
 
 const KEY = "gongji:mock-server:v3";
+const DEPTS = ["경영학과", "데이터사이언스학과", "컴퓨터정보공학부", "회계학과"];
 
 interface MockDevice {
   restoreCode: string;
@@ -356,7 +356,7 @@ export async function mockRequest<T>(
   }
 
   if (method === "GET" && path === "/departments")
-    return { items: DEPARTMENTS.map((name) => ({ name })) } as T;
+    return { items: DEPTS.map((name) => ({ name })) } as T;
 
   if (method === "GET" && path === "/forecasts") {
     const follows = device.follows ?? FOLLOWS;

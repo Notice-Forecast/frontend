@@ -117,11 +117,11 @@ function evaluate(rule: Rule, profile: Profile): Pick<ConditionResult, "state" |
         return { state: high <= target ? "met" : low > target ? "unmet" : "check", by: "기타" };
       return { state: "check", by: "기타" };
     }
-    case "DORM_RESIDENT":
-    case "INTERNATIONAL": {
-      const mine = field === "DORM_RESIDENT" ? profile.dorm : profile.intl;
-      return { state: state(inList(op, values.includes(mine ? "TRUE" : "FALSE"))), by: "기타" };
-    }
+    case "INTERNATIONAL":
+      return {
+        state: state(inList(op, values.includes(profile.intl ? "TRUE" : "FALSE"))),
+        by: "기타",
+      };
     case "SELF_CHOICE":
       return { state: "choice", by: "기타" };
     default:
@@ -150,4 +150,5 @@ export const CHECK_HINT: Partial<Record<Condition["field"], string>> = {
   SEMESTER_COUNT: "이수 학기 확인",
   DEPARTMENT: "추가 전공 기준",
   FREE_TEXT: "직접 확인",
+  DORM_RESIDENT: "기숙사생 확인",
 };

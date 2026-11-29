@@ -36,8 +36,13 @@ function KindLabel({ kind }: Pick<NoticeDetail, "kind">) {
   );
 }
 
-function VerdictBadge({ planned, verdict }: Pick<ReadableDetail, "planned" | "verdict">) {
+function VerdictBadge({
+  planned,
+  info,
+  verdict,
+}: Pick<ReadableDetail, "planned" | "info" | "verdict">) {
   if (planned) return <MatchBadge icon={CalendarCheck}>신청 예정</MatchBadge>;
+  if (info) return null;
   if (verdict === "conditional") return <CheckBadge>조건부</CheckBadge>;
   if (verdict === "ineligible") return <NeutralBadge>해당 안 됨</NeutralBadge>;
   return <MatchBadge />;
@@ -72,7 +77,7 @@ function Readable(n: ReadableDetail) {
       <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
         <div className="flex items-center gap-2">
           <KindLabel kind={n.kind} />
-          <VerdictBadge planned={n.planned} verdict={n.verdict} />
+          <VerdictBadge planned={n.planned} info={n.info} verdict={n.verdict} />
           {n.simulated && (
             <span className="rounded-full bg-surface-200 px-2.5 py-1 text-caption font-semibold text-ink-muted">
               가상
@@ -133,21 +138,23 @@ function Readable(n: ReadableDetail) {
           </Section>
         )}
 
-        <Section
-          title="조건 충족 여부"
-          desc={
-            n.conditions.some((c) => c.evidence)
-              ? "조건을 누르면 원문 근거를 보여드려요."
-              : undefined
-          }
-        >
-          {n.conditions.length ? (
-            <Conditions items={n.conditions} />
-          ) : (
-            <Muted className="py-3">따로 정해진 자격 조건이 없어요.</Muted>
-          )}
-          <Report id={n.id} />
-        </Section>
+        {!n.info && (
+          <Section
+            title="조건 충족 여부"
+            desc={
+              n.conditions.some((c) => c.evidence)
+                ? "조건을 누르면 원문 근거를 보여드려요."
+                : undefined
+            }
+          >
+            {n.conditions.length ? (
+              <Conditions items={n.conditions} />
+            ) : (
+              <Muted className="py-3">따로 정해진 자격 조건이 없어요.</Muted>
+            )}
+            <Report id={n.id} />
+          </Section>
+        )}
 
         <Section title="추천 일정" desc="마감일만 원문 기준이고, 준비 일정은 AI가 제안했어요.">
           {n.schedule.length ? (
@@ -206,9 +213,15 @@ function Readable(n: ReadableDetail) {
         </section>
       </main>
 
-      <div className="mt-8 border-t border-line px-4 pt-4 pb-[calc(28px+env(safe-area-inset-bottom))]">
-        <PlanButtons id={n.id} title={n.title} deadlineAt={n.deadlineAt} url={n.url} />
-      </div>
+      {n.info ? (
+        <section className="px-5 pt-4 pb-10">
+          <Report id={n.id} />
+        </section>
+      ) : (
+        <div className="mt-8 border-t border-line px-4 pt-4 pb-[calc(28px+env(safe-area-inset-bottom))]">
+          <PlanButtons id={n.id} title={n.title} deadlineAt={n.deadlineAt} url={n.url} />
+        </div>
+      )}
     </>
   );
 }
@@ -224,7 +237,7 @@ function Unreadable(n: UnreadableDetail) {
       <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
         <span className="inline-flex h-7 items-center gap-1.5 text-label font-bold text-ink-muted">
           <WeatherIcon kind={n.kind} size={20} />
-          {KIND_LABEL[n.kind]} · 원문 확인 필요
+          원문 확인 필요
         </span>
         <h1 className="mt-3 text-title-1 tracking-[-0.01em]">{n.title}</h1>
         <Muted className="mt-2">

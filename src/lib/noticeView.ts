@@ -1,17 +1,9 @@
-import type { Notice, NoticeListItem, Topic } from "@/types/api";
-import type { DismissedNotice, HiddenNotice, Match, NoticeDetail, NoticeRow } from "@/types/notice";
-import { dateTime, due, isPast, monthDay, stamp, toTime, withinHours } from "./dates";
+import type { Notice, NoticeListItem } from "@/types/api";
+import type { HiddenNotice, Match, NoticeDetail, NoticeRow, TidiedNotice } from "@/types/notice";
+import { dateTime, daysLeft, due, isPast, monthDay, stamp, toTime, withinHours } from "./dates";
 import { CHECK_HINT, judge, type Verdict } from "./judge";
 import type { Kind } from "./kind";
 import type { Profile } from "./profile";
-
-const INTEREST: Partial<Record<Topic, string>> = {
-  ACADEMIC: "학사",
-  SCHOLARSHIP: "장학",
-  DORM: "기숙사",
-  EVENT: "비교과",
-  CAREER: "진로·취업",
-};
 
 const FIELD: Record<string, string> = {
   APPLY_START: "신청 시작",
@@ -51,25 +43,29 @@ const dept = (n: Pick<Notice, "department" | "sourceName">) => n.department ?? n
 const asDate = (value: string | null) =>
   value && /^\d{4}-\d{2}-\d{2}/.test(value) ? dateTime(value) : (value ?? "없음");
 
-function kindOf(n: NoticeListItem | Notice, verdict: Verdict): Kind {
-  const planned = n.myStatus === "PLANNED";
-  if (n.deadlineAt && withinHours(n.deadlineAt, 24) && (planned || verdict === "eligible"))
-    return "deadline";
-  if (n.changeSummary) return "changed";
-  if ("isNew" in n ? n.isNew : Date.now() - toTime(n.postedAt) < 48 * 3600_000) return "new";
-  return "ref";
+interface KindInput {
+  info: boolean;
+  deadlineAt: string | null;
+  changeSummary: string | null;
+  isNew: boolean;
+  planned: boolean;
+  prepStartAt?: string | null;
 }
 
-function matchOf(n: NoticeListItem, verdict: Verdict, profile: Profile, hint?: string): Match {
+function kindOf(n: KindInput, now = Date.now()): Kind {
+  if (!n.info && n.deadlineAt && withinHours(n.deadlineAt, 72, now)) return "deadline";
+  if (n.changeSummary) return "changed";
+  if (n.isNew) return "new";
+  if (n.planned && n.prepStartAt && daysLeft(n.prepStartAt, now) <= 0) return "prep";
+  return n.info ? "info" : "open";
+}
+
+function matchOf(n: NoticeListItem, verdict: Verdict, hint?: string): Match {
   if (n.myStatus === "PLANNED") return "planned";
+  if (n.extractionStatus === "PENDING") return "pending";
+  if (n.kind === "INFO") return null;
   if (n.extractionStatus === "NEEDS_ORIGINAL" || n.extractionStatus === "FAILED")
     return "needsOriginal";
-  if (n.extractionStatus === "PENDING") return { reference: "AI 정리 중" };
-  if (!n.conditions.length) {
-    const topic = n.topic ?? (n.category as Topic | null);
-    const interest = topic && INTEREST[topic];
-    return { reference: interest && profile.interests.includes(interest) ? "관심 영역" : "안내" };
-  }
   if (verdict === "conditional") return { conditional: hint ?? "확인 필요" };
   return "eligible";
 }
@@ -80,23 +76,32 @@ const hiddenReason = (label: string) =>
 export function sortNotices(items: NoticeListItem[], profile: Profile) {
   const rows: NoticeRow[] = [];
   const hidden: HiddenNotice[] = [];
-  const dismissed: DismissedNotice[] = [];
+  const tidied: TidiedNotice[] = [];
 
   for (const n of items) {
-    if (n.myStatus === "DISMISSED") {
-      dismissed.push({
+    if (n.myStatus === "APPLIED" || n.myStatus === "DISMISSED") {
+      tidied.push({
         id: n.id,
         title: n.title,
         dept: dept(n),
         posted: monthDay(n.postedAt),
-        dismissed: n.myStatusUpdatedAt ? monthDay(n.myStatusUpdatedAt) : "",
+        status: n.myStatus,
+        at: n.myStatusUpdatedAt ? monthDay(n.myStatusUpdatedAt) : "",
       });
       continue;
     }
-    const { verdict, results } = judge(n.conditions, profile);
-    if (n.myStatus !== "PLANNED" && n.myStatus !== "APPLIED") {
+    const info = n.kind === "INFO";
+    const planned = n.myStatus === "PLANNED";
+    const { verdict, results } = info
+      ? { verdict: "eligible" as const, results: [] }
+      : judge(n.conditions, profile);
+    if (!planned) {
       if (n.forStudents === false) {
         hidden.push({ id: n.id, title: n.title, by: "기타", reason: "학생 대상 공지가 아니에요" });
+        continue;
+      }
+      if (n.topic === "DORM" && !profile.dormNotices) {
+        hidden.push({ id: n.id, title: n.title, by: "기타", reason: "기숙사 공지 안 보기" });
         continue;
       }
       if (verdict === "ineligible") {
@@ -106,16 +111,16 @@ export function sortNotices(items: NoticeListItem[], profile: Profile) {
       }
     }
     const check = results.find((r) => r.state === "check");
-    const kind = kindOf(n, verdict);
     rows.push({
       id: n.id,
-      kind,
+      kind: kindOf({ ...n, info, planned }),
       title: n.title,
       dept: dept(n),
       deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
       posted: monthDay(n.postedAt),
       due: n.deadlineAt ? due(n.deadlineAt) : undefined,
-      match: matchOf(n, verdict, profile, check && (CHECK_HINT[check.field] ?? check.label)),
+      match: matchOf(n, verdict, check && (CHECK_HINT[check.field] ?? check.label)),
+      info,
       href: `/notices/${n.id}`,
     });
   }
@@ -127,7 +132,7 @@ export function sortNotices(items: NoticeListItem[], profile: Profile) {
   };
   rows.sort((a, b) => rank(a) - rank(b) || deadlineOf(a.id) - deadlineOf(b.id));
 
-  return { rows, hidden, dismissed };
+  return { rows, hidden, tidied };
 }
 
 export function toDetail(n: Notice, profile: Profile): NoticeDetail {
@@ -145,7 +150,7 @@ export function toDetail(n: Notice, profile: Profile): NoticeDetail {
     return {
       ...base,
       unreadable: true,
-      kind: "ref",
+      kind: "open",
       postedDay: monthDay(n.postedAt, true),
       deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
       reason: UNREADABLE[n.extraction.reason ?? n.extraction.status] ?? UNREADABLE.IMAGE_ONLY,
@@ -157,13 +162,25 @@ export function toDetail(n: Notice, profile: Profile): NoticeDetail {
   }
 
   const { card } = n;
-  const { verdict, results } = judge(card.conditions, profile);
+  const info = card.kind === "INFO";
+  const planned = n.myStatus === "PLANNED";
+  const { verdict, results } = info
+    ? { verdict: undefined, results: [] }
+    : judge(card.conditions, profile);
   const changed = n.changes.length > 0;
 
   return {
     ...base,
-    kind: kindOf(n, verdict),
-    planned: n.myStatus === "PLANNED",
+    kind: kindOf({
+      info,
+      planned,
+      deadlineAt: n.deadlineAt,
+      changeSummary: n.changeSummary,
+      isNew: Date.now() - toTime(n.postedAt) < 48 * 3600_000,
+      prepStartAt: card.schedule.find((s) => s.type === "PREP_START")?.at,
+    }),
+    planned,
+    info,
     simulated: n.isSimulated,
     verdict: card.forStudents === false ? "ineligible" : verdict,
     summary: card.summary,

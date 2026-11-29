@@ -1,4 +1,5 @@
-export type Kind = "deadline" | "changed" | "new" | "prep" | "ref" | "forecast" | "none";
+export type Kind =
+  "deadline" | "changed" | "new" | "prep" | "open" | "info" | "forecast" | "none";
 export type Sky = "storm" | "caution" | "cloudy" | "clear" | "rainbow";
 
 export const KIND_LABEL: Record<Kind, string> = {
@@ -6,7 +7,8 @@ export const KIND_LABEL: Record<Kind, string> = {
   changed: "공지 변경",
   new: "새 공지",
   prep: "준비 시작",
-  ref: "참고",
+  open: "신청 중",
+  info: "안내",
   forecast: "예보",
   none: "할 일 없음",
 };

@@ -6,14 +6,10 @@ import { KIND_LABEL, KIND_TEXT } from "@/lib/kind";
 import type { Match, NoticeRow } from "@/types/notice";
 
 function MatchLabel({ match }: { match: Match }) {
-  if (typeof match === "object") {
-    return "conditional" in match ? (
-      <CheckBadge>조건부 · {match.conditional}</CheckBadge>
-    ) : (
-      <NeutralBadge>참고 · {match.reference}</NeutralBadge>
-    );
-  }
-  if (match === "needsOriginal") return <CheckBadge>참고 · 원문 확인 필요</CheckBadge>;
+  if (!match) return null;
+  if (typeof match === "object") return <CheckBadge>조건부 · {match.conditional}</CheckBadge>;
+  if (match === "needsOriginal") return <CheckBadge>원문 확인 필요</CheckBadge>;
+  if (match === "pending") return <NeutralBadge>AI 정리 중</NeutralBadge>;
   if (match === "eligible") return <MatchBadge small />;
   return (
     <MatchBadge small icon={CalendarCheck}>

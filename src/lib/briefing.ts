@@ -8,7 +8,6 @@ import type { Profile } from "./profile";
 const WEEKDAY = "일월화수목금토";
 const DAY = 86_400_000;
 
-const short = (title: string) => title.replace(/^\[[^\]]*\]\s*/, "");
 const dept = (n: NoticeListItem) => n.department ?? n.sourceName;
 const weekday = (at: string) => WEEKDAY[new Date(toTime(at) + 9 * 3600_000).getUTCDay()];
 
@@ -18,9 +17,12 @@ const mondayOf = (at: string) => {
   return day - ((new Date(kst).getUTCDay() + 6) % 7);
 };
 
+const applicable = (n: NoticeListItem, profile: Profile) =>
+  n.kind !== "INFO" && n.forStudents !== false && (n.topic !== "DORM" || profile.dormNotices);
+
 const eligible = (n: NoticeListItem, profile: Profile) =>
   n.extractionStatus === "DONE" &&
-  n.conditions.length > 0 &&
+  applicable(n, profile) &&
   judge(n.conditions, profile).verdict === "eligible";
 
 interface Task {
@@ -36,8 +38,7 @@ export function buildBriefing(
   now = Date.now()
 ): Briefing {
   const mine = open.filter((n) => {
-    if (n.myStatus === "DISMISSED" || n.myStatus === "APPLIED" || n.forStudents === false)
-      return false;
+    if (n.myStatus === "DISMISSED" || n.myStatus === "APPLIED") return false;
     return n.myStatus === "PLANNED" || eligible(n, profile);
   });
 
@@ -49,7 +50,7 @@ export function buildBriefing(
         kind: "deadline",
         card: {
           kind: "deadline",
-          title: `${short(n.title)} ${due(n.deadlineAt, now)} 마감`,
+          title: `${n.title} ${due(n.deadlineAt, now)} 마감`,
           body:
             n.changeSummary ??
             (n.myStatus === "PLANNED"
@@ -64,7 +65,7 @@ export function buildBriefing(
         kind: "changed",
         card: {
           kind: "changed",
-          title: `${short(n.title)} — 내용이 바뀌었어요`,
+          title: `${n.title} — 내용이 바뀌었어요`,
           body: n.changeSummary,
           meta: `${dept(n)} · ${n.revision}차 수정`,
           href,
@@ -75,7 +76,7 @@ export function buildBriefing(
         kind: "new",
         card: {
           kind: "new",
-          title: `${short(n.title)} — 해당돼요`,
+          title: `${n.title} — 해당돼요`,
           body: n.deadlineAt
             ? `마감은 ${dateTime(n.deadlineAt)}이에요.`
             : "마감이 따로 없는 공지예요.",
@@ -95,9 +96,9 @@ export function buildBriefing(
             kind: "prep",
             title: `${s.label} 오늘 시작하기`,
             body: d.deadlineAt
-              ? `${short(d.title)} 마감(${monthDay(d.deadlineAt)})에 맞춘 추천 일정이에요.`
-              : `${short(d.title)} 추천 일정이에요.`,
-            meta: `${short(d.title)} · 추천 일정`,
+              ? `${d.title} 마감(${monthDay(d.deadlineAt)})에 맞춘 추천 일정이에요.`
+              : `${d.title} 추천 일정이에요.`,
+            meta: `${d.title} · 추천 일정`,
             href: `/notices/${d.id}`,
           },
         });
@@ -118,9 +119,9 @@ export function buildBriefing(
     const task = tasks.find((t) => t.card.href === `/notices/${n.id}`);
     return {
       day: left === 0 ? "오늘" : weekday(n.deadlineAt!),
-      kind: task?.kind ?? "ref",
+      kind: task?.kind ?? "open",
       note: n.myStatus === "PLANNED" ? "신청 예정" : "해당",
-      title: short(n.title),
+      title: n.title,
       bar: [0, Math.max(10, Math.round(((left + 1) / 7) * 100))],
       hot: left <= 2,
       due: due(n.deadlineAt!, now),
@@ -147,12 +148,12 @@ export function buildBriefing(
           : `${monthDay(new Date(crowded[0] * DAY).toISOString())} 주`,
     titles: crowded[1]
       .sort((a, b) => toTime(a.deadlineAt!) - toTime(b.deadlineAt!))
-      .map((n) => `${monthDay(n.deadlineAt!, true)} · ${short(n.title)}`),
+      .map((n) => `${monthDay(n.deadlineAt!, true)} · ${n.title}`),
   };
 
   const done = applied
     .filter((n) => n.myStatusUpdatedAt && mondayOf(n.myStatusUpdatedAt) === thisWeek)
-    .map((n) => ({ title: short(n.title), date: monthDay(n.myStatusUpdatedAt!) }));
+    .map((n) => ({ title: n.title, date: monthDay(n.myStatusUpdatedAt!) }));
 
   const count = (kind: Kind) => tasks.filter((t) => t.kind === kind).length;
 
@@ -187,6 +188,5 @@ export const needsDetail = (n: NoticeListItem, profile: Profile, now = Date.now(
   n.extractionStatus === "DONE" &&
   n.myStatus !== "DISMISSED" &&
   n.myStatus !== "APPLIED" &&
-  n.forStudents !== false &&
   (!n.deadlineAt || daysLeft(n.deadlineAt, now) <= 21) &&
   (n.myStatus === "PLANNED" || eligible(n, profile));
