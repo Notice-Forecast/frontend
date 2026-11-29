@@ -1,6 +1,17 @@
 import Link from "next/link";
 import WeatherIcon from "@/components/WeatherIcon";
-import { CalendarCheck, ExternalLink, ImageIcon, Info } from "@/components/icons";
+import {
+  Alert,
+  CalendarCheck,
+  Check,
+  Clock,
+  ExternalLink,
+  ImageIcon,
+  Info,
+  List,
+  Minus,
+  Paperclip,
+} from "@/components/icons";
 import {
   CheckBadge,
   CheckItem,
@@ -12,7 +23,13 @@ import {
   primaryButton,
 } from "@/components/ui";
 import { KIND_LABEL, KIND_TEXT } from "@/lib/kind";
-import type { NoticeDetail, ReadableDetail, UnreadableDetail } from "@/types/notice";
+import type {
+  ChangeGroup,
+  NoticeDetail,
+  ReadableDetail,
+  ReasonIcon,
+  UnreadableDetail,
+} from "@/types/notice";
 import Conditions from "./Conditions";
 import PlanButtons from "./PlanButtons";
 import Report from "./Report";
@@ -37,16 +54,139 @@ function KindLabel({ kind }: Pick<NoticeDetail, "kind">) {
   );
 }
 
+const REASON_ICON: Record<ReasonIcon, typeof Info> = {
+  image: ImageIcon,
+  attachment: Paperclip,
+  roster: List,
+  mismatch: Alert,
+  pending: Clock,
+};
+
 function VerdictBadge({
   planned,
+  applied,
   info,
   verdict,
-}: Pick<ReadableDetail, "planned" | "info" | "verdict">) {
+}: Pick<ReadableDetail, "planned" | "applied" | "info" | "verdict">) {
+  if (applied)
+    return (
+      <span className="inline-flex h-7 items-center gap-1 rounded-full border-[1.5px] border-line-strong px-3 text-label font-bold text-ink-muted">
+        <Check size={14} strokeWidth={2.6} />
+        <span className="pt-px">신청 완료</span>
+      </span>
+    );
   if (planned) return <MatchBadge icon={CalendarCheck}>신청 예정</MatchBadge>;
-  if (info) return null;
-  if (verdict === "conditional") return <CheckBadge>조건부</CheckBadge>;
-  if (verdict === "ineligible") return <NeutralBadge>해당 안 됨</NeutralBadge>;
+  if (info)
+    return (
+      <span className="inline-flex h-7 items-center rounded-full bg-surface-200 px-3 pt-px text-label font-bold text-ink-muted">
+        안내
+      </span>
+    );
+  if (verdict === "conditional") return <CheckBadge icon>조건부</CheckBadge>;
+  if (verdict === "ineligible") return <NeutralBadge icon={Minus}>해당 안 됨</NeutralBadge>;
   return <MatchBadge />;
+}
+
+const Simulated = () => (
+  <span className="rounded-full bg-surface-200 px-2.5 py-1 text-caption font-semibold text-ink-muted">
+    가상
+  </span>
+);
+
+function Change({ item }: { item: ChangeGroup["items"][number] }) {
+  if (item.added || item.removed)
+    return (
+      <>
+        <p className="mt-3.5 mb-1 text-footnote text-ink-muted">{item.field}</p>
+        {item.added?.map((d) => (
+          <p key={d} className="flex min-h-8 items-center gap-2 text-body">
+            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-caption font-bold text-brand-text">
+              추가
+            </span>
+            <strong className="font-bold">{d}</strong>
+          </p>
+        ))}
+        {item.removed?.map((d) => (
+          <p key={d} className="flex min-h-8 items-center gap-2 text-body">
+            <span className="rounded-full bg-surface-200 px-2 py-0.5 text-caption font-bold text-ink-muted">
+              빠짐
+            </span>
+            <span className="text-ink-muted line-through">{d}</span>
+          </p>
+        ))}
+      </>
+    );
+  return (
+    <>
+      <p className="mt-3.5 text-footnote text-ink-muted">{item.field}</p>
+      <p className="mt-0.5 text-body">
+        <span className="text-ink-muted line-through">{item.before}</span> →{" "}
+        <strong className="font-bold">{item.after}</strong>
+      </p>
+    </>
+  );
+}
+
+const briefChange = (item: ChangeGroup["items"][number]) =>
+  item.added || item.removed
+    ? [
+        ...(item.added ?? []).map((d) => `+ ${d}`),
+        ...(item.removed ?? []).map((d) => `- ${d}`),
+      ].join(", ")
+    : null;
+
+function Changes({
+  changes,
+  base,
+  note,
+  simulated,
+}: {
+  changes: ChangeGroup[];
+  base?: string;
+  note?: string;
+  simulated?: boolean;
+}) {
+  const [latest, ...older] = changes;
+  const many = changes.length > 1;
+  return (
+    <Section title={many ? `변경 내역 ${changes.length}건` : "변경 내역"}>
+      <div className={`rounded-md border-[1.5px] p-4 ${many ? "border-brand" : "border-line"}`}>
+        <p className="flex items-center gap-1.5 text-label font-bold text-brand-text">
+          <WeatherIcon kind="changed" size={18} />
+          {many ? "최근 변경" : "공지 변경"} · {latest.at}
+          {simulated && <Simulated />}
+        </p>
+        {latest.summary && <p className="mt-2.5 text-body font-semibold">{latest.summary}</p>}
+        {latest.items.map((item) => (
+          <Change key={item.field} item={item} />
+        ))}
+        {latest.regrade && (
+          <p className="mt-3 rounded-sm bg-brand-soft px-3 py-2.5 text-footnote font-semibold text-brand-text">
+            {latest.regrade}
+          </p>
+        )}
+        {note && <p className="mt-2.5 text-footnote text-ink-muted">{note}</p>}
+      </div>
+      {older.map((group) => (
+        <div key={group.at} className="mt-2 rounded-md border border-line px-4 py-3.5">
+          <p className="text-label font-bold text-ink-muted">
+            {group.at} · {group.items.map((i) => i.field).join(" · ")}
+          </p>
+          {group.items.map((item) => (
+            <p key={item.field} className="mt-1 text-callout">
+              {briefChange(item) ?? (
+                <>
+                  <span className="text-ink-muted line-through">{item.before}</span> →{" "}
+                  <strong className="font-bold">{item.after}</strong>
+                </>
+              )}
+            </p>
+          ))}
+        </div>
+      ))}
+      {base && <Muted className="mt-2">{base}</Muted>}
+    </Section>
+  );
 }
 
 function Attachments({ attachments = [] }: Pick<NoticeDetail, "attachments">) {
@@ -77,19 +217,21 @@ function Readable(n: ReadableDetail) {
     <>
       <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
         <div className="flex items-center gap-2">
-          <KindLabel kind={n.kind} />
-          <VerdictBadge planned={n.planned} info={n.info} verdict={n.verdict} />
-          {n.simulated && (
-            <span className="rounded-full bg-surface-200 px-2.5 py-1 text-caption font-semibold text-ink-muted">
-              가상
-            </span>
-          )}
-          {n.due && (
+          {!n.applied && n.kind !== "info" && <KindLabel kind={n.kind} />}
+          <VerdictBadge planned={n.planned} applied={n.applied} info={n.info} verdict={n.verdict} />
+          {n.simulated && <Simulated />}
+          {n.due ? (
             <span
-              className={`ml-auto text-[22px] font-semibold tabular-nums ${n.kind === "deadline" ? "text-warning-text" : ""}`}
+              className={`ml-auto text-[22px] font-semibold tabular-nums ${
+                n.applied ? "text-ink-muted" : n.kind === "deadline" ? "text-warning-text" : ""
+              }`}
             >
-              {n.due}
+              {n.applied && n.due === "오늘" ? "오늘 마감" : n.due}
             </span>
+          ) : (
+            n.info && (
+              <span className="ml-auto text-[15px] font-semibold text-ink-muted">마감 없음</span>
+            )
           )}
         </div>
         <h1 className="mt-4 text-title-1 tracking-[-0.01em]">{n.title}</h1>
@@ -105,7 +247,11 @@ function Readable(n: ReadableDetail) {
         )}
         <div className="mt-3.5 flex items-center gap-1.5 rounded-sm bg-surface-200 px-3 py-2.5 text-footnote text-ink-muted">
           <Info size={16} className="flex-none" />
-          <span className="min-w-0 flex-1">AI가 정리한 정보예요. 신청 전에 원문을 꼭 확인하세요.</span>
+          <span className="min-w-0 flex-1">
+            {n.info
+              ? "AI가 정리한 정보예요. 자세한 내용은 원문에서 확인하세요."
+              : "AI가 정리한 정보예요. 신청 전에 원문을 꼭 확인하세요."}
+          </span>
           <Link
             href={`/notices/${n.id}/reading`}
             className="-my-2 inline-flex min-h-tap flex-none items-center pl-2 font-semibold whitespace-nowrap text-brand-text underline underline-offset-3"
@@ -117,32 +263,12 @@ function Readable(n: ReadableDetail) {
 
       <main>
         {n.changes && (
-          <Section title="변경 내역">
-            {n.changes.map((c) => (
-              <div
-                key={c.at + c.field}
-                className="mb-2.5 rounded-md border-[1.5px] border-line p-4"
-              >
-                <p className="flex items-center gap-1.5 text-label font-bold text-brand-text">
-                  <WeatherIcon kind="changed" size={18} />
-                  공지 변경 · {c.at}
-                  {c.simulated && (
-                    <span className="rounded-full bg-surface-200 px-2.5 py-1 text-caption font-semibold text-ink-muted">
-                      가상
-                    </span>
-                  )}
-                </p>
-                <p className="mt-2.5 text-body font-semibold">{c.summary}</p>
-                <p className="mt-2.5 text-footnote text-ink-muted">{c.field}</p>
-                <p className="mt-0.5 text-body">
-                  <span className="text-ink-muted line-through">{c.before}</span> →{" "}
-                  <strong className="font-bold">{c.after}</strong>
-                </p>
-                <p className="mt-2.5 text-footnote text-ink-muted">{c.note}</p>
-              </div>
-            ))}
-            {n.changesBase && <Muted className="mt-2">{n.changesBase}</Muted>}
-          </Section>
+          <Changes
+            changes={n.changes}
+            base={n.changesBase}
+            note={n.changesNote}
+            simulated={n.simulated}
+          />
         )}
 
         {!n.info && (
@@ -163,24 +289,44 @@ function Readable(n: ReadableDetail) {
           </Section>
         )}
 
-        <Section title="추천 일정" desc="마감일만 원문 기준이고, 준비 일정은 AI가 제안했어요.">
-          {n.schedule.length ? (
-            <ol>
-              {n.schedule.map(({ date, task, due, done }) => (
-                <li
-                  key={date + task}
-                  className="grid min-h-13 grid-cols-[56px_1fr_auto] items-center gap-x-2 border-b border-line text-body last:border-0"
-                >
-                  <span className="font-semibold tabular-nums">{date}</span>
-                  <span className={done ? "text-ink-muted line-through" : ""}>{task}</span>
-                  <span className={`text-callout tabular-nums ${dueTone(due, done)}`}>{due}</span>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <Muted className="py-3">원문에 마감이 없어서 추천 일정을 만들지 않았어요.</Muted>
-          )}
-        </Section>
+        {n.info ? (
+          <Section title="핵심 내용">
+            {n.schedule.map(({ when, task }) => (
+              <Row key={when + task} label={task}>
+                <span className="font-semibold tabular-nums">{when}</span>
+              </Row>
+            ))}
+            <Muted className="mt-3">안내만 하는 공지라 자격 판정과 추천 일정이 없어요.</Muted>
+          </Section>
+        ) : (
+          <Section title="추천 일정" desc="마감일만 원문 기준이고, 준비 일정은 AI가 제안했어요.">
+            {n.schedule.length ? (
+              <ol>
+                {n.schedule.map(({ date, task, due, done, deadline }) => {
+                  const signed = n.applied && deadline;
+                  return (
+                    <li
+                      key={date + task}
+                      className="grid min-h-13 grid-cols-[56px_1fr_auto] items-center gap-x-2 border-b border-line text-body last:border-0"
+                    >
+                      <span className="font-semibold tabular-nums">{date}</span>
+                      <span className={done ? "text-ink-muted line-through" : ""}>{task}</span>
+                      <span
+                        className={`text-callout tabular-nums ${
+                          signed ? "font-semibold text-ink-muted" : dueTone(due, done)
+                        }`}
+                      >
+                        {signed ? "신청함" : due}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : (
+              <Muted className="py-3">원문에 마감이 없어서 추천 일정을 만들지 않았어요.</Muted>
+            )}
+          </Section>
+        )}
 
         {n.checklist && (
           <Section title="준비물">
@@ -190,15 +336,38 @@ function Readable(n: ReadableDetail) {
           </Section>
         )}
 
-        {n.howToApply && (
-          <Section title="신청 방법">
-            <p className="text-body leading-6">{n.howToApply}</p>
-          </Section>
-        )}
-
-        {n.contact && (
-          <Section title="문의처">
-            <p className="text-body leading-6">{n.contact}</p>
+        {(n.steps || n.contact) && (
+          <Section title={n.steps ? "신청 방법" : "문의"}>
+            {n.steps &&
+              (n.steps.length > 1 ? (
+                <ol>
+                  {n.steps.map((step, i) => (
+                    <li
+                      key={step}
+                      className="grid grid-cols-[36px_1fr] items-start border-b border-line py-3 text-body leading-6 last:border-0"
+                    >
+                      <span
+                        aria-hidden
+                        className="grid size-6 place-items-center rounded-full bg-surface-200 text-footnote font-bold"
+                      >
+                        {i + 1}
+                      </span>
+                      {step}
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="text-body leading-6">{n.steps[0]}</p>
+              ))}
+            {n.contact && (
+              <p
+                className={`rounded-sm bg-surface-200 px-3.5 py-3 text-footnote text-ink-muted ${
+                  n.steps ? "mt-2" : ""
+                }`}
+              >
+                문의 · {n.contact}
+              </p>
+            )}
           </Section>
         )}
 
@@ -239,8 +408,14 @@ function Readable(n: ReadableDetail) {
   );
 }
 
+function ReasonGlyph({ icon }: { icon: ReasonIcon }) {
+  const Icon = REASON_ICON[icon];
+  return <Icon size={22} className="text-ink-muted" />;
+}
+
 function Unreadable(n: UnreadableDetail) {
   const reason = n.reason ?? {
+    icon: "image" as const,
     title: "본문이 이미지라 내용을 읽지 못했어요",
     body: "학교 홈페이지의 본문 이미지는 자동으로 가져올 수 없어요. 대상과 마감은 원문에서 직접 확인해 주세요.",
   };
@@ -260,7 +435,7 @@ function Unreadable(n: UnreadableDetail) {
 
       <section className="px-5 pt-7">
         <div className="grid gap-2.5 rounded-md bg-surface-200 p-5">
-          <ImageIcon size={22} className="text-ink-muted" />
+          <ReasonGlyph icon={reason.icon} />
           <p className="text-headline font-bold">{reason.title}</p>
           <p className="text-callout text-ink-muted">{reason.body}</p>
         </div>

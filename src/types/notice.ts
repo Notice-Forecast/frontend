@@ -34,6 +34,23 @@ export interface TidiedNotice {
   at: string;
 }
 
+export type ReasonIcon = "image" | "attachment" | "roster" | "mismatch" | "pending";
+
+export interface ChangeItem {
+  field: string;
+  before?: string;
+  after?: string;
+  added?: string[];
+  removed?: string[];
+}
+
+export interface ChangeGroup {
+  at: string;
+  summary?: string;
+  items: ChangeItem[];
+  regrade?: string;
+}
+
 interface DetailBase {
   id: number;
   kind: Kind;
@@ -48,28 +65,29 @@ interface DetailBase {
 export interface ReadableDetail extends DetailBase {
   unreadable?: false;
   planned?: boolean;
+  applied?: boolean;
   info?: boolean;
   simulated?: boolean;
   verdict?: Verdict;
   summary?: string;
-  howToApply?: string;
+  steps?: string[];
   contact?: string;
   due?: string;
   deadline?: string;
   deadlineAt?: string;
   revised?: string;
-  changes?: {
-    at: string;
-    summary: string;
-    field: string;
-    before: string;
-    after: string;
-    note: string;
-    simulated?: boolean;
-  }[];
+  changes?: ChangeGroup[];
   changesBase?: string;
+  changesNote?: string;
   conditions: Pick<ConditionResult, "label" | "state" | "evidence" | "where">[];
-  schedule: { date: string; task: string; due: string; done?: boolean }[];
+  schedule: {
+    date: string;
+    when: string;
+    task: string;
+    due: string;
+    done?: boolean;
+    deadline?: boolean;
+  }[];
   checklist?: { label: string; done?: boolean }[];
 }
 
@@ -77,7 +95,7 @@ export interface UnreadableDetail extends DetailBase {
   unreadable: true;
   postedDay: string;
   deadline?: string;
-  reason?: { title: string; body: string };
+  reason?: { title: string; body: string; icon: ReasonIcon };
   similar: { title: string; date: string }[];
 }
 

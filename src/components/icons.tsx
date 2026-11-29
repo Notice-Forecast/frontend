@@ -35,6 +35,23 @@ export const BellPlus = icon(
     <path d="M19 3v6M16 6h6" />
   </>
 );
+export const Question = icon(
+  <>
+    <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+    <path d="M12 17h.01" />
+  </>
+);
+export const Minus = icon(<path d="M6 12h12" />);
+export const ArrowUpRight = icon(<path d="M7 17 17 7M8 7h9v9" />);
+export const Paperclip = icon(
+  <path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" />
+);
+export const Clock = icon(
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 6v6l4 2" />
+  </>
+);
 export const Refresh = icon(
   <>
     <path d="M21 12a9 9 0 1 1-2.64-6.36" />

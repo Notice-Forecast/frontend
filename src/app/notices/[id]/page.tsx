@@ -1,12 +1,11 @@
 import { Suspense } from "react";
 import { Spinner } from "@/components/states";
 import { PageHeader } from "@/components/ui";
-import { noticeDetails } from "@/lib/mock";
 import NoticeView from "./NoticeView";
 
 export const metadata = { title: "공지" };
 
-export const generateStaticParams = () => noticeDetails.map(({ id }) => ({ id: String(id) }));
+export const generateStaticParams = () => [{ id: "1" }];
 
 export default function NoticePage({ params }: PageProps<"/notices/[id]">) {
   return (

@@ -21,9 +21,10 @@ const ERROR = {
 const pressed =
   "flex h-13 items-center justify-center gap-1.5 rounded-md border-[1.5px] text-headline";
 
-function Undo({ label, onClick }: { label: string; onClick: () => void }) {
+function Undo({ label, onClick, done }: { label: string; onClick: () => void; done?: boolean }) {
   return (
     <>
+      {done && <Check size={14} strokeWidth={2.6} className="mr-1 inline-block -translate-y-px" />}
       {label} ·{" "}
       <button type="button" onClick={onClick} className="underline underline-offset-2">
         되돌리기
@@ -65,7 +66,7 @@ export default function PlanButtons({ id, title, deadlineAt, url, info }: Props)
   ) : status === "PLANNED" ? (
     <Undo label="신청 예정으로 두었어요" onClick={() => change(null)} />
   ) : status === "APPLIED" ? (
-    <Undo label="신청 완료로 표시했어요" onClick={() => change("PLANNED")} />
+    <Undo label="신청 완료로 표시했어요" onClick={() => change("PLANNED")} done />
   ) : status === "DISMISSED" ? (
     "관심 없음으로 표시했어요. 이 공지는 알림을 보내지 않아요."
   ) : info ? (
@@ -105,7 +106,16 @@ export default function PlanButtons({ id, title, deadlineAt, url, info }: Props)
           {calendarButton}
         </div>
       ) : status === "APPLIED" ? (
-        <div className="flex">{calendarButton}</div>
+        deadlineAt && (
+          <button
+            type="button"
+            onClick={addToCalendar}
+            className="flex h-13 w-full items-center justify-center gap-2 rounded-md bg-surface-200 text-headline font-bold text-ink"
+          >
+            <CalendarPlus size={20} className="flex-none" />
+            캘린더에 추가
+          </button>
+        )
       ) : (
         <div className="flex gap-2">
           <button type="button" onClick={() => change("PLANNED")} className={primaryButton}>
