@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { NoticeDetailSkeleton } from "@/components/states";
+import { Spinner } from "@/components/states";
 import { PageHeader } from "@/components/ui";
 import { noticeDetails } from "@/lib/mock";
 import NoticeView from "./NoticeView";
@@ -14,7 +14,7 @@ export default function NoticePage({ params }: PageProps<"/notices/[id]">) {
       fallback={
         <div className="mx-auto max-w-content">
           <PageHeader title="공지" back="/notices" />
-          <NoticeDetailSkeleton />
+          <Spinner label="공지를 불러오고 있어요" />
         </div>
       }
     >

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ChipGroup from "@/components/ChipGroup";
-import { Bone } from "@/components/states";
+import { Spinner } from "@/components/states";
 import { Section, Toggle } from "@/components/ui";
 import { getDevice, saveSettings } from "@/lib/api";
 import { getMeta, setMeta } from "@/lib/db";
@@ -91,21 +91,8 @@ export default function AlertSettings() {
 
   if (!device || !time)
     return (
-      <div role="status" aria-busy className="px-5 pt-7">
-        <span className="sr-only">불러오는 중</span>
-        {error ? (
-          <Alert>{error}</Alert>
-        ) : (
-          [0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="flex min-h-15 items-center justify-between border-b border-line"
-            >
-              <Bone className="h-4 w-32" />
-              <Bone className="h-7.75 w-12.75 rounded-full" />
-            </div>
-          ))
-        )}
+      <div className="px-5 pt-7">
+        {error ? <Alert>{error}</Alert> : <Spinner label="설정을 불러오고 있어요" compact />}
       </div>
     );
 

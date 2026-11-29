@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ForecastDetailSkeleton } from "@/components/states";
+import { Spinner } from "@/components/states";
 import { PageHeader } from "@/components/ui";
 import ForecastView from "./ForecastView";
 
@@ -24,7 +24,7 @@ function Fallback() {
   return (
     <div className="mx-auto max-w-content">
       <PageHeader title="예보" back="/forecast" />
-      <ForecastDetailSkeleton />
+      <Spinner label="예보를 불러오고 있어요" />
     </div>
   );
 }

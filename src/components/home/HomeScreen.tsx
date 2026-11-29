@@ -5,7 +5,7 @@ import { NavTheme } from "@/components/TabBar";
 import WeatherIcon, { WeatherDefs } from "@/components/WeatherIcon";
 import { Alert as AlertIcon, Bell, Check, Rays } from "@/components/icons";
 import { KIND_LABEL, SKY_OF, isUrgent } from "@/lib/kind";
-import { Bone, LoadError } from "@/components/states";
+import { LoadError, Spinner } from "@/components/states";
 import type {
   AlertCard,
   Briefing,
@@ -125,23 +125,7 @@ function ClashCard({ label, titles }: Clash) {
   );
 }
 
-function Loading() {
-  return (
-    <>
-      <section role="status" aria-busy className="flex flex-col items-center px-4 py-10">
-        <span className="sr-only">불러오는 중</span>
-        <Bone className="h-6 w-28 rounded-full" />
-        <Bone className="mt-4 h-20 w-16 rounded-lg" />
-        <Bone className="mt-3 h-6 w-32" />
-        <Bone className="mt-3 h-4.5 w-48" />
-      </section>
-      <main className="flex flex-col gap-4 px-4">
-        <Bone className="h-40 rounded-lg" />
-        <Bone className="h-56 rounded-lg" />
-      </main>
-    </>
-  );
-}
+const Loading = () => <Spinner label="오늘의 예보를 불러오고 있어요" sky />;
 
 function Done({ items }: { items: DoneItem[] }) {
   return (

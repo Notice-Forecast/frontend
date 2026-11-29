@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import ChipGroup from "@/components/ChipGroup";
 import { ChevronRight } from "@/components/icons";
-import { EmptyState, LoadError, NoticeListSkeleton } from "@/components/states";
+import { EmptyState, LoadError, Spinner } from "@/components/states";
 import { useNotices } from "../NoticesProvider";
 
 const REASONS = ["학적", "학년", "학과", "기타"] as const;
@@ -14,7 +14,7 @@ export default function HiddenList() {
   const [filter, setFilter] = useState("전체");
 
   if (failed) return <LoadError what="공지" onRetry={reload} />;
-  if (!data) return <NoticeListSkeleton rows={3} />;
+  if (!data) return <Spinner label="공지를 불러오고 있어요" />;
 
   const items = data.hidden;
   const count = (by: string) => items.filter((n) => n.by === by).length;

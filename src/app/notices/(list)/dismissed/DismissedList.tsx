@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Undo } from "@/components/icons";
-import { EmptyState, LoadError, NoticeListSkeleton } from "@/components/states";
+import { EmptyState, LoadError, Spinner } from "@/components/states";
 import { MatchBadge, NeutralBadge, outlineButton } from "@/components/ui";
 import { saveStatus } from "@/lib/api";
 import type { TidiedNotice } from "@/types/notice";
@@ -14,7 +14,7 @@ export default function DismissedList() {
   const [error, setError] = useState(false);
 
   if (failed) return <LoadError what="공지" onRetry={reload} />;
-  if (!data) return <NoticeListSkeleton rows={2} />;
+  if (!data) return <Spinner label="공지를 불러오고 있어요" />;
 
   const list = data.tidied.filter((n) => !restored.includes(n.id));
 

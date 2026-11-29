@@ -1,5 +1,5 @@
-import { NoticeListSkeleton } from "@/components/states";
+import { Spinner } from "@/components/states";
 
 export default function Loading() {
-  return <NoticeListSkeleton />;
+  return <Spinner label="공지를 불러오고 있어요" />;
 }

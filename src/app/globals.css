@@ -246,25 +246,15 @@
   animation: twinkle 3.6s ease-in-out infinite;
 }
 
-@utility skeleton {
-  border-radius: 6px;
-  background: linear-gradient(
-      100deg,
-      transparent 30%,
-      color-mix(in srgb, var(--color-surface-000) 70%, transparent) 50%,
-      transparent 70%
-    )
-    color-mix(in srgb, var(--color-surface-200), var(--color-line));
-  background-size: 200% 100%;
-  animation: shimmer 1.6s ease-in-out infinite;
+.spin {
+  animation: spin 0.9s linear infinite;
+  transform-origin: 50% 50%;
 }
 
-@keyframes shimmer {
-  from {
-    background-position: 150% 0;
-  }
+
+@keyframes spin {
   to {
-    background-position: -50% 0;
+    transform: rotate(360deg);
   }
 }
 @keyframes float {
@@ -286,9 +276,11 @@
   .cloud,
   .sunglow,
   .arc,
-  .float,
-  .skeleton {
+  .float {
     animation: none;
+  }
+  .spin {
+    animation-duration: 2.4s;
   }
   .bolt,
   .flare,
