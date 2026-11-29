@@ -15,6 +15,7 @@ import { CHECK_HINT, judge, type Verdict } from "./judge";
 import type { Kind } from "./kind";
 import type { Profile } from "./profile";
 import { type Seen, unseenChange } from "./seen";
+import { eulReul } from "./josa";
 
 const TOPIC_OF: Record<string, Topic> = {
   ACADEMIC: "ACADEMIC",
@@ -87,7 +88,7 @@ function groupChanges(n: Notice, verdict: string | undefined): ChangeGroup[] {
   return [...byRevision.entries()]
     .sort(([a], [b]) => b - a)
     .map(([, list], i) => ({
-      at: stamp(list[0].changedAt),
+      at: dateTime(list[0].changedAt),
       summary: i === 0 ? (n.changeSummary ?? undefined) : undefined,
       items: list.map((c) => {
         const field = FIELD[c.field] ?? c.field;
@@ -105,6 +106,14 @@ function groupChanges(n: Notice, verdict: string | undefined): ChangeGroup[] {
           ? `바뀐 자격으로 다시 판정했어요 · ${verdict}`
           : undefined,
     }));
+}
+
+function noteOf(n: Notice, planned: boolean) {
+  const latest = Math.max(...n.changes.map((c) => c.revision));
+  const docs = n.changes.find((c) => c.revision === latest && c.field === "DOCUMENTS");
+  const added = docs ? listOf(docs.after).filter((d) => !listOf(docs.before).includes(d)) : [];
+  if (added.length) return `준비물 목록에도 ${added.join(", ")}${eulReul(added.join(", "))} 넣어 두었어요.`;
+  return planned ? "신청 예정이라 변경 알림을 보내드렸어요." : "바뀐 항목만 골라 알려 드려요.";
 }
 
 export const deptName = (n: Pick<Notice, "department" | "sourceName">) => n.department ?? n.sourceName;
@@ -280,7 +289,7 @@ export function toDetail(n: Notice, profile: Profile, seen: Seen = {}): NoticeDe
         ? `${monthDay(n.postedAt)} 게시본 기준 · 최근 변경이 위에 와요`
         : `이전 변경 없음 · ${monthDay(n.postedAt)} 게시본 기준`
       : undefined,
-    changesNote: planned ? "신청 예정이라 변경 알림을 보내드렸어요." : "바뀐 항목만 골라 알려 드려요.",
+    changesNote: noteOf(n, planned),
     conditions: results,
     schedule: [...card.schedule]
       .sort((a, b) => toTime(a.at) - toTime(b.at))

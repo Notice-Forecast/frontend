@@ -4,9 +4,13 @@ import TabBar from "@/components/TabBar";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
+const DESCRIPTION = "놓치기 쉬운 학교 공지, 마감 전에 미리 알려 드려요";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://notice-forecast.vercel.app"),
   title: { default: "공지예보", template: "%s | 공지예보" },
-  description: "놓치기 쉬운 공지를 미리 알려주는 AI 공지 예보 서비스",
+  description: DESCRIPTION,
+  openGraph: { type: "website", siteName: "공지예보", title: "공지예보", description: DESCRIPTION, locale: "ko_KR" },
   applicationName: "공지예보",
   appleWebApp: { capable: true, title: "공지예보", statusBarStyle: "default" },
   icons: {
@@ -19,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2563eb",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
