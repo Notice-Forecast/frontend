@@ -35,20 +35,26 @@ const EMPTY: Profile = {
   intl: false,
 };
 
-export default function OnboardingForm({ children }: { children: ReactNode }) {
+export default function OnboardingForm({
+  editing = false,
+  children,
+}: {
+  editing?: boolean;
+  children: ReactNode;
+}) {
+  const router = useRouter();
   const [saved, setSaved] = useState<Profile | null>();
-  const [editing, setEditing] = useState(false);
   const [depts, setDepts] = useState<string[] | null>([]);
 
   useEffect(() => {
     getProfile().then((p) => {
-      setEditing(Boolean(p) && new URLSearchParams(location.search).has("edit"));
+      if (editing && !p) return router.replace("/onboarding");
       setSaved(p);
     });
     getDepartments()
       .then(setDepts)
       .catch(() => setDepts(null));
-  }, []);
+  }, [editing, router]);
 
   if (saved === undefined) return null;
   return (
@@ -118,7 +124,11 @@ function Form({
         <Field label="복수·부·융합전공" hint="선택 · 최대 3개">
           <Select
             label="추가 전공 선택"
-            placeholder={p.extraDepts.length < 3 ? "추가 전공 선택" : "최대 3개까지 골랐어요"}
+            placeholder={
+              p.extraDepts.length < 3
+                ? `추가 전공 선택${p.extraDepts.length ? ` (${p.extraDepts.length}/3)` : ""}`
+                : "최대 3개까지 골랐어요 (3/3)"
+            }
             options={(depts ?? []).filter((d) => d !== p.dept && !p.extraDepts.includes(d))}
             value={null}
             disabled={p.extraDepts.length >= 3}
