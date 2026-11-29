@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import { LoadError, Spinner } from "@/components/states";
 import { Muted, PageHeader, Section } from "@/components/ui";
 import { getBacktest } from "@/lib/api";
-import { monthDay, toTime } from "@/lib/dates";
+import { DAY, monthDay, toTime } from "@/lib/dates";
 import type { Backtest } from "@/types/api";
 
-const DAY = 86_400_000;
 
 const legend = (
   <span className="inline-flex gap-3 text-caption font-normal text-ink-muted">

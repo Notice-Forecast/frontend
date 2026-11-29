@@ -53,19 +53,20 @@ export default function AlertSettings() {
     getMeta("briefingTime").then((t) => setTime(t ?? TIMES[0]));
   }, []);
 
+  const setAlert = (key: keyof Alerts, on: boolean) =>
+    setDevice((d) => d && { ...d, alertSettings: { ...d.alertSettings, [key]: on } });
+
   const changeAlert = async (key: keyof Alerts, on: boolean) => {
     if (!device) return;
-    const prev = device;
-    const next = { ...device, alertSettings: { ...device.alertSettings, [key]: on } };
-    setDevice(next);
+    setAlert(key, on);
     setError(undefined);
     try {
       const profile = await getProfile();
       const matchFilter = device.matchFilter ?? (profile && toMatchFilter(profile));
       if (!matchFilter) throw new Error("no profile");
-      setDevice(await saveSettings({ alertSettings: next.alertSettings, matchFilter }));
+      await saveSettings({ alertSettings: { ...device.alertSettings, [key]: on }, matchFilter });
     } catch {
-      setDevice(prev);
+      setAlert(key, !on);
       setError("알림 설정을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
     }
   };

@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { secondaryButton } from "@/components/ui";
-import { getNotice, getNotices } from "@/lib/api";
+import { getAllNotices, getNotice } from "@/lib/api";
 import { downloadIcs, type CalendarItem } from "@/lib/calendar";
 
 const LABEL = { PREP_START: "준비 시작", APPLY_END: "마감" } as const;
 
 async function plannedItems(): Promise<CalendarItem[]> {
-  const { items } = await getNotices({ myStatus: "PLANNED", openOnly: false, size: 50 });
-  const notices = await Promise.all(items.map((n) => getNotice(n.id)));
+  const items = await getAllNotices({ myStatus: "PLANNED", openOnly: false });
+  const results = await Promise.allSettled(items.map((n) => getNotice(n.id)));
+  const notices = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
 
   return notices.flatMap(({ id, title, sourceUrl, card }) =>
     (card?.schedule ?? [])

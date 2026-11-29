@@ -429,6 +429,7 @@ function Readable(n: ReadableDetail) {
           deadlineAt={n.deadlineAt}
           url={n.url}
           info={n.info}
+          initial={n.myStatus}
         />
       </div>
     </>
@@ -441,11 +442,7 @@ function ReasonGlyph({ icon }: { icon: ReasonIcon }) {
 }
 
 function Unreadable(n: UnreadableDetail) {
-  const reason = n.reason ?? {
-    icon: "image" as const,
-    title: "본문이 이미지라 내용을 읽지 못했어요",
-    body: "학교 홈페이지의 본문 이미지는 자동으로 가져올 수 없어요. 대상과 마감은 원문에서 직접 확인해 주세요.",
-  };
+  const { reason } = n;
 
   return (
     <>

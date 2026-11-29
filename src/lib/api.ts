@@ -68,14 +68,18 @@ async function register() {
   return deviceId;
 }
 
+let registering: Promise<string> | undefined;
+
+const registerOnce = () => (registering ??= register().finally(() => (registering = undefined)));
+
 async function withDevice<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const deviceId = (await getMeta("deviceId")) ?? (await register());
+  const deviceId = (await getMeta("deviceId")) ?? (await registerOnce());
   try {
     return await call<T>(method, path, body, deviceId);
   } catch (e) {
     if (!(e instanceof ApiError) || e.code !== "DEVICE_NOT_FOUND") throw e;
     await deleteMeta("deviceId");
-    return call<T>(method, path, body, await register());
+    return call<T>(method, path, body, await registerOnce());
   }
 }
 

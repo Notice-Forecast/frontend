@@ -37,5 +37,5 @@ export function downloadIcs(items: CalendarItem[], filename: string) {
   a.href = href;
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(href);
+  setTimeout(() => URL.revokeObjectURL(href));
 }

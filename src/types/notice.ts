@@ -1,6 +1,6 @@
 import type { ConditionResult, HiddenBy, Verdict } from "@/lib/judge";
 import type { Kind } from "@/lib/kind";
-import type { Topic } from "./api";
+import type { MyStatus, Topic } from "./api";
 
 export type Match = "planned" | "eligible" | "needsOriginal" | "pending" | { conditional: string } | null;
 
@@ -59,6 +59,7 @@ export interface PreviousRound {
 
 interface DetailBase {
   id: number;
+  myStatus: MyStatus | null;
   kind: Kind | null;
   previous?: PreviousRound;
   title: string;
@@ -102,7 +103,7 @@ export interface UnreadableDetail extends DetailBase {
   unreadable: true;
   postedDay: string;
   deadline?: string;
-  reason?: { title: string; body: string; icon: ReasonIcon };
+  reason: { title: string; body: string; icon: ReasonIcon };
   similar: { title: string; date: string; href: string }[];
 }
 
