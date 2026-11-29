@@ -146,9 +146,9 @@ export function buildBriefing(
         : crowded[0] === thisWeek + 7
           ? "다음 주"
           : `${monthDay(new Date(crowded[0] * DAY).toISOString())} 주`,
-    titles: crowded[1]
+    items: crowded[1]
       .sort((a, b) => toTime(a.deadlineAt!) - toTime(b.deadlineAt!))
-      .map((n) => `${monthDay(n.deadlineAt!, true)} · ${n.title}`),
+      .map((n) => ({ href: `/notices/${n.id}`, title: `${monthDay(n.deadlineAt!, true)} · ${n.title}` })),
   };
 
   const fresh = open

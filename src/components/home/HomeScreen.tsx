@@ -129,7 +129,7 @@ function NewsCard({ count, items }: News) {
   );
 }
 
-function ClashCard({ label, titles }: Clash) {
+function ClashCard({ label, items }: Clash) {
   return (
     <article className="glass rounded-lg px-5 pt-4 pb-5">
       <p className={`${cardHead} text-caution`}>
@@ -137,13 +137,16 @@ function ClashCard({ label, titles }: Clash) {
         마감 충돌
       </p>
       <h2 className="text-headline">
-        {label} 마감이 {titles.length}건 겹쳐요
+        {label} 마감이 {items.length}건 겹쳐요
       </h2>
       <p className="mt-1.5 text-callout">한꺼번에 몰리지 않게 서류를 미리 준비해 두세요.</p>
       <ul className="mt-3 grid gap-1 text-footnote text-ink-muted">
-        {titles.map((t) => (
-          <li key={t} className="line-clamp-1">
-            · {t}
+        {items.map((n) => (
+          <li key={n.href}>
+            <Link href={n.href} className="flex items-center gap-1 text-ink-muted">
+              <span className="line-clamp-1 flex-1">· {n.title}</span>
+              <ChevronRight size={14} className="flex-none" />
+            </Link>
           </li>
         ))}
       </ul>
