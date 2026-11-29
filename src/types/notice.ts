@@ -6,7 +6,7 @@ export type Match = "planned" | "eligible" | "needsOriginal" | "pending" | { con
 
 export interface NoticeRow {
   id: number;
-  kind: Kind;
+  kind: Kind | null;
   title: string;
   dept: string;
   deadline?: string;
@@ -51,9 +51,16 @@ export interface ChangeGroup {
   regrade?: string;
 }
 
+export interface PreviousRound {
+  href: string;
+  summary: string;
+  differences: { field: string; before: string; after: string }[];
+}
+
 interface DetailBase {
   id: number;
-  kind: Kind;
+  kind: Kind | null;
+  previous?: PreviousRound;
   title: string;
   dept: string;
   posted: string;
@@ -96,7 +103,7 @@ export interface UnreadableDetail extends DetailBase {
   postedDay: string;
   deadline?: string;
   reason?: { title: string; body: string; icon: ReasonIcon };
-  similar: { title: string; date: string }[];
+  similar: { title: string; date: string; href: string }[];
 }
 
 export type NoticeDetail = ReadableDetail | UnreadableDetail;
@@ -109,6 +116,6 @@ export interface Reading {
   evidence: number;
   fields: [label: string, value: string][];
   verdict: Verdict | "planned" | "info";
-  kind: Kind;
+  kind: Kind | null;
   href: string;
 }

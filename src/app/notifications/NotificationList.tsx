@@ -17,7 +17,7 @@ const TYPE: Record<NotificationType, { label: string; tone: string; kind?: Kind 
   PREP_START: { label: "준비 시작", tone: "text-caution-text", kind: "prep" },
   NEW_NOTICE: { label: "새 공지", tone: "text-brand-text", kind: "new" },
   NOTICE_CHANGED: { label: "공지 변경", tone: "text-brand-text", kind: "changed" },
-  FORECAST_POSTED: { label: "예보 게시", tone: "text-brand-text" },
+  SERIES_POSTED: { label: "예보 게시", tone: "text-brand-text" },
 };
 
 const dayLabel = (at: string) => {
@@ -25,8 +25,7 @@ const dayLabel = (at: string) => {
   return ago <= 0 ? "오늘" : ago === 1 ? "어제" : "이번 주";
 };
 
-const hrefOf = (n: NotificationItem) =>
-  n.noticeId ? `/notices/${n.noticeId}` : n.seriesId ? `/forecast/${n.seriesId}` : undefined;
+const hrefOf = (n: NotificationItem) => (n.noticeId ? `/notices/${n.noticeId}` : undefined);
 
 function Row({ n, unread }: { n: NotificationItem; unread: boolean }) {
   const { label, tone, kind } = TYPE[n.type] ?? TYPE.NEW_NOTICE;
@@ -49,8 +48,10 @@ function Row({ n, unread }: { n: NotificationItem; unread: boolean }) {
             {dayLabel(n.sentAt) === "오늘" ? clock(n.sentAt) : stamp(n.sentAt)}
           </span>
         </span>
-        <span className="mt-0.5 block text-body leading-[22px] font-semibold">{n.title}</span>
-        <span className="mt-0.5 block text-footnote text-ink-muted">{n.body}</span>
+        <span className="mt-0.5 block text-body leading-[22px] font-semibold">
+          {n.title ?? label}
+        </span>
+        {n.body && <span className="mt-0.5 block text-footnote text-ink-muted">{n.body}</span>}
       </span>
       {unread ? (
         <span aria-label="읽지 않음" className="mt-2 size-2 flex-none rounded-full bg-brand" />

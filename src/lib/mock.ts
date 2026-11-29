@@ -1,5 +1,4 @@
 import type { Briefing, ForecastCard, WeekItem } from "@/types/briefing";
-import type { BacktestRow } from "@/types/forecast";
 import type { Sky } from "./kind";
 
 const DORM = "/notices/1025";
@@ -14,7 +13,7 @@ const scholarship: ForecastCard = {
 
 const career: WeekItem = {
   day: "토",
-  kind: "open",
+  kind: null,
   title: "진로 특강 참가 신청",
   bar: [20, 50],
   due: "D-3",
@@ -134,17 +133,3 @@ export const briefings: Record<Sky, Briefing> = {
   },
 };
 
-export const backtest: BacktestRow[] = [
-  { title: "동계 기숙사 모집", predicted: "11/9~11/15", actual: "11/12", range: [30, 30], hit: 44 },
-  { title: "계절학기 수강신청", predicted: "11/2~11/6", actual: "11/4", range: [20, 24], hit: 32 },
-  { title: "교내 장학 신청", predicted: "5/25~5/29", actual: "5/26", range: [40, 24], hit: 46 },
-  { title: "하계 기숙사 모집", predicted: "5/11~5/17", actual: "5/14", range: [25, 30], hit: 40 },
-  {
-    title: "교내 근로장학생 모집",
-    predicted: "8/18~8/22",
-    actual: "8/27",
-    range: [20, 24],
-    hit: 68,
-    lateDays: 5,
-  },
-];

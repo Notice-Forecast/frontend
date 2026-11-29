@@ -28,17 +28,23 @@ export default function NoticeItem({
   match,
   href,
 }: NoticeRow) {
-  const tone = KIND_TEXT[kind] ?? "text-ink-muted";
+  const tone = (kind && KIND_TEXT[kind]) ?? "text-ink-muted";
   return (
     <Link href={href} className="block border-b border-line py-4 text-ink last:border-0">
-      <span className="flex items-center justify-between text-label font-bold">
-        <span className={`inline-flex items-center gap-1.5 ${tone}`}>
-          <WeatherIcon kind={kind} size={20} />
-          {KIND_LABEL[kind]}
+      {(kind || due) && (
+        <span className="mb-1.5 flex items-center justify-between text-label font-bold">
+          {kind ? (
+            <span className={`inline-flex items-center gap-1.5 ${tone}`}>
+              <WeatherIcon kind={kind} size={20} />
+              {KIND_LABEL[kind]}
+            </span>
+          ) : (
+            <span />
+          )}
+          <span className={`tabular-nums ${kind === "deadline" ? tone : ""}`}>{due}</span>
         </span>
-        <span className={`tabular-nums ${kind === "deadline" ? tone : ""}`}>{due}</span>
-      </span>
-      <span className="mt-1.5 line-clamp-2 text-headline">{title}</span>
+      )}
+      <span className="line-clamp-2 text-headline">{title}</span>
       <span className="mt-2 flex items-center justify-between">
         <span className="text-footnote text-ink-muted">
           {dept} · {deadline ? `마감 ${deadline}` : `${posted} 게시`}

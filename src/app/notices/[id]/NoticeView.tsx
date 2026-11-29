@@ -10,6 +10,7 @@ import { getNotice } from "@/lib/api";
 import { ApiError } from "@/lib/apiError";
 import { toDetail } from "@/lib/noticeView";
 import { getProfile } from "@/lib/profile";
+import { getSeen, markSeen } from "@/lib/seen";
 import type { NoticeDetail } from "@/types/notice";
 import NoticeBody from "./NoticeBody";
 
@@ -22,9 +23,11 @@ export default function NoticeView({ id }: { id: number }) {
 
   useEffect(() => {
     Promise.all([getNotice(id), getProfile()])
-      .then(([notice, profile]) =>
-        profile ? setState({ detail: toDetail(notice, profile) }) : router.replace("/onboarding")
-      )
+      .then(([notice, profile]) => {
+        if (!profile) return router.replace("/onboarding");
+        setState({ detail: toDetail(notice, profile, getSeen()) });
+        markSeen(notice.id, notice.revision);
+      })
       .catch((e) =>
         setState({
           error: e instanceof ApiError && e.code === "NOTICE_NOT_FOUND" ? "missing" : "failed",

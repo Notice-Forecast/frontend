@@ -5,6 +5,7 @@ import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { getAllNotices } from "@/lib/api";
 import { sortNotices } from "@/lib/noticeView";
 import { getProfile } from "@/lib/profile";
+import { getSeen } from "@/lib/seen";
 
 type Data = ReturnType<typeof sortNotices>;
 
@@ -25,7 +26,7 @@ async function load(): Promise<Data | null> {
     getAllNotices(),
     getAllNotices({ myStatus: "APPLIED,DISMISSED", includeDismissed: true, openOnly: false }),
   ]);
-  return sortNotices([...open, ...tidied], profile);
+  return sortNotices([...open, ...tidied], profile, getSeen());
 }
 
 export default function NoticesProvider({ children }: { children: ReactNode }) {

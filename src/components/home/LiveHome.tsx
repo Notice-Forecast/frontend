@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { getAllNotices, getForecasts, getNotice } from "@/lib/api";
 import { buildBriefing, needsDetail } from "@/lib/briefing";
 import { forecastCard } from "@/lib/forecastView";
+import { getSeen } from "@/lib/seen";
 import { getProfile } from "@/lib/profile";
 import type { Briefing } from "@/types/briefing";
 import HomeScreen from "./HomeScreen";
@@ -19,7 +20,7 @@ async function load() {
   ]);
   const details = await Promise.all(
     open
-      .filter((n) => needsDetail(n, profile))
+      .filter((n) => needsDetail(n))
       .slice(0, 12)
       .map((n) => getNotice(n.id).catch(() => null))
   );
@@ -28,7 +29,8 @@ async function load() {
       open,
       details.filter((d) => d !== null),
       applied,
-      profile
+      profile,
+      getSeen()
     ),
     forecast: forecasts ? forecastCard(forecasts) : undefined,
   };
