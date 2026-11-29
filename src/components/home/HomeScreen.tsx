@@ -12,6 +12,7 @@ import type {
   Clash,
   DoneItem,
   ForecastCard,
+  News,
   WeekItem,
 } from "@/types/briefing";
 
@@ -78,17 +79,17 @@ function Week({ title, items }: { title: string; items: WeekItem[] }) {
           className="grid min-h-14.5 grid-cols-[28px_34px_1fr_76px_44px] items-center border-b border-line text-callout text-ink last:border-0"
         >
           <span className="font-semibold">{item.day}</span>
-          <WeatherIcon kind={item.kind} />
+          {item.kind ? <WeatherIcon kind={item.kind} /> : <span />}
           <span className="min-w-0">
             <span className="line-clamp-1 pr-2">{item.title}</span>
             <span className="mt-px block text-caption font-semibold text-ink-muted">
-              {item.note ?? KIND_LABEL[item.kind]}
+              {item.note ?? (item.kind && KIND_LABEL[item.kind])}
             </span>
           </span>
           <RangeBar {...item} />
           <span
             className={`text-right tabular-nums ${
-              isUrgent(item.kind)
+              item.kind && isUrgent(item.kind)
                 ? "font-semibold text-warning-text"
                 : item.kind === "forecast"
                   ? "text-brand-text"
@@ -100,6 +101,27 @@ function Week({ title, items }: { title: string; items: WeekItem[] }) {
         </Link>
       ))}
     </article>
+  );
+}
+
+function NewsCard({ count, titles }: News) {
+  const more = count - titles.length;
+  return (
+    <Link href="/notices?kind=info" className="glass block rounded-lg px-5 pt-4 pb-5 text-ink">
+      <p className={`${cardHead} text-ink-muted`}>
+        <span className="size-2 rounded-full bg-ink-muted" />
+        새 안내
+      </p>
+      <h2 className="text-headline">최근 이틀 동안 안내 공지 {count}건이 올라왔어요</h2>
+      <ul className="mt-3 grid gap-1 text-footnote text-ink-muted">
+        {titles.map((t) => (
+          <li key={t} className="line-clamp-1">
+            · {t}
+          </li>
+        ))}
+        {more > 0 && <li>외 {more}건</li>}
+      </ul>
+    </Link>
   );
 }
 
@@ -189,6 +211,7 @@ export default function HomeScreen({ briefing, failed, onRetry }: Props) {
 
 function BriefingView({
   status,
+  label,
   statusCount,
   count,
   summary,
@@ -197,13 +220,14 @@ function BriefingView({
   forecast,
   week,
   clash,
+  news,
 }: Briefing) {
   return (
     <>
       <section className="px-4 py-10 text-center">
         <p className="inline-flex items-center gap-2 text-hero-condition font-semibold">
           <WeatherIcon kind={status} size={30} />
-          {KIND_LABEL[status]} {statusCount}
+          {label ?? KIND_LABEL[status]} {statusCount}
         </p>
         <p className="mt-2 text-hero-number tabular-nums [text-shadow:0_4px_24px_rgba(0,0,0,0.18)]">
           {count}
@@ -216,6 +240,7 @@ function BriefingView({
         {alert && <TodayCard {...alert} />}
         {done && <Done items={done} />}
         {clash && <ClashCard {...clash} />}
+        {news && <NewsCard {...news} />}
         {forecast && <ForecastPreview {...forecast} />}
         {week && <Week {...week} />}
       </main>

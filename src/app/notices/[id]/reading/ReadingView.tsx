@@ -83,7 +83,9 @@ function Body({ dept, posted, title, lines, evidence, fields, verdict, kind, hre
           <span className="text-callout font-semibold text-caution-text">내 프로필과 대조</span>
           <span className="inline-flex items-center gap-2">
             <Verdict verdict={verdict} />
-            <span className="text-label font-bold text-caution-text">{KIND_LABEL[kind]}</span>
+            {kind && (
+              <span className="text-label font-bold text-caution-text">{KIND_LABEL[kind]}</span>
+            )}
           </span>
         </div>
         <Muted className="mt-3">AI가 정리한 정보예요. 신청 전에 원문을 꼭 확인하세요.</Muted>

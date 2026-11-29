@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import ScrollChips from "@/components/ScrollChips";
 import Segmented from "@/components/Segmented";
@@ -23,7 +24,7 @@ const TOPICS: [TopicKey, string][] = [
 
 export default function MyNotices() {
   const { data, failed, reload } = useNotices();
-  const [info, setInfo] = useState(false);
+  const [info, setInfo] = useState(useSearchParams().get("kind") === "info");
   const [topic, setTopic] = useState<TopicKey>("ALL");
 
   if (failed) return <LoadError what="공지" onRetry={reload} />;

@@ -26,6 +26,7 @@ import { KIND_LABEL, KIND_TEXT } from "@/lib/kind";
 import type {
   ChangeGroup,
   NoticeDetail,
+  PreviousRound,
   ReadableDetail,
   ReasonIcon,
   UnreadableDetail,
@@ -43,7 +44,7 @@ const dueTone = (due: string, done?: boolean) =>
         ? "font-bold"
         : "font-semibold text-ink-muted";
 
-function KindLabel({ kind }: Pick<NoticeDetail, "kind">) {
+function KindLabel({ kind }: { kind: NonNullable<NoticeDetail["kind"]> }) {
   return (
     <span
       className={`inline-flex h-7 items-center gap-1.5 text-label font-bold ${KIND_TEXT[kind] ?? "text-ink-muted"}`}
@@ -135,6 +136,30 @@ const briefChange = (item: ChangeGroup["items"][number]) =>
       ].join(", ")
     : null;
 
+function Previous({ previous }: { previous?: PreviousRound }) {
+  if (!previous) return null;
+  return (
+    <Section title="지난 회차와 비교">
+      <p className="text-body font-semibold">{previous.summary}</p>
+      {previous.differences.map((d) => (
+        <div key={d.field}>
+          <p className="mt-3 text-footnote text-ink-muted">{d.field}</p>
+          <p className="mt-0.5 text-body">
+            <span className="text-ink-muted line-through">{d.before}</span> →{" "}
+            <strong className="font-bold">{d.after}</strong>
+          </p>
+        </div>
+      ))}
+      <Link
+        href={previous.href}
+        className="mt-1 inline-flex min-h-tap items-center text-callout font-semibold underline underline-offset-4"
+      >
+        지난 공지 보기
+      </Link>
+    </Section>
+  );
+}
+
 function Changes({
   changes,
   base,
@@ -217,7 +242,7 @@ function Readable(n: ReadableDetail) {
     <>
       <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
         <div className="flex items-center gap-2">
-          {!n.applied && n.kind !== "info" && <KindLabel kind={n.kind} />}
+          {!n.applied && n.kind && <KindLabel kind={n.kind} />}
           <VerdictBadge planned={n.planned} applied={n.applied} info={n.info} verdict={n.verdict} />
           {n.simulated && <Simulated />}
           {n.due ? (
@@ -270,6 +295,8 @@ function Readable(n: ReadableDetail) {
             simulated={n.simulated}
           />
         )}
+
+        <Previous previous={n.previous} />
 
         {!n.info && (
           <Section
@@ -423,8 +450,7 @@ function Unreadable(n: UnreadableDetail) {
   return (
     <>
       <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
-        <span className="inline-flex h-7 items-center gap-1.5 text-label font-bold text-ink-muted">
-          <WeatherIcon kind={n.kind} size={20} />
+        <span className="inline-flex h-7 items-center text-label font-bold text-ink-muted">
           원문 확인 필요
         </span>
         <h1 className="mt-3 text-title-1 tracking-[-0.01em]">{n.title}</h1>
@@ -445,6 +471,8 @@ function Unreadable(n: UnreadableDetail) {
       </section>
 
       <Attachments attachments={n.attachments} />
+
+      <Previous previous={n.previous} />
 
       <Section title="알 수 있는 것">
         <Row label="게시 부서">
@@ -468,10 +496,15 @@ function Unreadable(n: UnreadableDetail) {
           title="지난 비슷한 공지"
           desc="제목이 비슷한 지난 공지예요. 대상과 일정이 비슷했을 수 있어요."
         >
-          {n.similar.map(({ title, date }) => (
-            <Row key={title} label={title}>
-              <span className="text-footnote text-ink-muted">{date}</span>
-            </Row>
+          {n.similar.map(({ title, date, href }) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex min-h-13 items-center justify-between gap-3 border-b border-line text-body text-ink last:border-0"
+            >
+              <span className="min-w-0">{title}</span>
+              <span className="flex-none text-footnote text-ink-muted">{date}</span>
+            </Link>
           ))}
         </Section>
       )}

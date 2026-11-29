@@ -5,6 +5,7 @@ import type {
   Match,
   NoticeDetail,
   NoticeRow,
+  PreviousRound,
   ReasonIcon,
   Reading,
   TidiedNotice,
@@ -13,6 +14,7 @@ import { dateTime, daysLeft, due, isPast, monthDay, stamp, toTime, withinHours }
 import { CHECK_HINT, judge, type Verdict } from "./judge";
 import type { Kind } from "./kind";
 import type { Profile } from "./profile";
+import { type Seen, unseenChange } from "./seen";
 
 const TOPIC_OF: Record<string, Topic> = {
   ACADEMIC: "ACADEMIC",
@@ -111,21 +113,31 @@ const asDate = (value: string | null) =>
   value && /^\d{4}-\d{2}-\d{2}/.test(value) ? dateTime(value) : (value ?? "없음");
 
 interface KindInput {
+  id: number;
+  revision: number;
   info: boolean;
   deadlineAt: string | null;
-  changeSummary: string | null;
   isNew: boolean;
   planned: boolean;
-  prepStartAt?: string | null;
 }
 
-function kindOf(n: KindInput, now = Date.now()): Kind {
+export function kindOf(n: KindInput, seen: Seen, now = Date.now()): Kind | null {
   if (!n.info && n.deadlineAt && withinHours(n.deadlineAt, 72, now)) return "deadline";
-  if (n.changeSummary) return "changed";
+  if (n.planned && !n.info && unseenChange(n.id, n.revision, seen)) return "changed";
   if (n.isNew) return "new";
-  if (n.planned && n.prepStartAt && daysLeft(n.prepStartAt, now) <= 0) return "prep";
-  return n.info ? "info" : "open";
+  return null;
 }
+
+const previousOf = (n: Notice): PreviousRound | undefined =>
+  n.previousRound && {
+    href: `/notices/${n.previousRound.noticeId}`,
+    summary: n.previousRound.summary,
+    differences: n.previousRound.differences.map((d) => ({
+      field: FIELD[d.field] ?? d.field,
+      before: asDate(d.before),
+      after: asDate(d.after),
+    })),
+  };
 
 function matchOf(n: NoticeListItem, verdict: Verdict, hint?: string): Match {
   if (n.myStatus === "PLANNED") return "planned";
@@ -140,7 +152,7 @@ function matchOf(n: NoticeListItem, verdict: Verdict, hint?: string): Match {
 const hiddenReason = (label: string) =>
   label.endsWith("제외") ? `${label} 공지` : `${label} 대상`;
 
-export function sortNotices(items: NoticeListItem[], profile: Profile) {
+export function sortNotices(items: NoticeListItem[], profile: Profile, seen: Seen = {}) {
   const rows: NoticeRow[] = [];
   const hidden: HiddenNotice[] = [];
   const tidied: TidiedNotice[] = [];
@@ -180,7 +192,7 @@ export function sortNotices(items: NoticeListItem[], profile: Profile) {
     const check = results.find((r) => r.state === "check");
     rows.push({
       id: n.id,
-      kind: kindOf({ ...n, info, planned }),
+      kind: kindOf({ ...n, info, planned }, seen),
       title: n.title,
       dept: dept(n),
       deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
@@ -193,7 +205,7 @@ export function sortNotices(items: NoticeListItem[], profile: Profile) {
     });
   }
 
-  const rank = (r: NoticeRow) => ["deadline", "changed"].indexOf(r.kind) + 1 || 3;
+  const rank = (r: NoticeRow) => (r.kind === "deadline" ? 1 : r.kind === "changed" ? 2 : 3);
   const deadlineOf = (id: number) => {
     const at = items.find((n) => n.id === id)?.deadlineAt;
     return at ? toTime(at) : Infinity;
@@ -203,7 +215,7 @@ export function sortNotices(items: NoticeListItem[], profile: Profile) {
   return { rows, hidden, tidied };
 }
 
-export function toDetail(n: Notice, profile: Profile): NoticeDetail {
+export function toDetail(n: Notice, profile: Profile, seen: Seen = {}): NoticeDetail {
   const base = {
     id: n.id,
     title: n.title,
@@ -212,20 +224,22 @@ export function toDetail(n: Notice, profile: Profile): NoticeDetail {
     source: `${n.sourceName}${n.department ? ` ${n.department}` : ""} 공지`,
     url: n.sourceUrl,
     attachments: n.attachments ?? [],
+    previous: previousOf(n),
   };
 
   if (n.extraction.status !== "DONE" || !n.card) {
     return {
       ...base,
       unreadable: true,
-      kind: "open",
+      kind: null,
       postedDay: monthDay(n.postedAt, true),
       deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
       reason: UNREADABLE[n.extraction.reason ?? n.extraction.status] ?? UNREADABLE.IMAGE_ONLY,
-      similar: (n.pastRounds ?? []).slice(0, 3).map((r) => {
-        const posted = r.posted ?? r.postedAt;
-        return { title: r.title, date: posted ? monthDay(posted) : "" };
-      }),
+      similar: (n.pastRounds ?? []).slice(0, 3).map((r) => ({
+        title: r.title,
+        date: monthDay(r.postedAt),
+        href: `/notices/${r.noticeId}`,
+      })),
     };
   }
 
@@ -239,14 +253,17 @@ export function toDetail(n: Notice, profile: Profile): NoticeDetail {
 
   return {
     ...base,
-    kind: kindOf({
-      info,
-      planned,
-      deadlineAt: n.deadlineAt,
-      changeSummary: n.changeSummary,
-      isNew: Date.now() - toTime(n.postedAt) < 48 * 3600_000,
-      prepStartAt: card.schedule.find((s) => s.type === "PREP_START")?.at,
-    }),
+    kind: kindOf(
+      {
+        id: n.id,
+        revision: n.revision,
+        info,
+        planned,
+        deadlineAt: n.deadlineAt,
+        isNew: Date.now() - toTime(n.postedAt) < 48 * 3600_000,
+      },
+      seen
+    ),
     planned,
     applied: n.myStatus === "APPLIED",
     info,

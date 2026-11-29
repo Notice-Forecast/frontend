@@ -1,9 +1,10 @@
 import type { Notice, NoticeListItem } from "@/types/api";
-import type { AlertCard, Briefing, Clash, WeekItem } from "@/types/briefing";
+import type { AlertCard, Briefing, Clash, News, WeekItem } from "@/types/briefing";
 import { dateTime, daysLeft, due, isPast, monthDay, toTime, withinHours } from "./dates";
 import { judge } from "./judge";
 import { KIND_LABEL, type Kind } from "./kind";
 import type { Profile } from "./profile";
+import { type Seen, unseenChange } from "./seen";
 
 const WEEKDAY = "일월화수목금토";
 const DAY = 86_400_000;
@@ -17,13 +18,16 @@ const mondayOf = (at: string) => {
   return day - ((new Date(kst).getUTCDay() + 6) % 7);
 };
 
-const applicable = (n: NoticeListItem, profile: Profile) =>
-  n.kind !== "INFO" && n.forStudents !== false && (n.topic !== "DORM" || profile.dormNotices);
+const visible = (n: NoticeListItem, profile: Profile) =>
+  n.forStudents !== false && (n.topic !== "DORM" || profile.dormNotices);
 
-const eligible = (n: NoticeListItem, profile: Profile) =>
+const fits = (n: NoticeListItem, profile: Profile) =>
   n.extractionStatus === "DONE" &&
-  applicable(n, profile) &&
-  judge(n.conditions, profile).verdict === "eligible";
+  n.kind !== "INFO" &&
+  visible(n, profile) &&
+  judge(n.conditions, profile).verdict !== "ineligible";
+
+const ongoing = (n: NoticeListItem, now: number) => !n.deadlineAt || !isPast(n.deadlineAt, now);
 
 interface Task {
   kind: Kind;
@@ -35,48 +39,47 @@ export function buildBriefing(
   details: Notice[],
   applied: NoticeListItem[],
   profile: Profile,
+  seen: Seen,
   now = Date.now()
 ): Briefing {
-  const mine = open.filter((n) => {
-    if (n.myStatus === "DISMISSED" || n.myStatus === "APPLIED") return false;
-    return n.myStatus === "PLANNED" || eligible(n, profile);
-  });
+  const planned = (n: NoticeListItem) => n.myStatus === "PLANNED";
+  const mine = open.filter(
+    (n) => n.myStatus !== "DISMISSED" && n.myStatus !== "APPLIED" && (planned(n) || fits(n, profile))
+  );
 
   const tasks: Task[] = [];
   for (const n of mine) {
     const href = `/notices/${n.id}`;
-    if (n.deadlineAt && withinHours(n.deadlineAt, 24, now)) {
+    if (n.deadlineAt && withinHours(n.deadlineAt, 72, now)) {
       tasks.push({
         kind: "deadline",
         card: {
           kind: "deadline",
           title: `${n.title} ${due(n.deadlineAt, now)} 마감`,
-          body:
-            n.changeSummary ??
-            (n.myStatus === "PLANNED"
-              ? "신청 예정으로 둔 공지예요. 마감 전에 꼭 신청하세요."
-              : "나에게 해당되는 공지예요. 마감이 하루도 안 남았어요."),
+          body: planned(n)
+            ? "신청 예정으로 둔 공지예요. 마감 전에 꼭 신청하세요."
+            : "나에게 맞는 공지예요. 마감이 3일도 안 남았어요.",
           meta: `${dept(n)} · 마감 ${dateTime(n.deadlineAt)}`,
           href,
         },
       });
-    } else if (n.changeSummary) {
+    } else if (planned(n) && n.kind !== "INFO" && unseenChange(n.id, n.revision, seen)) {
       tasks.push({
         kind: "changed",
         card: {
           kind: "changed",
           title: `${n.title} — 내용이 바뀌었어요`,
-          body: n.changeSummary,
+          body: n.changeSummary ?? "신청 예정으로 둔 공지가 바뀌었어요. 바뀐 내용을 확인해 주세요.",
           meta: `${dept(n)} · ${n.revision}차 수정`,
           href,
         },
       });
-    } else if (n.isNew && n.myStatus !== "PLANNED") {
+    } else if (n.isNew && !planned(n)) {
       tasks.push({
         kind: "new",
         card: {
           kind: "new",
-          title: `${n.title} — 해당돼요`,
+          title: `${n.title} — 나에게 맞는 새 공지예요`,
           body: n.deadlineAt
             ? `마감은 ${dateTime(n.deadlineAt)}이에요.`
             : "마감이 따로 없는 공지예요.",
@@ -88,8 +91,9 @@ export function buildBriefing(
   }
 
   for (const d of details) {
+    if (d.myStatus !== "PLANNED") continue;
     for (const s of d.card?.schedule ?? []) {
-      if ((s.type === "PREP_START" || s.type === "DOCUMENT") && daysLeft(s.at, now) === 0) {
+      if (s.type === "PREP_START" && daysLeft(s.at, now) === 0) {
         tasks.push({
           kind: "prep",
           card: {
@@ -109,6 +113,7 @@ export function buildBriefing(
   const order: Kind[] = ["deadline", "changed", "new", "prep"];
   tasks.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   const top = tasks[0];
+  const count = (kind: Kind) => tasks.filter((t) => t.kind === kind).length;
 
   const upcoming = mine
     .filter((n) => n.deadlineAt && !isPast(n.deadlineAt, now) && daysLeft(n.deadlineAt, now) < 7)
@@ -119,8 +124,8 @@ export function buildBriefing(
     const task = tasks.find((t) => t.card.href === `/notices/${n.id}`);
     return {
       day: left === 0 ? "오늘" : weekday(n.deadlineAt!),
-      kind: task?.kind ?? "open",
-      note: n.myStatus === "PLANNED" ? "신청 예정" : "해당",
+      kind: task?.kind ?? null,
+      note: planned(n) ? "신청 예정" : "해당",
       title: n.title,
       bar: [0, Math.max(10, Math.round(((left + 1) / 7) * 100))],
       hot: left <= 2,
@@ -151,42 +156,62 @@ export function buildBriefing(
       .map((n) => `${monthDay(n.deadlineAt!, true)} · ${n.title}`),
   };
 
+  const fresh = open.filter(
+    (n) =>
+      n.kind === "INFO" &&
+      n.isNew &&
+      n.myStatus !== "DISMISSED" &&
+      visible(n, profile)
+  );
+  const news: News | undefined = fresh.length
+    ? { count: fresh.length, titles: fresh.slice(0, 3).map((n) => n.title) }
+    : undefined;
+
   const done = applied
-    .filter((n) => n.myStatusUpdatedAt && mondayOf(n.myStatusUpdatedAt) === thisWeek)
+    .filter((n) => n.myStatus === "APPLIED" && n.myStatusUpdatedAt && mondayOf(n.myStatusUpdatedAt) === thisWeek)
     .map((n) => ({ title: n.title, date: monthDay(n.myStatusUpdatedAt!) }));
 
-  const count = (kind: Kind) => tasks.filter((t) => t.kind === kind).length;
+  const shared = {
+    week: week.length ? { title: "7일 안에 마감", items: week } : undefined,
+    clash,
+    news,
+  };
 
-  if (!top) {
+  if (top && top.kind !== "prep") {
     return {
-      status: "none",
-      count: 0,
-      summary: done.length
-        ? `이번 주 신청 ${done.length}건을 모두 끝냈어요`
-        : "오늘은 챙길 공지가 없어요",
-      done: done.length ? done : undefined,
-      week: week.length ? { title: "7일 안에 마감", items: week } : undefined,
-      clash,
+      ...shared,
+      status: top.kind,
+      statusCount: count(top.kind),
+      count: tasks.length,
+      summary: order
+        .filter((kind) => count(kind))
+        .map((kind) => `${KIND_LABEL[kind]} ${count(kind)}`)
+        .join(" · "),
+      alert: top.card,
+    };
+  }
+
+  const active = mine.filter((n) => planned(n) && ongoing(n, now)).length;
+  if (active) {
+    return {
+      ...shared,
+      status: "prep",
+      label: "신청 중",
+      statusCount: active,
+      count: tasks.length,
+      summary: top ? `준비 시작 ${count("prep")}` : "오늘 시작할 준비는 없어요",
+      alert: top?.card,
     };
   }
 
   return {
-    status: top.kind,
-    statusCount: count(top.kind),
-    count: tasks.length,
-    summary: order
-      .filter((kind) => count(kind))
-      .map((kind) => `${KIND_LABEL[kind]} ${count(kind)}`)
-      .join(" · "),
-    alert: top.card,
-    week: week.length ? { title: "7일 안에 마감", items: week } : undefined,
-    clash,
+    ...shared,
+    status: "none",
+    count: 0,
+    summary: done.length ? `이번 주 신청 ${done.length}건을 모두 끝냈어요` : "오늘은 챙길 공지가 없어요",
+    done: done.length ? done : undefined,
   };
 }
 
-export const needsDetail = (n: NoticeListItem, profile: Profile, now = Date.now()) =>
-  n.extractionStatus === "DONE" &&
-  n.myStatus !== "DISMISSED" &&
-  n.myStatus !== "APPLIED" &&
-  (!n.deadlineAt || daysLeft(n.deadlineAt, now) <= 21) &&
-  (n.myStatus === "PLANNED" || eligible(n, profile));
+export const needsDetail = (n: NoticeListItem, now = Date.now()) =>
+  n.extractionStatus === "DONE" && n.myStatus === "PLANNED" && ongoing(n, now);

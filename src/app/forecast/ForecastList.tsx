@@ -162,7 +162,9 @@ function List({ data }: { data: Data }) {
             </ul>
             {!recommended.length && (
               <p className="py-6 text-center text-callout text-ink-muted">
-                추천한 예보를 모두 구독하고 있어요.
+                {data.recommended.length
+                  ? "추천한 예보를 모두 구독하고 있어요."
+                  : "앞으로 45일 안에 올라올 것 같은 반복 공지가 아직 없어요."}
               </p>
             )}
           </section>

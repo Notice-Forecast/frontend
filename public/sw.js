@@ -82,20 +82,18 @@ async function saveStatus(noticeId, status) {
 
 self.addEventListener("push", (e) => {
   if (!e.data) return;
-  const { title = "공지예보", body, url = "/", noticeId, tag } = e.data.json();
+  const { title, body, url = "/", noticeId, actions = [] } = e.data.json();
   e.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      tag,
+    self.registration.showNotification(title || "공지예보", {
+      body: body || undefined,
+      tag: noticeId ? `notice-${noticeId}` : undefined,
       icon: "/icon-192x192.png",
       badge: "/icon-192x192.png",
       data: { url, noticeId },
-      actions: noticeId
-        ? [
-            { action: "plan", title: "신청 예정" },
-            { action: "dismiss", title: "관심 없음" },
-          ]
-        : [],
+      actions: [
+        actions.includes("PLANNED") && { action: "plan", title: "신청 예정" },
+        actions.includes("DISMISSED") && { action: "dismiss", title: "관심 없음" },
+      ].filter(Boolean),
     })
   );
 });

@@ -18,7 +18,7 @@ export interface ForecastCard {
 
 export interface WeekItem {
   day: string;
-  kind: Kind;
+  kind: Kind | null;
   note?: string;
   title: string;
   bar: [start: number, width: number];
@@ -37,8 +37,14 @@ export interface Clash {
   titles: string[];
 }
 
+export interface News {
+  count: number;
+  titles: string[];
+}
+
 export interface Briefing {
   status: Kind;
+  label?: string;
   statusCount?: number;
   count: number;
   summary: string;
@@ -47,4 +53,5 @@ export interface Briefing {
   forecast?: ForecastCard;
   week?: { title: string; items: WeekItem[] };
   clash?: Clash;
+  news?: News;
 }

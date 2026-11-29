@@ -12,11 +12,3 @@ export interface Forecast {
   prep: string[];
 }
 
-export interface BacktestRow {
-  title: string;
-  predicted: string;
-  actual: string;
-  range: [start: number, width: number];
-  hit: number;
-  lateDays?: number;
-}

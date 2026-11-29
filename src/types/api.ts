@@ -78,7 +78,13 @@ export interface Notice {
   };
   card: Card | null;
   topic?: Topic | null;
-  pastRounds?: { title: string; posted?: string; postedAt?: string }[];
+  pastRounds?: { noticeId: number; title: string; postedAt: string }[];
+  previousRound?: {
+    noticeId: number;
+    postedAt: string;
+    summary: string;
+    differences: { field: string; before: string | null; after: string | null }[];
+  };
   changeSummary: string | null;
   changes: Change[];
   myStatus: MyStatus | null;
@@ -175,16 +181,31 @@ export type NotificationType =
   | "PREP_START"
   | "NEW_NOTICE"
   | "NOTICE_CHANGED"
-  | "FORECAST_POSTED";
+  | "SERIES_POSTED";
 
 export interface NotificationItem {
   id: number;
   type: NotificationType;
-  title: string;
-  body: string;
+  title: string | null;
+  body: string | null;
   noticeId: number | null;
-  seriesId: number | null;
   sentAt: string;
+}
+
+export interface Backtest {
+  hit: number;
+  total: number;
+  meanErrorDays: number | null;
+  computedAt: string | null;
+  items: {
+    seriesId: number;
+    name: string;
+    predictedFrom: string;
+    predictedTo: string;
+    actual: string;
+    result: "HIT" | "LATE" | "EARLY";
+    offsetDays?: number;
+  }[];
 }
 
 export interface NotificationList {

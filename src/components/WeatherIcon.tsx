@@ -53,23 +53,6 @@ const art: Record<Exclude<Kind, "forecast">, ReactNode> = {
       />
     </>
   ),
-  info: (
-    <>
-      <circle cx="16" cy="16" r="6" fill="url(#wx-sun)" />
-      <path
-        d="M25.5 16h3M22.7 22.7l2.1 2.1M16 25.5v3M9.3 22.7l-2.1 2.1M6.5 16h-3M9.3 9.3 7.2 7.2M16 6.5v-3M22.7 9.3l2.1-2.1"
-        className="stroke-wx-sun"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    </>
-  ),
-  open: (
-    <>
-      <circle cx="21.5" cy="11" r="4.5" fill="url(#wx-sun)" />
-      <path d={CLOUD} transform="translate(-1 2)" fill="url(#wx-cloud)" />
-    </>
-  ),
   none: (
     <g fill="none" strokeWidth="2.4" strokeLinecap="round">
       <path d="M5 24a11 11 0 0 1 22 0" className="stroke-warning" />
