@@ -34,7 +34,7 @@ export interface DoneItem {
 
 export interface Clash {
   label: string;
-  titles: string[];
+  items: { href: string; title: string }[];
 }
 
 export interface News {

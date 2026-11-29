@@ -98,7 +98,7 @@ export const getNotices = (query: Query = {}) => {
 };
 
 export async function getAllNotices(query: Query = {}) {
-  const items: NoticeListItem[] = [];
+  const items = new Map<number, NoticeListItem>();
   let cursor: string | null = null;
   for (let page = 0; page < 10; page++) {
     const res: Page<NoticeListItem> = await getNotices({
@@ -106,11 +106,11 @@ export async function getAllNotices(query: Query = {}) {
       ...query,
       ...(cursor && { cursor }),
     });
-    items.push(...res.items);
+    for (const n of res.items) items.set(n.id, n);
     cursor = res.nextCursor;
     if (!cursor) break;
   }
-  return items;
+  return [...items.values()];
 }
 
 export const reportNotice = (id: number, reason: ReportReason, comment: string | null) =>
