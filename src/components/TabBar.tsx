@@ -294,7 +294,7 @@ export default function TabBar() {
   return (
     <div
       data-theme={sky}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-linear-to-t from-(--nav-fade) from-60% to-transparent px-4 pt-10 pb-[calc(20px+env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-phone"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-linear-to-t from-(--nav-fade) from-60% to-transparent px-4 pt-10 pb-[max(20px,calc(env(safe-area-inset-bottom)-12px))] sm:mx-auto sm:max-w-phone"
     >
       <svg width="0" height="0" className="absolute" aria-hidden>
         <filter

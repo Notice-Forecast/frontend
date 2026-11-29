@@ -39,7 +39,7 @@ export interface Clash {
 
 export interface News {
   count: number;
-  titles: string[];
+  items: { href: string; title: string; meta: string }[];
 }
 
 export interface Briefing {

@@ -3,7 +3,7 @@ import Logo from "@/components/Logo";
 import Sky from "@/components/Sky";
 import { NavTheme } from "@/components/TabBar";
 import WeatherIcon, { WeatherDefs } from "@/components/WeatherIcon";
-import { Alert as AlertIcon, Bell, Check, Rays } from "@/components/icons";
+import { Alert as AlertIcon, Bell, Check, ChevronRight, Info, Rays } from "@/components/icons";
 import { KIND_LABEL, SKY_OF, isUrgent } from "@/lib/kind";
 import { LoadError, Spinner } from "@/components/states";
 import type {
@@ -104,24 +104,28 @@ function Week({ title, items }: { title: string; items: WeekItem[] }) {
   );
 }
 
-function NewsCard({ count, titles }: News) {
-  const more = count - titles.length;
+function NewsCard({ count, items }: News) {
+  const more = count - items.length;
   return (
-    <Link href="/notices?kind=info" className="glass block rounded-lg px-5 pt-4 pb-5 text-ink">
-      <p className={`${cardHead} text-ink-muted`}>
-        <span className="size-2 rounded-full bg-ink-muted" />
-        새 안내
+    <article className="glass rounded-lg px-5 pt-4 text-ink">
+      <p className={`${cardHead} mb-0! text-(--news)`}>
+        <Info size={14} />
+        새 안내 {count}건
       </p>
-      <h2 className="text-headline">최근 이틀 동안 안내 공지 {count}건이 올라왔어요</h2>
-      <ul className="mt-3 grid gap-1 text-footnote text-ink-muted">
-        {titles.map((t) => (
-          <li key={t} className="line-clamp-1">
-            · {t}
-          </li>
-        ))}
-        {more > 0 && <li>외 {more}건</li>}
-      </ul>
-    </Link>
+      {items.map((n) => (
+        <Link key={n.href} href={n.href} className="block border-b border-line py-3 text-ink">
+          <span className="line-clamp-1 text-callout font-semibold">{n.title}</span>
+          <span className="mt-0.5 block text-footnote text-ink-muted">{n.meta}</span>
+        </Link>
+      ))}
+      <Link
+        href="/notices?kind=info"
+        className="flex min-h-13 items-center justify-between text-callout text-ink-muted"
+      >
+        {more > 0 ? `외 ${more}건 더 보기` : "안내 공지 모두 보기"}
+        <ChevronRight size={18} />
+      </Link>
+    </article>
   );
 }
 
