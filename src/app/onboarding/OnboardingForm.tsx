@@ -194,7 +194,7 @@ function Form({
           checked={p.dormNotices}
           onChange={set("dormNotices")}
         />
-        <Toggle label="외국인 유학생" on={p.intl} onChange={set("intl")} />
+        <Toggle label="외국인 유학생" checked={p.intl} onChange={set("intl")} />
       </Section>
 
       {children}

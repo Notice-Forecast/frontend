@@ -4,6 +4,7 @@ import { CalendarPlus, Check } from "@/components/icons";
 import { primaryButton, secondaryButton } from "@/components/ui";
 import { downloadIcs } from "@/lib/calendar";
 import { useMyStatus } from "@/lib/plans";
+import type { MyStatus } from "@/types/api";
 
 interface Props {
   id: number;
@@ -11,12 +12,8 @@ interface Props {
   deadlineAt?: string;
   url: string;
   info?: boolean;
+  initial: MyStatus | null;
 }
-
-const ERROR = {
-  load: "신청 상태를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.",
-  save: "저장하지 못했어요. 잠시 후 다시 눌러 주세요.",
-};
 
 const pressed =
   "flex h-13 items-center justify-center gap-1.5 rounded-md border-[1.5px] text-headline";
@@ -33,8 +30,8 @@ function Undo({ label, onClick, done }: { label: string; onClick: () => void; do
   );
 }
 
-export default function PlanButtons({ id, title, deadlineAt, url, info }: Props) {
-  const { status, change, error } = useMyStatus(id);
+export default function PlanButtons({ id, title, deadlineAt, url, info, initial }: Props) {
+  const { status, change, error } = useMyStatus(id, initial);
   const addToCalendar = () =>
     deadlineAt &&
     downloadIcs(
@@ -62,7 +59,7 @@ export default function PlanButtons({ id, title, deadlineAt, url, info }: Props)
   );
 
   const message = error ? (
-    ERROR[error]
+    "저장하지 못했어요. 잠시 후 다시 눌러 주세요."
   ) : status === "PLANNED" ? (
     <Undo label="신청 예정으로 두었어요" onClick={() => change(null)} />
   ) : status === "APPLIED" ? (

@@ -1,10 +1,9 @@
 import type { Category, Confidence, ForecastDetail, ForecastList, ForecastSummary } from "@/types/api";
 import type { ForecastCard } from "@/types/briefing";
 import type { Forecast } from "@/types/forecast";
-import { daysLeft, monthDay, toTime } from "./dates";
+import { DAY, daysLeft, monthDay, toTime } from "./dates";
 import { eulReul } from "./josa";
 
-const DAY = 86_400_000;
 
 export const CONFIDENCE: Record<Confidence, string> = { LOW: "낮음", MEDIUM: "보통", HIGH: "높음" };
 

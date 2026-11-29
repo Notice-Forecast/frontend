@@ -50,6 +50,10 @@ const getDB = () =>
       const meta = d.createObjectStore("meta");
       for (const [key, value] of Object.entries(readCarry())) meta.put(value, key as keyof Meta);
     },
+    blocking() {
+      db?.then((d) => d.close());
+      db = undefined;
+    },
   }));
 
 export async function cacheNotices(items: Notice[]) {

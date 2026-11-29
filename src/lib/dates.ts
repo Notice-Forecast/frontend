@@ -1,4 +1,4 @@
-const DAY = 86_400_000;
+export const DAY = 86_400_000;
 const WEEKDAY = "일월화수목금토";
 
 const hasTime = (at: string) => at.length > 10;
@@ -6,6 +6,8 @@ const hasTime = (at: string) => at.length > 10;
 export const toTime = (at: string) => Date.parse(hasTime(at) ? at : `${at}T23:59:59+09:00`);
 
 const kst = (at: string) => new Date(toTime(at) + 9 * 3600_000);
+
+export const weekday = (at: string) => WEEKDAY[kst(at).getUTCDay()];
 
 const dayNumber = (time: number) => Math.floor((time + 9 * 3600_000) / DAY);
 

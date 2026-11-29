@@ -30,7 +30,7 @@ export default function ProfileRows() {
       setBusy(false);
       return;
     }
-    await clearLocalData();
+    await clearLocalData().catch(() => {});
     router.push("/onboarding");
   };
 

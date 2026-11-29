@@ -1,16 +1,11 @@
 import type { Notice, NoticeListItem } from "@/types/api";
 import type { AlertCard, Briefing, Clash, News, WeekItem } from "@/types/briefing";
-import { dateTime, daysLeft, due, isPast, monthDay, toTime, withinHours } from "./dates";
+import { DAY, dateTime, daysLeft, due, isPast, monthDay, toTime, weekday, withinHours } from "./dates";
+import { deptName } from "./noticeView";
 import { judge } from "./judge";
 import { KIND_LABEL, type Kind } from "./kind";
 import type { Profile } from "./profile";
 import { type Seen, unseenChange } from "./seen";
-
-const WEEKDAY = "일월화수목금토";
-const DAY = 86_400_000;
-
-const dept = (n: NoticeListItem) => n.department ?? n.sourceName;
-const weekday = (at: string) => WEEKDAY[new Date(toTime(at) + 9 * 3600_000).getUTCDay()];
 
 const mondayOf = (at: string) => {
   const kst = toTime(at) + 9 * 3600_000;
@@ -59,7 +54,7 @@ export function buildBriefing(
           body: planned(n)
             ? "신청 예정으로 둔 공지예요. 마감 전에 꼭 신청하세요."
             : "나에게 맞는 공지예요. 마감이 3일도 안 남았어요.",
-          meta: `${dept(n)} · 마감 ${dateTime(n.deadlineAt)}`,
+          meta: `${deptName(n)} · 마감 ${dateTime(n.deadlineAt)}`,
           href,
         },
       });
@@ -70,7 +65,7 @@ export function buildBriefing(
           kind: "changed",
           title: `${n.title} — 내용이 바뀌었어요`,
           body: n.changeSummary ?? "신청 예정으로 둔 공지가 바뀌었어요. 바뀐 내용을 확인해 주세요.",
-          meta: `${dept(n)} · ${n.revision}차 수정`,
+          meta: `${deptName(n)} · ${n.revision}차 수정`,
           href,
         },
       });
@@ -83,7 +78,7 @@ export function buildBriefing(
           body: n.deadlineAt
             ? `마감은 ${dateTime(n.deadlineAt)}이에요.`
             : "마감이 따로 없는 공지예요.",
-          meta: `${dept(n)} · ${monthDay(n.postedAt)} 게시`,
+          meta: `${deptName(n)} · ${monthDay(n.postedAt)} 게시`,
           href,
         },
       });
@@ -165,7 +160,7 @@ export function buildBriefing(
         items: fresh.slice(0, 3).map((n) => ({
           href: `/notices/${n.id}`,
           title: n.title,
-          meta: `${dept(n)} · ${monthDay(n.postedAt)} 게시`,
+          meta: `${deptName(n)} · ${monthDay(n.postedAt)} 게시`,
         })),
       }
     : undefined;

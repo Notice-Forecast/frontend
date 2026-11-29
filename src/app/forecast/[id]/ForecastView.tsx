@@ -8,6 +8,7 @@ import { Muted, PageHeader, Row, Section } from "@/components/ui";
 import { getForecast, getForecasts, getNotice } from "@/lib/api";
 import { ApiError } from "@/lib/apiError";
 import { toForecast } from "@/lib/forecastView";
+import { deptName } from "@/lib/noticeView";
 import type { FollowSource } from "@/types/api";
 import type { Forecast } from "@/types/forecast";
 import Subscription from "./Subscription";
@@ -34,7 +35,7 @@ export default function ForecastView({ id }: { id: number }) {
           : null;
         setState({
           forecast,
-          dept: last && (last.department ?? last.sourceName),
+          dept: last && deptName(last),
           source: detail.follow
             ? (list?.following.find((f) => f.seriesId === id)?.source ?? "MANUAL")
             : null,

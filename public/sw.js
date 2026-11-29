@@ -23,8 +23,10 @@ self.addEventListener("activate", (e) => {
 });
 
 const put = (cacheName, req, res) => {
-  const copy = res.clone();
-  caches.open(cacheName).then((c) => c.put(req, copy));
+  if (res.ok) {
+    const copy = res.clone();
+    caches.open(cacheName).then((c) => c.put(req, copy));
+  }
   return res;
 };
 
@@ -65,6 +67,8 @@ const deviceId = () =>
         get.onerror = () => resolve(null);
       } catch {
         resolve(null);
+      } finally {
+        req.result.close();
       }
     };
   });

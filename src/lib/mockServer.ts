@@ -297,7 +297,7 @@ export async function mockRequest<T>(
       }))
       .filter(
         (n) =>
-          (!q.has("myStatus") || n.myStatus === q.get("myStatus")) &&
+          (!q.has("myStatus") || q.get("myStatus")!.split(",").includes(n.myStatus ?? "")) &&
           (q.get("includeDismissed") === "true" || n.myStatus !== "DISMISSED") &&
           (q.get("openOnly") === "false" || !n.deadlineAt || Date.parse(n.deadlineAt) >= Date.now())
       )

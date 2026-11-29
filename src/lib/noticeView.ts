@@ -107,7 +107,7 @@ function groupChanges(n: Notice, verdict: string | undefined): ChangeGroup[] {
     }));
 }
 
-const dept = (n: Pick<Notice, "department" | "sourceName">) => n.department ?? n.sourceName;
+export const deptName = (n: Pick<Notice, "department" | "sourceName">) => n.department ?? n.sourceName;
 
 const asDate = (value: string | null) =>
   value && /^\d{4}-\d{2}-\d{2}/.test(value) ? dateTime(value) : (value ?? "없음");
@@ -162,7 +162,7 @@ export function sortNotices(items: NoticeListItem[], profile: Profile, seen: See
       tidied.push({
         id: n.id,
         title: n.title,
-        dept: dept(n),
+        dept: deptName(n),
         posted: monthDay(n.postedAt),
         status: n.myStatus,
         at: n.myStatusUpdatedAt ? monthDay(n.myStatusUpdatedAt) : "",
@@ -194,7 +194,7 @@ export function sortNotices(items: NoticeListItem[], profile: Profile, seen: See
       id: n.id,
       kind: kindOf({ ...n, info, planned }, seen),
       title: n.title,
-      dept: dept(n),
+      dept: deptName(n),
       deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
       posted: monthDay(n.postedAt),
       due: n.deadlineAt ? due(n.deadlineAt) : undefined,
@@ -206,11 +206,8 @@ export function sortNotices(items: NoticeListItem[], profile: Profile, seen: See
   }
 
   const rank = (r: NoticeRow) => (r.kind === "deadline" ? 1 : r.kind === "changed" ? 2 : 3);
-  const deadlineOf = (id: number) => {
-    const at = items.find((n) => n.id === id)?.deadlineAt;
-    return at ? toTime(at) : Infinity;
-  };
-  rows.sort((a, b) => rank(a) - rank(b) || deadlineOf(a.id) - deadlineOf(b.id));
+  const deadline = new Map(items.map((n) => [n.id, n.deadlineAt ? toTime(n.deadlineAt) : Infinity]));
+  rows.sort((a, b) => rank(a) - rank(b) || deadline.get(a.id)! - deadline.get(b.id)!);
 
   return { rows, hidden, tidied };
 }
@@ -218,8 +215,9 @@ export function sortNotices(items: NoticeListItem[], profile: Profile, seen: See
 export function toDetail(n: Notice, profile: Profile, seen: Seen = {}): NoticeDetail {
   const base = {
     id: n.id,
+    myStatus: n.myStatus,
     title: n.title,
-    dept: dept(n),
+    dept: deptName(n),
     posted: monthDay(n.postedAt),
     source: `${n.sourceName}${n.department ? ` ${n.department}` : ""} 공지`,
     url: n.sourceUrl,

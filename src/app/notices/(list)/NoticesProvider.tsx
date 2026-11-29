@@ -26,7 +26,8 @@ async function load(): Promise<Data | null> {
     getAllNotices(),
     getAllNotices({ myStatus: "APPLIED,DISMISSED", includeDismissed: true, openOnly: false }),
   ]);
-  return sortNotices([...open, ...tidied], profile, getSeen());
+  const byId = new Map([...open, ...tidied].map((n) => [n.id, n]));
+  return sortNotices([...byId.values()], profile, getSeen());
 }
 
 export default function NoticesProvider({ children }: { children: ReactNode }) {
@@ -43,7 +44,6 @@ export default function NoticesProvider({ children }: { children: ReactNode }) {
 
   const reload = () => {
     setFailed(false);
-    setData(undefined);
     setVersion((v) => v + 1);
   };
 

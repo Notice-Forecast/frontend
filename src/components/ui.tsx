@@ -104,14 +104,12 @@ export function CheckItem({ label, done }: { label: string; done?: boolean }) {
 export function Toggle({
   label,
   desc,
-  on,
   checked,
   disabled,
   onChange,
 }: {
   label: string;
   desc?: string;
-  on?: boolean;
   checked?: boolean;
   disabled?: boolean;
   onChange?: (on: boolean) => void;
@@ -126,7 +124,6 @@ export function Toggle({
         type="checkbox"
         role="switch"
         className="switch"
-        defaultChecked={on}
         checked={checked}
         disabled={disabled}
         onChange={onChange && ((e) => onChange(e.target.checked))}
