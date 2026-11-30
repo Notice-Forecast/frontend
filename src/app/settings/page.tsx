@@ -21,7 +21,7 @@ export default function SettingsPage() {
   return (
     <main className="mx-auto max-w-content pb-32 lg:max-w-none lg:pb-16">
       <PcHeader />
-      <div className="lg:mx-auto lg:grid lg:max-w-300 lg:grid-cols-[220px_minmax(0,1fr)_300px] lg:items-start lg:gap-12 lg:pt-7">
+      <div className="lg:mx-auto lg:grid lg:w-full lg:max-w-[min(75rem,calc(100%-4rem))] lg:grid-cols-[180px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:pt-7 xl:grid-cols-[220px_minmax(0,1fr)_300px] xl:gap-12">
         <nav aria-label="설정 메뉴" className="sticky top-7 hidden flex-col gap-1 lg:flex">
           <p className="mb-3.5 px-3.5 text-[28px] leading-9 font-bold tracking-[-0.01em]">
             내 정보
@@ -67,7 +67,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <aside className="sticky top-7 hidden pt-15 lg:block">
+        <aside className="sticky top-7 hidden pt-15 xl:block">
           <p className="mb-2.5 text-[13px] font-bold text-ink-muted">이렇게 알려드려요</p>
           <PushPreview
             title="마감 임박 · 계절학기 수강신청"

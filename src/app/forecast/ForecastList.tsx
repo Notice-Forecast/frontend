@@ -7,7 +7,7 @@ import { BellOff, BellPlus, Plus, Search } from "@/components/icons";
 import { EmptyState, LoadError, Spinner } from "@/components/states";
 import { outlineButton } from "@/components/ui";
 import { getForecasts } from "@/lib/api";
-import { forecastMeta, forecastWhen } from "@/lib/forecastView";
+import { forecastBar, forecastMeta, forecastWhen } from "@/lib/forecastView";
 import { useFollows } from "@/lib/subscriptions";
 import type { ForecastList as Data, ForecastSummary } from "@/types/api";
 import { useResume } from "@/lib/useResume";
@@ -27,6 +27,7 @@ function Item({
   href: string;
   active: boolean;
 }) {
+  const bar = forecastBar(item);
   return (
     <li
       className={`flex items-center gap-3 border-b border-line py-3.5 last:border-0 lg:rounded-[14px] lg:px-4 ${
@@ -37,6 +38,17 @@ function Item({
         <span className="block text-body leading-[22px] font-semibold">{item.name}</span>
         <span className="mt-1 block text-footnote">{forecastWhen(item)}</span>
         <span className="mt-0.5 block text-footnote text-ink-muted">{meta}</span>
+        {bar && (
+          <span className="relative mt-2.5 hidden h-1.5 rounded-full bg-surface-200 lg:block">
+            <span
+              className={`absolute inset-y-0 rounded-full ${
+                item.confidence === "LOW" ? "border border-dashed border-brand" : "bg-brand"
+              }`}
+              style={{ left: `${bar[0]}%`, width: `${bar[1]}%` }}
+            />
+            <span className="absolute -top-0.5 left-0 size-2.5 rounded-full bg-ink shadow-[0_0_0_2px_var(--color-surface-000)]" />
+          </span>
+        )}
       </Link>
       {action}
     </li>

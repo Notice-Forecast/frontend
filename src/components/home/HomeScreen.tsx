@@ -203,7 +203,7 @@ export default function HomeScreen({ briefing, failed, onRetry }: Props) {
       <Sky sky={sky} />
       <WeatherDefs />
       <PcHeader sky />
-      <div className="relative mx-auto max-w-content lg:flex lg:w-full lg:max-w-300 lg:flex-1 lg:flex-col lg:pb-8">
+      <div className="relative mx-auto max-w-content lg:flex lg:w-full lg:max-w-[min(75rem,calc(100%-4rem))] lg:flex-1 lg:flex-col lg:pb-8">
         <header className="flex h-14 items-center justify-between pt-3 pr-4 pl-5 lg:hidden">
           <Logo />
           <Link
@@ -233,7 +233,7 @@ const repeat = (name: string, n: number) => Array(n).fill(name).join(" ");
 
 const PC_GRID = {
   "--areas": `'${repeat("top", 6)} ${repeat("fc", 4)} week' '${repeat("clash", 5)} ${repeat("news", 5)} week'`,
-  "--cols": "repeat(10, minmax(0, 1fr)) 420px",
+  "--cols": "repeat(10, minmax(0, 1fr)) 35%",
 } as CSSProperties;
 
 const PC_GRID_DONE = {

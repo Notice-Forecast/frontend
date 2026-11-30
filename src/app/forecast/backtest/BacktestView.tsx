@@ -99,7 +99,8 @@ export default function BacktestView() {
         <>
           <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
             <p className="text-callout text-ink-muted">
-              기준일 이전 데이터만으로 예측하고, 예측 기간 가운데에서 ±7일 안에 실제 공지가 올라오면 적중으로 셌어요.
+              기준일 이전 데이터만으로 예측하고, 예측 기간 가운데에서 ±7일 안에 실제 공지가 올라오면
+              적중으로 셌어요.
             </p>
             <p className="mt-4 flex items-baseline gap-2.5">
               <span className="text-[72px] leading-19 font-light tracking-[-0.03em] tabular-nums">

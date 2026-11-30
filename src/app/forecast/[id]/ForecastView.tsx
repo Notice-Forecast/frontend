@@ -146,16 +146,18 @@ function Body({ forecast, dept, source, suggested, follow }: Loaded & { follow?:
 
       {bar && axis && (
         <Section title="예상 게시 기간" className="lg:pt-4 lg:[&>h2]:sr-only">
-          <div className="relative mt-2.5 h-1.5 rounded-full bg-surface-200 shadow-(--shadow-inset)">
+          <div className="relative mt-2.5 h-1.5 rounded-full bg-surface-200 shadow-(--shadow-inset) lg:h-2 lg:shadow-none">
             <span
-              className="absolute inset-y-0 rounded-full ring-2 ring-pre ring-inset"
+              className="absolute inset-y-0 rounded-full ring-2 ring-pre ring-inset lg:bg-brand lg:ring-0"
               style={{ left: `${bar[0]}%`, width: `${bar[1]}%` }}
             />
-            <span className="absolute -top-0.75 left-0 size-3 rounded-full bg-today shadow-[0_0_0_2px_var(--color-surface-000),0_1px_3px_rgba(15,23,34,0.3)]" />
+            <span className="absolute -top-0.75 left-0 size-3 rounded-full bg-today lg:-top-1.25 lg:size-[18px] lg:bg-ink shadow-[0_0_0_2px_var(--color-surface-000),0_1px_3px_rgba(15,23,34,0.3)]" />
           </div>
           <div className="mt-2.5 flex justify-between text-footnote text-ink-muted tabular-nums">
-            {axis.map((label) => (
-              <span key={label}>{label}</span>
+            {axis.map((label, i) => (
+              <span key={label} className={i === 1 ? "lg:font-semibold lg:text-brand-text" : ""}>
+                {label}
+              </span>
             ))}
           </div>
         </Section>
