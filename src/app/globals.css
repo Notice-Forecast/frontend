@@ -1,26 +1,380 @@
 @import "tailwindcss";
+@import "./tokens.css";
+
+@custom-variant standalone (@media (display-mode: standalone));
+
+@theme {
+  --container-phone: 390px;
+}
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --nav: rgba(255, 255, 255, 0.92);
+  --nav-active: rgba(34, 40, 49, 0.08);
+  --nav-fade: var(--color-surface-000);
+  --nav-lens: #f7f8fa;
+}
+[data-theme] {
+  --nav-fade: var(--color-sky-bottom);
+  --nav-lens: #33405a;
+  --news: #ffb87a;
+}
+[data-theme="storm"] {
+  --nav: rgba(20, 23, 30, 0.72);
+  --nav-active: rgba(255, 255, 255, 0.12);
+}
+[data-theme="caution"] {
+  --nav: rgba(40, 20, 26, 0.72);
+  --nav-active: rgba(255, 255, 255, 0.12);
+}
+[data-theme="cloudy"] {
+  --nav: rgba(20, 28, 44, 0.66);
+  --nav-active: rgba(255, 255, 255, 0.12);
+}
+[data-theme="clear"] {
+  --nav: rgba(10, 30, 70, 0.62);
+  --nav-active: rgba(255, 255, 255, 0.12);
+}
+[data-theme="rainbow"] {
+  --nav: rgba(10, 36, 64, 0.62);
+  --nav-active: rgba(255, 255, 255, 0.12);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  body {
+    @apply bg-surface-000 text-ink;
+    word-break: keep-all;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  a {
+    @apply text-brand-text;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 45%),
+    var(--color-surface-100);
+  box-shadow: var(--shadow-card);
+}
+
+@utility field {
+  @apply h-tap rounded-sm border-[1.5px] border-line-strong bg-surface-000 text-ink outline-none transition-colors focus:border-brand;
+}
+
+@utility checkbox {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  appearance: none;
+  cursor: pointer;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: 7px;
+  background: var(--color-surface-000);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / 16px no-repeat;
+    transform: scale(0.6);
+    opacity: 0;
+    transition:
+      opacity 0.15s,
+      transform 0.15s;
+  }
+  &:hover:not(:checked) {
+    border-color: var(--color-ink-muted);
+  }
+  &:checked {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+  }
+  &:checked::after {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility switch {
+  @apply relative h-[31px] w-[51px] flex-none cursor-pointer appearance-none rounded-full bg-line-strong transition-colors;
+  @apply after:absolute after:top-0.5 after:left-0.5 after:size-[27px] after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgba(0,0,0,0.25)] after:transition-transform;
+  @apply checked:bg-brand checked:after:translate-x-5 disabled:cursor-default disabled:opacity-45;
+}
+
+@keyframes drop {
+  from {
+    transform: translate3d(0, calc(-140px - var(--y)), 0) rotate(8deg);
+  }
+  to {
+    transform: translate3d(-190px, calc(100lvh + 60px - var(--y)), 0) rotate(8deg);
+  }
+}
+@keyframes bolt {
+  0%,
+  93% {
+    opacity: 0;
+  }
+  94% {
+    opacity: 0.75;
+  }
+  95% {
+    opacity: 0.1;
+  }
+  96.5% {
+    opacity: 0.55;
+  }
+  98.5%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(calc(-1 * var(--w)));
+  }
+  to {
+    transform: translateX(var(--drift, 100vw));
+  }
+}
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+@keyframes flare {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-260px, 300px);
+    opacity: 0;
+  }
+}
+@keyframes arc {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  28% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 0.86;
+  }
+  77% {
+    opacity: 0.97;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.drop {
+  position: absolute;
+  top: var(--y);
+  border-radius: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(214, 226, 240, 0),
+    rgba(214, 226, 240, 0.8) 55%,
+    rgba(214, 226, 240, 0.8) 82%,
+    rgba(214, 226, 240, 0)
+  );
+  animation: drop linear infinite;
+  will-change: transform;
+}
+.bolt {
+  animation: bolt 14s linear 2s infinite both;
+}
+.cloud {
+  position: absolute;
+  left: 0;
+  width: var(--w);
+  animation: drift linear infinite;
+  will-change: transform;
+}
+@media (width >= 40rem) {
+  .cloud {
+    --drift: var(--container-phone);
+  }
+}
+.sunglow {
+  animation: glow 7s ease-in-out infinite;
+}
+.flare {
+  position: absolute;
+  border-radius: 50%;
+  animation: flare 16s ease-in-out infinite;
+}
+.arc {
+  animation: arc 8s ease-in-out infinite;
+}
+.spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.float {
+  animation: float 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop,
+  .cloud,
+  .sunglow,
+  .arc,
+  .float {
+    animation: none;
+  }
+  .spin {
+    animation-duration: 2.4s;
+  }
+  .bolt,
+  .flare,
+  .spark {
+    display: none;
+  }
+}
+
+.read-hl {
+  border-radius: 3px;
+  padding: 1px 2px;
+  background-color: var(--color-evidence);
+  animation: read-mark 0.48s ease-out var(--at) both;
+}
+.read-in {
+  animation: read-rise 0.6s ease-out var(--at) both;
+}
+.read-scan {
+  animation: read-scan 8s linear 0.36s both;
+}
+.read-reading {
+  animation: read-fade 0.48s ease-in 8.4s reverse both;
+}
+.read-done {
+  animation: read-fade 0.48s ease-out 8.88s both;
+}
+.read-verdict {
+  animation: read-pop 0.72s ease-out 9.12s both;
+}
+
+@keyframes read-mark {
+  from {
+    background-color: transparent;
+  }
+}
+@keyframes read-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes read-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes read-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes read-scan {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  94.5% {
+    top: 100%;
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .read-hl,
+  .read-in,
+  .read-done,
+  .read-verdict {
+    animation: none;
+  }
+  .read-scan,
+  .read-reading {
+    display: none;
+  }
+}
+
+@utility scroll-slim {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(34, 40, 49, 0.16);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(34, 40, 49, 0.3);
+  }
 }
