@@ -14,7 +14,7 @@
   --nav-lens: #f7f8fa;
 }
 [data-theme] {
-  --nav-fade: transparent;
+  --nav-fade: var(--color-sky-bottom);
   --nav-lens: #33405a;
   --news: #ffb87a;
 }
