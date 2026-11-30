@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 const WIDE =
-  /^\/(home\/[^/]+|notices(\/hidden|\/dismissed)?|forecast(\/backtest)?|onboarding(\/notify)?|settings)?$/;
+  /^\/(home\/[^/]+|notices(\/hidden|\/dismissed)?|forecast(\/backtest)?|onboarding(\/notify)?|settings(\/profile)?|offline|notices\/\d+\/reading)?$/;
 
 export const isWideRoute = (path: string) => WIDE.test(path);
 

@@ -17,11 +17,29 @@ const NOTES = [
   [User, "이름·학번은 받지 않아요."],
 ] as const;
 
-export default function PrivacyNote({ wide }: { wide?: boolean }) {
+export function PrivacyCard() {
+  return (
+    <aside className="hidden pt-26 xl:block">
+      <div className="rounded-2xl bg-surface-200 p-4.5 text-[13px] leading-5">
+        <p className="mb-2 flex items-center gap-2 text-[14px] font-bold">
+          <Lock size={16} />
+          이렇게 저장해요
+        </p>
+        <p>학과·추가 전공·학년·학적은 맞는 공지를 고르려고 익명으로 서버에 저장해요.</p>
+        <p className="mt-2 font-bold">
+          평점·유학생 정보와 기숙사 공지 보기 설정은 이 브라우저에만 저장돼요.
+        </p>
+        <p className="mt-2 text-ink-muted">이름·학번은 받지 않아요.</p>
+      </div>
+    </aside>
+  );
+}
+
+export default function PrivacyNote({ wide, edit }: { wide?: boolean; edit?: boolean }) {
   return (
     <>
       <p
-        className={`mx-5 mt-5 flex items-start gap-2.5 rounded-md bg-surface-200 px-4 py-3.5 text-footnote leading-5 ${wide ? "lg:hidden" : ""}`}
+        className={`mx-5 mt-5 flex items-start gap-2.5 rounded-md bg-surface-200 px-4 py-3.5 text-footnote leading-5 ${wide ? "lg:hidden" : ""} ${edit ? "lg:mx-0 xl:hidden" : ""}`}
       >
         <Lock size={18} className="mt-px flex-none" />
         <span>
