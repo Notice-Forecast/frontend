@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EmptyState, LoadError, Spinner } from "@/components/states";
 import { Info } from "@/components/icons";
-import { Muted, PageHeader, Row, Section } from "@/components/ui";
+import { MatchBadge, Muted, PageHeader, Row, Section } from "@/components/ui";
 import { getForecast, getForecasts, getNotice } from "@/lib/api";
 import { ApiError } from "@/lib/apiError";
 import { toForecast } from "@/lib/forecastView";
 import { deptName } from "@/lib/noticeView";
 import type { FollowSource } from "@/types/api";
+import { useWide } from "@/lib/useWide";
 import type { Forecast } from "@/types/forecast";
-import Subscription from "./Subscription";
+import Subscription, { FollowBar, useFollow, type Follow } from "./Subscription";
 
 interface Loaded {
   forecast: Forecast;
@@ -22,7 +24,17 @@ interface Loaded {
 
 type State = Loaded | { error: "missing" | "failed" } | null;
 
-export default function ForecastView({ id }: { id: number }) {
+export default function ForecastView({
+  id,
+  embedded,
+  follow,
+}: {
+  id: number;
+  embedded?: boolean;
+  follow?: Follow;
+}) {
+  const router = useRouter();
+  const wide = useWide();
   const [state, setState] = useState<State>(null);
   const [version, setVersion] = useState(0);
 
@@ -52,43 +64,73 @@ export default function ForecastView({ id }: { id: number }) {
       );
   }, [id, version]);
 
+  useEffect(() => {
+    if (wide && !embedded) router.replace(`/forecast?id=${id}`);
+  }, [wide, embedded, id, router]);
+
+  const body = !state ? (
+    <Spinner label="예보를 불러오고 있어요" />
+  ) : "forecast" in state ? (
+    <Body key={`${id}-${state.source}`} {...state} follow={follow} />
+  ) : state.error === "missing" ? (
+    <EmptyState art="search" title="예보를 찾을 수 없어요">
+      없어졌거나 주소가 바뀐 예보예요.
+    </EmptyState>
+  ) : (
+    <LoadError
+      what="예보"
+      onRetry={() => {
+        setState(null);
+        setVersion((v) => v + 1);
+      }}
+    />
+  );
+
+  if (embedded) return body;
+
   return (
     <div className="mx-auto max-w-content pb-10">
       <PageHeader title="예보" back="/forecast" />
-      {!state ? (
-        <Spinner label="예보를 불러오고 있어요" />
-      ) : "forecast" in state ? (
-        <Body {...state} />
-      ) : state.error === "missing" ? (
-        <EmptyState art="search" title="예보를 찾을 수 없어요">
-          없어졌거나 주소가 바뀐 예보예요.
-        </EmptyState>
-      ) : (
-        <LoadError
-          what="예보"
-          onRetry={() => {
-            setState(null);
-            setVersion((v) => v + 1);
-          }}
-        />
-      )}
+      {body}
     </div>
   );
 }
 
-function Body({ forecast, dept, source, suggested }: Loaded) {
-  const { id, title, hero, range, confidence, warning, bar, axis, history, pastCount, pattern, prep } =
-    forecast;
+function Body({ forecast, dept, source, suggested, follow }: Loaded & { follow?: Follow }) {
+  const {
+    id,
+    title,
+    hero,
+    range,
+    confidence,
+    warning,
+    bar,
+    axis,
+    history,
+    pastCount,
+    pattern,
+    prep,
+  } = forecast;
+
+  const sub = useFollow(id, source, suggested, follow);
 
   return (
     <>
-      <section className="border-b-8 border-surface-200 px-5 pt-7 pb-8">
-        <p className="flex flex-wrap items-center gap-x-2 text-headline">
+      <section className="border-b-8 border-surface-200 px-5 pt-7 pb-8 lg:border-b-0 lg:pb-2">
+        <p className="mb-3 hidden items-center gap-2 lg:flex">
+          {sub.source && <MatchBadge small>공지 예보</MatchBadge>}
+          {dept && <span className="text-[13px] font-semibold text-ink-muted">{dept}</span>}
+        </p>
+        <p className="flex flex-wrap items-center gap-x-2 text-headline lg:text-[26px] lg:leading-[35px] lg:font-bold">
           {title}
-          {dept && <span className="text-footnote font-semibold text-ink-muted">{dept}</span>}
+          {dept && (
+            <span className="text-footnote font-semibold text-ink-muted lg:hidden">{dept}</span>
+          )}
         </p>
         <p className="mt-4 flex items-baseline gap-2">
-          <span className="text-hero-number tabular-nums">{hero[0]}</span>
+          <span className="text-hero-number tabular-nums lg:text-[72px] lg:leading-none">
+            {hero[0]}
+          </span>
           <span className="text-hero-condition font-semibold">{hero[1]}</span>
         </p>
         <p className="mt-3 text-body text-ink-muted">
@@ -103,7 +145,7 @@ function Body({ forecast, dept, source, suggested }: Loaded) {
       </section>
 
       {bar && axis && (
-        <Section title="예상 게시 기간">
+        <Section title="예상 게시 기간" className="lg:pt-4 lg:[&>h2]:sr-only">
           <div className="relative mt-2.5 h-1.5 rounded-full bg-surface-200 shadow-(--shadow-inset)">
             <span
               className="absolute inset-y-0 rounded-full ring-2 ring-pre ring-inset"
@@ -119,26 +161,31 @@ function Body({ forecast, dept, source, suggested }: Loaded) {
         </Section>
       )}
 
-      <Section title={`근거 · 지난 게시 ${pastCount}회`}>
-        {history.map(({ term, date }) => (
-          <Row key={term + date} label={term}>
-            <span className="font-semibold tabular-nums">{date}</span>
-          </Row>
-        ))}
-        <Muted className="mt-1">{pattern}</Muted>
-        <Link
-          href="/forecast/backtest"
-          className="mt-2.5 inline-block text-callout font-semibold underline underline-offset-4"
-        >
-          지난 예보 적중 기록 보기
-        </Link>
-      </Section>
+      <div className="lg:grid lg:grid-cols-2 lg:gap-x-5 lg:pb-8">
+        <Section title={`근거 · 지난 게시 ${pastCount}회`}>
+          {history.map(({ term, date }) => (
+            <Row key={term + date} label={term}>
+              <span className="font-semibold tabular-nums">{date}</span>
+            </Row>
+          ))}
+          <Muted className="mt-1">{pattern}</Muted>
+          <Link
+            href="/forecast/backtest"
+            className="mt-2.5 inline-block text-callout font-semibold underline underline-offset-4 lg:hidden"
+          >
+            지난 예보 적중 기록 보기
+          </Link>
+        </Section>
 
-      <Section title="미리 준비">
-        <p className="text-callout text-ink-muted">{prep}</p>
-      </Section>
+        <div>
+          <Section title="미리 준비">
+            <p className="text-callout text-ink-muted">{prep}</p>
+          </Section>
+          <Subscription {...sub} />
+        </div>
+      </div>
 
-      <Subscription key={`${id}-${source}`} id={id} initial={source} suggested={suggested} />
+      <FollowBar {...sub} />
     </>
   );
 }

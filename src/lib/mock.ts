@@ -122,3 +122,4 @@ export const briefings: Record<Sky, Briefing> = {
     forecast: scholarship,
   },
 };
+

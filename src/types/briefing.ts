@@ -52,4 +52,5 @@ export interface Briefing {
   week?: { title: string; items: WeekItem[] };
   clash?: Clash;
   news?: News;
+  filtered?: { total: number; hidden: number };
 }

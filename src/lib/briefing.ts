@@ -11,7 +11,7 @@ import {
   weekday,
   withinHours,
 } from "./dates";
-import { deptName } from "./noticeView";
+import { deptName, sortNotices } from "./noticeView";
 import { judge } from "./judge";
 import type { Kind } from "./kind";
 import type { Profile } from "./profile";
@@ -192,10 +192,18 @@ export function buildBriefing(
     )
     .map((n) => ({ title: n.title, date: monthDay(n.myStatusUpdatedAt!) }));
 
+  const hiddenIds = new Set(sortNotices(open, profile, seen).hidden.map((n) => n.id));
+  const weekly = open.filter((n) => mondayOf(n.postedAt) === thisWeek);
+  const filtered = weekly.length
+    ? { total: weekly.length, hidden: weekly.filter((n) => hiddenIds.has(n.id)).length }
+    : undefined;
+
   const shared = {
     week: week.length ? { title: "7일 안에 마감", items: week } : undefined,
     clash,
     news,
+
+    filtered,
   };
 
   if (top && top.kind !== "prep") {
@@ -220,6 +228,7 @@ export function buildBriefing(
 
   return {
     news,
+    filtered,
     status: "none",
     done: done.length ? done : undefined,
   };
