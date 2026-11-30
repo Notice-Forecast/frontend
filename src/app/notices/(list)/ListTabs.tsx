@@ -22,9 +22,9 @@ export default function ListTabs({
             <Link
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`flex h-tap items-center px-0.5 text-body whitespace-nowrap lg:h-11 lg:text-[16px] ${
+              className={`relative flex h-tap items-center px-0.5 text-body whitespace-nowrap lg:h-11 lg:text-[16px] ${
                 active
-                  ? "font-bold text-ink shadow-[inset_0_-2.5px_0_var(--color-ink)]"
+                  ? "font-bold text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-[2.5px] after:bg-ink"
                   : "font-semibold text-ink-muted"
               }`}
             >

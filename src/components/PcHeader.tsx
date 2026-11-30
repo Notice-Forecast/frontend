@@ -21,7 +21,7 @@ export default function PcHeader({ sky }: { sky?: boolean }) {
       key={href}
       href={href}
       aria-current={isHere(path, href) ? "page" : undefined}
-      className={`flex items-center px-1 text-[16px] font-semibold aria-[current=page]:font-bold aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_-2.5px_0_currentColor] ${
+      className={`relative flex items-center px-1 text-[16px] font-semibold aria-[current=page]:font-bold aria-[current=page]:text-ink aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-[2.5px] aria-[current=page]:after:bg-current ${
         sky ? "h-15 text-ink/72" : "h-16 text-ink-muted"
       }`}
     >
