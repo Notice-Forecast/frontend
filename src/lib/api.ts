@@ -24,6 +24,8 @@ const BASE = `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/v1`;
 const MOCK = process.env.NEXT_PUBLIC_API_MOCK === "true" || !process.env.NEXT_PUBLIC_API_URL;
 export const API_BASE = MOCK ? "" : BASE;
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function call<T>(
   method: string,
   path: string,
@@ -32,14 +34,21 @@ async function call<T>(
 ): Promise<T> {
   if (MOCK) return mockRequest<T>(method, path, body, deviceId);
 
-  const res = await fetch(BASE + path, {
-    method,
-    headers: {
-      ...(body !== undefined && { "Content-Type": "application/json" }),
-      ...(deviceId && { "X-Device-Id": deviceId }),
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  const send = () =>
+    fetch(BASE + path, {
+      method,
+      headers: {
+        ...(body !== undefined && { "Content-Type": "application/json" }),
+        ...(deviceId && { "X-Device-Id": deviceId }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  let res = await send();
+  for (let retry = 1; res.status === 429 && retry <= 3; retry++) {
+    const wait = Number(res.headers.get("Retry-After")) * 1000 || retry * 1000;
+    await sleep(wait);
+    res = await send();
+  }
   if (!res.ok) {
     const error = await res.json().catch(() => null);
     if (error?.code === "RATE_LIMITED")
