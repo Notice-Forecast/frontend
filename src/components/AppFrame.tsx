@@ -3,7 +3,8 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-export const isWideRoute = (path: string) => path === "/" || path.startsWith("/home/");
+export const isWideRoute = (path: string) =>
+  path === "/" || path.startsWith("/home/") || path.startsWith("/onboarding");
 
 export default function AppFrame({ children }: { children: ReactNode }) {
   const wide = isWideRoute(usePathname());
