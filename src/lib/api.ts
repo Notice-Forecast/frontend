@@ -18,6 +18,7 @@ import type {
 import { ApiError } from "./apiError";
 import { deleteMeta, getMeta, setMeta } from "./db";
 import { mockRequest } from "./mockServer";
+import { getProfile, toMatchFilter } from "./profile";
 
 const BASE = `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/v1`;
 const MOCK = process.env.NEXT_PUBLIC_API_MOCK === "true" || !process.env.NEXT_PUBLIC_API_URL;
@@ -68,9 +69,26 @@ async function register() {
   return deviceId;
 }
 
+async function restore(deviceId: string) {
+  const profile = await getProfile();
+  if (profile) {
+    const { alertSettings } = await call<Device>("GET", "/devices/me", undefined, deviceId);
+    await call("PUT", "/devices/me/settings", { alertSettings, matchFilter: toMatchFilter(profile) }, deviceId);
+  }
+  const reg = await navigator.serviceWorker?.getRegistration();
+  const sub = await reg?.pushManager.getSubscription();
+  if (sub) await call("PUT", "/devices/me/push-subscription", sub.toJSON(), deviceId);
+}
+
 let registering: Promise<string> | undefined;
 
-const registerOnce = () => (registering ??= register().finally(() => (registering = undefined)));
+const registerOnce = (lost = false) =>
+  (registering ??= register()
+    .then(async (id) => {
+      if (lost) await restore(id).catch(() => {});
+      return id;
+    })
+    .finally(() => (registering = undefined)));
 
 async function withDevice<T>(method: string, path: string, body?: unknown): Promise<T> {
   const deviceId = (await getMeta("deviceId")) ?? (await registerOnce());
@@ -79,7 +97,7 @@ async function withDevice<T>(method: string, path: string, body?: unknown): Prom
   } catch (e) {
     if (!(e instanceof ApiError) || e.code !== "DEVICE_NOT_FOUND") throw e;
     await deleteMeta("deviceId");
-    return call<T>(method, path, body, await registerOnce());
+    return call<T>(method, path, body, await registerOnce(true));
   }
 }
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { secondaryButton } from "@/components/ui";
 import { getAllNotices, getNotice } from "@/lib/api";
 import { downloadIcs, type CalendarItem } from "@/lib/calendar";
+import { safeUrl } from "@/lib/safeUrl";
 
 const LABEL = { PREP_START: "준비 시작", APPLY_END: "마감" } as const;
 
@@ -20,7 +21,7 @@ async function plannedItems(): Promise<CalendarItem[]> {
         title: `[${LABEL[s.type]}] ${title}`,
         at: s.at,
         allDay: s.allDay,
-        url: sourceUrl,
+        url: safeUrl(sourceUrl),
       }))
   );
 }

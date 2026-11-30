@@ -22,10 +22,16 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+const LIMIT = { [STATIC]: 200, [PAGES]: 40 };
+
 const put = (cacheName, req, res) => {
   if (res.ok) {
     const copy = res.clone();
-    caches.open(cacheName).then((c) => c.put(req, copy));
+    caches.open(cacheName).then(async (c) => {
+      await c.put(req, copy);
+      const keys = await c.keys();
+      await Promise.all(keys.slice(0, -LIMIT[cacheName]).map((k) => c.delete(k)));
+    });
   }
   return res;
 };
@@ -73,15 +79,37 @@ const deviceId = () =>
     };
   });
 
-async function saveStatus(noticeId, status) {
+async function putJson(path, body) {
   const id = await deviceId();
   if (!API || !id) return false;
-  const res = await fetch(`${API}/devices/me/statuses/${noticeId}`, {
+  const res = await fetch(`${API}${path}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", "X-Device-Id": id },
-    body: JSON.stringify({ status }),
+    body: JSON.stringify(body),
   });
   return res.ok;
+}
+
+const saveStatus = (noticeId, status) => putJson(`/devices/me/statuses/${noticeId}`, { status });
+
+self.addEventListener("pushsubscriptionchange", (e) => {
+  const options = e.oldSubscription?.options;
+  if (!e.newSubscription && !options) return;
+  e.waitUntil(
+    Promise.resolve(e.newSubscription ?? self.registration.pushManager.subscribe(options)).then((sub) => {
+      const { endpoint, keys } = sub.toJSON();
+      return putJson("/devices/me/push-subscription", { endpoint, keys });
+    })
+  );
+});
+
+async function openPage(url) {
+  const target = new URL(url, location.origin);
+  if (target.origin !== location.origin) return;
+  const [client] = await clients.matchAll({ type: "window", includeUncontrolled: true });
+  if (!client) return clients.openWindow(target.href);
+  await client.focus();
+  return client.navigate(target.href).catch(() => clients.openWindow(target.href));
 }
 
 self.addEventListener("push", (e) => {
@@ -110,6 +138,6 @@ self.addEventListener("notificationclick", (e) => {
     (status && noticeId
       ? saveStatus(noticeId, status).catch(() => false)
       : Promise.resolve(false)
-    ).then((saved) => saved || clients.openWindow(url))
+    ).then((saved) => saved || openPage(url))
   );
 });
