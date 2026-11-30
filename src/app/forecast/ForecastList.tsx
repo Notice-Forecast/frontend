@@ -30,8 +30,8 @@ function Item({
   const bar = forecastBar(item);
   return (
     <li
-      className={`flex items-center gap-3 border-b border-line py-3.5 last:border-0 lg:rounded-[14px] lg:px-4 ${
-        active ? "lg:border-transparent lg:bg-surface-200" : ""
+      className={`flex items-center gap-3 border-b border-line py-3.5 last:border-0 lg:relative lg:rounded-[14px] lg:border-0 lg:px-4 lg:after:absolute lg:after:inset-x-4 lg:after:bottom-0 lg:after:h-px lg:after:bg-line lg:last:after:hidden ${
+        active ? "lg:bg-surface-200" : ""
       }`}
     >
       <Link href={href} scroll={false} className="min-w-0 flex-1 text-ink">
@@ -42,7 +42,9 @@ function Item({
           <span className="relative mt-2.5 hidden h-1.5 rounded-full bg-surface-200 lg:block">
             <span
               className={`absolute inset-y-0 rounded-full ${
-                item.confidence === "LOW" ? "border border-dashed border-brand" : "bg-brand"
+                item.confidence === "LOW"
+                  ? "border-[1.5px] border-dashed border-brand bg-surface-000"
+                  : "bg-brand"
               }`}
               style={{ left: `${bar[0]}%`, width: `${bar[1]}%` }}
             />
