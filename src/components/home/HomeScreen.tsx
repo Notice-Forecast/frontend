@@ -21,11 +21,11 @@ const cardHead = "mb-3.5 flex items-center gap-1.5 border-b border-line pb-3 tex
 function TodayCard({ kind, title, body, meta, href }: AlertCard) {
   return (
     <Link href={href} className="glass block rounded-lg px-5 pt-4 pb-5 text-ink">
-      <p className={`${cardHead} ${isUrgent(kind) ? "text-warning-text" : "text-caution"}`}>
+      <p className={`${cardHead} ${isUrgent(kind) ? "text-warning-text" : "text-(--news)"}`}>
         {isUrgent(kind) ? (
           <AlertIcon size={14} />
         ) : (
-          <span className="size-2 rounded-full bg-caution" />
+          <span className="size-2 rounded-full bg-(--news)" />
         )}
         {KIND_LABEL[kind]}
       </p>
