@@ -46,8 +46,6 @@ export interface Briefing {
   status: Kind;
   label?: string;
   statusCount?: number;
-  count: number;
-  summary: string;
   alert?: AlertCard;
   done?: DoneItem[];
   forecast?: ForecastCard;
