@@ -7,9 +7,12 @@ import { getBacktest } from "@/lib/api";
 import { DAY, monthDay, toTime } from "@/lib/dates";
 import type { Backtest } from "@/types/api";
 
-
 const legend = (
   <span className="inline-flex gap-3 text-caption font-normal text-ink-muted">
+    <span className="inline-flex items-center gap-1">
+      <span className="h-2 w-4 rounded-full bg-brand/15" />
+      적중 범위
+    </span>
     <span className="inline-flex items-center gap-1">
       <span className="h-2 w-4 rounded-full ring-2 ring-pre ring-inset" />
       예측
@@ -28,8 +31,11 @@ function Row(item: Backtest["items"][number]) {
   const from = toTime(item.predictedFrom);
   const to = toTime(item.predictedTo);
   const actual = toTime(item.actual);
-  const start = Math.min(from, actual) - 7 * DAY;
-  const span = Math.max(to, actual) + 7 * DAY - start;
+  const center = (from + to) / 2;
+  const hitFrom = center - 7 * DAY;
+  const hitTo = center + 7 * DAY;
+  const start = Math.min(hitFrom, actual) - 3 * DAY;
+  const span = Math.max(hitTo, actual) + 3 * DAY - start;
   const pos = (t: number) => ((t - start) / span) * 100;
   const missed = item.result !== "HIT";
 
@@ -49,6 +55,10 @@ function Row(item: Backtest["items"][number]) {
       </Muted>
       <div className="relative h-3.5">
         <span className="absolute inset-x-0 top-1.5 h-0.5 bg-line" />
+        <span
+          className="absolute inset-y-0 rounded-full bg-brand/15"
+          style={{ left: `${pos(hitFrom)}%`, width: `${pos(hitTo) - pos(hitFrom)}%` }}
+        />
         <span
           className="absolute top-0.5 h-2.5 rounded-full bg-surface-200 ring-2 ring-pre ring-inset"
           style={{ left: `${pos(from)}%`, width: `${pos(to) - pos(from)}%` }}
@@ -89,7 +99,7 @@ export default function BacktestView() {
         <>
           <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
             <p className="text-callout text-ink-muted">
-              기준일 이전 데이터만으로 예측한 기간 안에 실제 공지가 올라왔는지 확인했어요.
+              기준일 이전 데이터만으로 예측하고, 예측 기간 가운데에서 ±7일 안에 실제 공지가 올라오면 적중으로 셌어요.
             </p>
             <p className="mt-4 flex items-baseline gap-2.5">
               <span className="text-[72px] leading-19 font-light tracking-[-0.03em] tabular-nums">
