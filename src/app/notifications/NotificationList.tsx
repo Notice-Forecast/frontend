@@ -31,7 +31,17 @@ const dayLabel = (at: string) => {
 
 const hrefOf = (n: NotificationItem) => (n.noticeId ? `/notices/${n.noticeId}` : undefined);
 
-function Row({ n, unread }: { n: NotificationItem; unread: boolean }) {
+function Row({
+  n,
+  unread,
+  panel,
+  onPick,
+}: {
+  n: NotificationItem;
+  unread: boolean;
+  panel?: boolean;
+  onPick?: () => void;
+}) {
   const { label, tone, kind } = TYPE[n.type] ?? TYPE.NEW_NOTICE;
   const href = hrefOf(n);
   const body: ReactNode = (
@@ -46,16 +56,30 @@ function Row({ n, unread }: { n: NotificationItem; unread: boolean }) {
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`flex justify-between text-caption font-bold ${tone}`}>
+        <span
+          className={`flex justify-between font-bold ${tone} ${panel ? "text-[12px] leading-4" : "text-caption"}`}
+        >
           {label}
           <span className="font-normal text-ink-muted tabular-nums">
             {dayLabel(n.sentAt) === "오늘" ? clock(n.sentAt) : stamp(n.sentAt)}
           </span>
         </span>
-        <span className="mt-0.5 block text-body leading-[22px] font-semibold">
+        <span
+          className={
+            panel
+              ? `mt-[3px] block text-[16px] leading-[22px] ${unread ? "font-bold" : "font-semibold"}`
+              : "mt-0.5 block text-body leading-[22px] font-semibold"
+          }
+        >
           {n.title ?? label}
         </span>
-        {n.body && <span className="mt-0.5 line-clamp-3 text-footnote text-ink-muted">{n.body}</span>}
+        {n.body && (
+          <span
+            className={`mt-0.5 line-clamp-3 text-ink-muted ${panel ? "text-[13px] leading-[18px]" : "text-footnote"}`}
+          >
+            {n.body}
+          </span>
+        )}
       </span>
       {unread ? (
         <span aria-label="읽지 않음" className="mt-2 size-2 flex-none rounded-full bg-brand" />
@@ -64,12 +88,12 @@ function Row({ n, unread }: { n: NotificationItem; unread: boolean }) {
       )}
     </>
   );
-  const className = "flex gap-3 py-3.5 text-ink";
+  const className = panel ? "flex gap-3.5 py-4 text-ink" : "flex gap-3 py-3.5 text-ink";
 
   return (
     <li className="border-b border-line last:border-0">
       {href ? (
-        <Link href={href} className={className}>
+        <Link href={href} onClick={onPick} className={className}>
           {body}
         </Link>
       ) : (
@@ -79,25 +103,63 @@ function Row({ n, unread }: { n: NotificationItem; unread: boolean }) {
   );
 }
 
-type State = { items: NotificationItem[]; seenAt: number } | "failed" | null;
+export type Loaded = { items: NotificationItem[]; seenAt: number };
+
+export const loadNotifications = async (): Promise<Loaded> => {
+  const [{ items }, seen] = await Promise.all([getNotifications(), getMeta("notificationsSeenAt")]);
+  return { items, seenAt: seen ? toTime(seen) : 0 };
+};
+
+export const markSeen = () => {
+  const now = new Date();
+  setMeta("notificationsSeenAt", now.toISOString());
+  return now.getTime();
+};
+
+export function NotificationGroups({
+  items,
+  seenAt,
+  panel,
+  onPick,
+}: Loaded & { panel?: boolean; onPick?: () => void }) {
+  const groups = new Map<string, NotificationItem[]>();
+  for (const n of [...items].sort((a, b) => toTime(b.sentAt) - toTime(a.sentAt)))
+    groups.set(dayLabel(n.sentAt), [...(groups.get(dayLabel(n.sentAt)) ?? []), n]);
+
+  return [...groups].map(([label, list], i) => (
+    <section key={label}>
+      <h2
+        className={
+          panel
+            ? `pb-0.5 text-[13px] leading-[18px] font-semibold text-ink-muted ${i ? "border-t border-line pt-5.5" : "pt-4.5"}`
+            : "pt-5 text-footnote font-semibold text-ink-muted"
+        }
+      >
+        {label}
+      </h2>
+      <ul>
+        {list.map((n) => (
+          <Row key={n.id} n={n} unread={toTime(n.sentAt) > seenAt} panel={panel} onPick={onPick} />
+        ))}
+      </ul>
+    </section>
+  ));
+}
+
+type State = Loaded | "failed" | null;
 
 export default function NotificationList() {
   const [state, setState] = useState<State>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    Promise.all([getNotifications(), getMeta("notificationsSeenAt")])
-      .then(([{ items }, seen]) => {
-        setState({ items, seenAt: seen ? toTime(seen) : 0 });
-        setMeta("notificationsSeenAt", new Date().toISOString());
+    loadNotifications()
+      .then((loaded) => {
+        setState(loaded);
+        markSeen();
       })
       .catch(() => setState("failed"));
   }, [version]);
-
-  const groups = new Map<string, NotificationItem[]>();
-  if (state && state !== "failed")
-    for (const n of [...state.items].sort((a, b) => toTime(b.sentAt) - toTime(a.sentAt)))
-      groups.set(dayLabel(n.sentAt), [...(groups.get(dayLabel(n.sentAt)) ?? []), n]);
 
   return (
     <div className="mx-auto max-w-content pb-10">
@@ -142,16 +204,7 @@ export default function NotificationList() {
           <p className="mt-3 rounded-sm bg-surface-200 px-3 py-2.5 text-footnote text-ink-muted">
             최근 7일 동안 보낸 알림이에요. 푸시를 놓쳐도 여기서 다시 볼 수 있어요.
           </p>
-          {[...groups].map(([label, items]) => (
-            <section key={label}>
-              <h2 className="pt-5 text-footnote font-semibold text-ink-muted">{label}</h2>
-              <ul>
-                {items.map((n) => (
-                  <Row key={n.id} n={n} unread={toTime(n.sentAt) > state.seenAt} />
-                ))}
-              </ul>
-            </section>
-          ))}
+          <NotificationGroups {...state} />
         </main>
       )}
     </div>
