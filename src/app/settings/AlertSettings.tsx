@@ -1,34 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import ChipGroup from "@/components/ChipGroup";
 import { Spinner } from "@/components/states";
 import { Section, Toggle } from "@/components/ui";
 import { getDevice, saveSettings } from "@/lib/api";
-import { getMeta, setMeta } from "@/lib/db";
 import { getProfile, toMatchFilter } from "@/lib/profile";
+import { allAlerts, setAllAlerts } from "@/lib/alerts";
 import { disablePush, enablePush } from "@/lib/push";
 import type { AlertSettings as Alerts, Device } from "@/types/api";
 
 const ALERTS: { key: keyof Alerts; label: string; desc: string }[] = [
   { key: "deadline", label: "마감 임박", desc: "신청 예정 공지 · 마감 24시간 전" },
   { key: "noticeChanged", label: "공지 변경", desc: "신청 예정 공지의 일정·자격 변경" },
-  { key: "newNotice", label: "새 공지", desc: "해당 공지가 올라오면 1번" },
+  { key: "newNotice", label: "새 신청 공지", desc: "나에게 맞는 신청 공지가 올라오면 1번" },
+  { key: "infoNotice", label: "새 안내 공지", desc: "학생 대상 안내 공지가 올라오면 1번" },
   { key: "prepStart", label: "준비 시작", desc: "신청 예정 공지의 추천 시작일" },
+  { key: "seriesPosted", label: "예보 알림", desc: "예보 탭에서 받아 둔 공지가 올라오면 바로" },
 ];
-const TIMES = ["오전 8시", "낮 12시", "오후 6시"];
-
-function Note({ label, desc, value }: { label: string; desc: string; value: string }) {
-  return (
-    <div className="flex min-h-15 items-center justify-between border-b border-line last:border-0">
-      <span>
-        <span className="block text-body">{label}</span>
-        <span className="mt-0.5 block text-footnote text-ink-muted">{desc}</span>
-      </span>
-      <span className="text-label text-ink-muted">{value}</span>
-    </div>
-  );
-}
 
 const Alert = ({ children }: { children: string }) => (
   <p role="alert" className="mt-2 text-footnote leading-5 text-warning-text">
@@ -39,7 +27,6 @@ const Alert = ({ children }: { children: string }) => (
 export default function AlertSettings() {
   const [device, setDevice] = useState<Device>();
   const [push, setPush] = useState(false);
-  const [time, setTime] = useState<string>();
   const [error, setError] = useState<string>();
   const [pushError, setPushError] = useState<string>();
 
@@ -50,7 +37,6 @@ export default function AlertSettings() {
         setPush(d.pushSubscribed);
       })
       .catch(() => setError("설정을 불러오지 못했어요. 잠시 후 다시 열어 주세요."));
-    getMeta("briefingTime").then((t) => setTime(t ?? TIMES[0]));
   }, []);
 
   const setAlert = (key: keyof Alerts, on: boolean) =>
@@ -71,13 +57,24 @@ export default function AlertSettings() {
     }
   };
 
+  const applyAll = async (on: boolean) => {
+    if (!device) return;
+    setDevice({ ...device, alertSettings: allAlerts(device.alertSettings, on) });
+    await setAllAlerts(on, device).catch(() =>
+      setError("알림 설정을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.")
+    );
+  };
+
   const changePush = async (on: boolean) => {
     setPush(on);
     setPushError(undefined);
     try {
-      if (!on) return await disablePush();
+      if (!on) {
+        await disablePush();
+        return await applyAll(false);
+      }
       const result = await enablePush();
-      if (result === "subscribed" || result === "granted") return;
+      if (result === "subscribed" || result === "granted") return await applyAll(true);
       setPush(false);
       setPushError(
         result === "denied"
@@ -90,7 +87,7 @@ export default function AlertSettings() {
     }
   };
 
-  if (!device || !time)
+  if (!device)
     return (
       <div className="px-5 pt-7">
         {error ? <Alert>{error}</Alert> : <Spinner label="설정을 불러오고 있어요" compact />}
@@ -98,36 +95,27 @@ export default function AlertSettings() {
     );
 
   return (
-    <>
-      <Section title="즉시 알림" desc="신청 예정으로 둔 공지만 계속 알려드려요.">
-        {ALERTS.map(({ key, label, desc }) => (
+    <Section title="알림" desc="신청 예정으로 둔 공지만 계속 알려드려요.">
+      <Toggle
+        label="전체 알림"
+        desc={push ? "이 기기에서 받기" : "켜면 아래 알림을 하나씩 고를 수 있어요"}
+        checked={push}
+        onChange={changePush}
+      />
+      {pushError && <Alert>{pushError}</Alert>}
+      {ALERTS.filter(({ key }) => device.alertSettings[key] !== undefined).map(
+        ({ key, label, desc }) => (
           <Toggle
             key={key}
             label={label}
             desc={desc}
             checked={device.alertSettings[key]}
+            disabled={!push}
             onChange={(on) => changeAlert(key, on)}
           />
-        ))}
-        <Note label="예보" desc="예보 탭에서 구독한 공지가 올라오면 바로" value="예보 구독" />
-        {error && <Alert>{error}</Alert>}
-      </Section>
-
-      <Section title="받는 방법">
-        <Toggle label="웹 푸시" desc="이 기기에서 받기" checked={push} onChange={changePush} />
-        <Toggle label="이메일" desc="본선 이후 제공 예정" disabled />
-        {pushError && <Alert>{pushError}</Alert>}
-      </Section>
-
-      <Section title="홈 브리핑 시각">
-        <ChipGroup
-          label="브리핑 시각"
-          options={TIMES}
-          defaultValue={[time]}
-          required
-          onChange={([t]) => setMeta("briefingTime", t)}
-        />
-      </Section>
-    </>
+        )
+      )}
+      {error && <Alert>{error}</Alert>}
+    </Section>
   );
 }

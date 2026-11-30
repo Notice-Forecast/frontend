@@ -1,7 +1,6 @@
-import Link from "next/link";
 import BackButton from "@/components/BackButton";
-import { Section, secondaryButton } from "@/components/ui";
-import AllowButton from "./AllowButton";
+import { Section } from "@/components/ui";
+import NotifyActions from "./NotifyActions";
 
 export const metadata = { title: "알림 허용" };
 
@@ -56,10 +55,7 @@ export default function NotifyPage() {
       </Section>
 
       <div className="mt-7 flex flex-col gap-2.5 border-t border-line px-5 pt-4 pb-7">
-        <AllowButton />
-        <Link href="/" className={secondaryButton}>
-          나중에 할게요
-        </Link>
+        <NotifyActions />
       </div>
     </main>
   );

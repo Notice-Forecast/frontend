@@ -6,7 +6,6 @@ interface Meta {
   profile: Profile;
   deviceId: string;
   restoreCode: string;
-  briefingTime: string;
   notificationsSeenAt: string;
 }
 
