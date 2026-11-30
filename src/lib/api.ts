@@ -30,7 +30,8 @@ async function call<T>(
   method: string,
   path: string,
   body?: unknown,
-  deviceId?: string
+  deviceId?: string,
+  patient = false
 ): Promise<T> {
   if (MOCK) return mockRequest<T>(method, path, body, deviceId);
 
@@ -44,9 +45,8 @@ async function call<T>(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   let res = await send();
-  for (let retry = 1; res.status === 429 && retry <= 3; retry++) {
-    const wait = Number(res.headers.get("Retry-After")) * 1000 || retry * 1000;
-    await sleep(wait);
+  if (res.status === 429 && patient) {
+    await sleep((Number(res.headers.get("Retry-After")) || 60) * 1000);
     res = await send();
   }
   if (!res.ok) {
@@ -99,10 +99,10 @@ const registerOnce = (lost = false) =>
     })
     .finally(() => (registering = undefined)));
 
-async function withDevice<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function withDevice<T>(method: string, path: string, body?: unknown, patient = false): Promise<T> {
   const deviceId = (await getMeta("deviceId")) ?? (await registerOnce());
   try {
-    return await call<T>(method, path, body, deviceId);
+    return await call<T>(method, path, body, deviceId, patient);
   } catch (e) {
     if (!(e instanceof ApiError) || e.code !== "DEVICE_NOT_FOUND") throw e;
     await deleteMeta("deviceId");
@@ -110,7 +110,32 @@ async function withDevice<T>(method: string, path: string, body?: unknown): Prom
   }
 }
 
-export const getNotice = (id: number) => withDevice<Notice>("GET", `/notices/${id}`);
+// 서버 제한(기기당 1분 40회)에 맞춰 공지 상세 요청 간격을 조절한다
+const detailLog: number[] = [];
+
+async function detailSlot() {
+  for (;;) {
+    const now = Date.now();
+    while (detailLog.length && now - detailLog[0] >= 60_000) detailLog.shift();
+    if (detailLog.length < 40) return void detailLog.push(now);
+    await sleep(60_000 - (now - detailLog[0]));
+  }
+}
+
+const notices = new Map<number, { at: number; notice: Promise<Notice> }>();
+
+export async function getNotice(id: number, patient = false) {
+  await detailSlot();
+  const notice = withDevice<Notice>("GET", `/notices/${id}`, undefined, patient);
+  notices.set(id, { at: Date.now(), notice });
+  notice.catch(() => notices.delete(id));
+  return notice;
+}
+
+export function getCachedDetail(id: number, patient = false) {
+  const hit = notices.get(id);
+  return hit && Date.now() - hit.at < 5 * 60_000 ? hit.notice : getNotice(id, patient);
+}
 
 export const saveStatus = (noticeId: number, status: MyStatus | null) =>
   withDevice<StatusEntry>("PUT", `/devices/me/statuses/${noticeId}`, { status });

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { secondaryButton } from "@/components/ui";
-import { getAllNotices, getNotice } from "@/lib/api";
+import { getAllNotices, getCachedDetail } from "@/lib/api";
 import type { Notice } from "@/types/api";
 import { downloadIcs, type CalendarItem } from "@/lib/calendar";
 import { safeUrl } from "@/lib/safeUrl";
@@ -13,7 +13,7 @@ async function plannedItems(): Promise<{ events: CalendarItem[]; missing: number
   const items = await getAllNotices({ myStatus: "PLANNED", openOnly: false });
   const notices: Notice[] = [];
   for (let i = 0; i < items.length; i += 4) {
-    const results = await Promise.allSettled(items.slice(i, i + 4).map((n) => getNotice(n.id)));
+    const results = await Promise.allSettled(items.slice(i, i + 4).map((n) => getCachedDetail(n.id, true)));
     for (const r of results) if (r.status === "fulfilled") notices.push(r.value);
   }
   const missing = items.length - notices.length;
@@ -38,7 +38,7 @@ export default function IcsButton() {
 
   const download = async () => {
     setBusy(true);
-    setMessage(null);
+    setMessage({ text: "신청 예정 공지가 많으면 1분쯤 걸릴 수 있어요." });
     try {
       const { events, missing } = await plannedItems();
       if (events.length) {

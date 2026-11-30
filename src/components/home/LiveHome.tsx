@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getAllNotices, getForecasts, getNotice } from "@/lib/api";
+import { getAllNotices, getCachedDetail, getForecasts } from "@/lib/api";
 import { cacheNotices } from "@/lib/db";
 import { buildBriefing, needsDetail } from "@/lib/briefing";
 import { forecastCard } from "@/lib/forecastView";
@@ -25,7 +25,7 @@ async function load() {
     open
       .filter((n) => needsDetail(n))
       .slice(0, 12)
-      .map((n) => getNotice(n.id).catch(() => null))
+      .map((n) => getCachedDetail(n.id).catch(() => null))
   ).then((list) => list.filter((d) => d !== null));
   cacheNotices(details).catch(() => {});
   return {
