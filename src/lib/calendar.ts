@@ -17,16 +17,19 @@ const toDateArray = (at: string, allDay: boolean): DateArray => {
   return [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes()];
 };
 
-const toEvent = ({ uid, title, at, allDay, url }: CalendarItem): EventAttributes => ({
-  uid: `${uid}@gongji-yebo`,
-  title,
-  url,
-  start: toDateArray(at, allDay),
-  duration: allDay ? { days: 1 } : { hours: 1 },
-  alarms: allDay
-    ? []
-    : [{ action: "display", description: title, trigger: { days: 1, before: true } }],
+const alarm = (title: string, trigger: { days?: number; hours?: number }) => ({
+  action: "display" as const,
+  description: title,
+  trigger: { ...trigger, before: true },
 });
+
+const toEvent = ({ uid, title, at, allDay, url }: CalendarItem): EventAttributes => {
+  const start = toDateArray(at, allDay);
+  const base = { uid: `${uid}@gongji-yebo`, title, url: url === "#" ? undefined : url, start };
+  return allDay
+    ? { ...base, duration: { days: 1 }, alarms: [alarm(title, { hours: 15 })] }
+    : { ...base, end: start, alarms: [alarm(title, { days: 1 }), alarm(title, { hours: 1 })] };
+};
 
 export function downloadIcs(items: CalendarItem[], filename: string) {
   const { error, value } = createEvents(items.map(toEvent));
