@@ -35,6 +35,14 @@ export const BellPlus = icon(
     <path d="M19 3v6M16 6h6" />
   </>
 );
+export const BellOff = icon(
+  <>
+    <path d="M8.7 3A6 6 0 0 1 18 8c0 3 .7 5 1.6 6.4" />
+    <path d="M17 17H3s3-2 3-9a6 6 0 0 1 .3-1.8" />
+    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    <path d="m2 2 20 20" />
+  </>
+);
 export const Question = icon(
   <>
     <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
