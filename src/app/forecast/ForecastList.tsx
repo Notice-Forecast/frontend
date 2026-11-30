@@ -84,6 +84,12 @@ function List({ data }: { data: Data }) {
       : (searched?.following.find((x) => x.seriesId === f.seriesId)?.source ?? null);
   const subscribed = items.filter((f) => sourceOf(f));
   const recommended = items.filter((f) => !sourceOf(f));
+  const follow = (f: ForecastSummary) => (
+    <button type="button" onClick={() => change(f.seriesId, "RECOMMENDED")} className={outlineButton}>
+      <BellPlus size={17} strokeWidth={2.2} />
+      <span>예보 받기</span>
+    </button>
+  );
   const meta = (f: ForecastSummary) =>
     sourceOf(f) === "MANUAL" ? `${forecastMeta(f)} · 직접 구독` : forecastMeta(f);
 
@@ -121,6 +127,23 @@ function List({ data }: { data: Data }) {
           <br />
           더 짧은 이름으로 찾아보세요. 예: 졸업, 장학
         </EmptyState>
+      ) : q ? (
+        <section className="pt-7">
+          <h2 className="text-title-3 font-bold tracking-[-0.01em]">검색 결과 {items.length}</h2>
+          <p className="mt-0.5 mb-1 text-footnote text-ink-muted">
+            구독 중인 예보는 오른쪽에 &apos;구독 중&apos;으로 표시돼요.
+          </p>
+          <ul>
+            {items.map((f) => (
+              <Item
+                key={f.seriesId}
+                item={f}
+                meta={meta(f)}
+                action={sourceOf(f) ? <MatchBadge small>구독 중</MatchBadge> : follow(f)}
+              />
+            ))}
+          </ul>
+        </section>
       ) : (
         <>
           <section className="pt-7">
@@ -148,7 +171,7 @@ function List({ data }: { data: Data }) {
                 </span>
                 <p className="min-w-0 flex-1 text-footnote text-ink-muted text-pretty">
                   <span className="block text-body leading-[22px] font-semibold text-ink">
-                    {query ? "검색어와 맞는 구독이 없어요" : "아직 구독한 예보가 없어요"}
+                    아직 구독한 예보가 없어요
                   </span>
                   아래 추천에서 <span className="whitespace-nowrap">‘예보 받기’를</span> 누르면
                   공지가 올라올 때 알려드려요.
@@ -168,16 +191,7 @@ function List({ data }: { data: Data }) {
                   key={f.seriesId}
                   item={f}
                   meta={meta(f)}
-                  action={
-                    <button
-                      type="button"
-                      onClick={() => change(f.seriesId, "RECOMMENDED")}
-                      className={outlineButton}
-                    >
-                      <BellPlus size={17} strokeWidth={2.2} />
-                      <span>예보 받기</span>
-                    </button>
-                  }
+                  action={follow(f)}
                 />
               ))}
             </ul>

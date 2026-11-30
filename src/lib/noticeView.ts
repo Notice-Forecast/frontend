@@ -63,7 +63,15 @@ const UNREADABLE: Record<string, { title: string; body: string; icon: ReasonIcon
     title: "AI가 아직 공지를 정리하고 있어요",
     body: "방금 올라온 공지라 조금만 기다려 주세요. 그동안 원문을 먼저 볼 수 있어요.",
   },
+  STALE: {
+    icon: "info",
+    title: "AI가 정리하지 못한 공지예요",
+    body: "지난 공지라 정리 대상에 들어가지 않았어요. 대상과 마감은 원문에서 직접 확인해 주세요.",
+  },
 };
+
+const stalePending = (n: Pick<Notice, "postedAt">, status: string) =>
+  status === "PENDING" && Date.now() - toTime(n.postedAt) > 72 * 3600_000;
 
 const VERDICT_TEXT: Record<Verdict, string> = {
   eligible: "해당",
@@ -151,7 +159,7 @@ const previousOf = (n: Notice): PreviousRound | undefined =>
 
 function matchOf(n: NoticeListItem, verdict: Verdict, hint?: string): Match {
   if (n.myStatus === "PLANNED") return "planned";
-  if (n.extractionStatus === "PENDING") return "pending";
+  if (n.extractionStatus === "PENDING") return stalePending(n, "PENDING") ? "needsOriginal" : "pending";
   if (n.kind === "INFO") return null;
   if (n.extractionStatus === "NEEDS_ORIGINAL" || n.extractionStatus === "FAILED")
     return "needsOriginal";
@@ -242,7 +250,9 @@ export function toDetail(n: Notice, profile: Profile, seen: Seen = {}): NoticeDe
       kind: null,
       postedDay: monthDay(n.postedAt, true),
       deadline: n.deadlineAt ? dateTime(n.deadlineAt) : undefined,
-      reason: UNREADABLE[n.extraction.reason ?? n.extraction.status] ?? UNREADABLE.IMAGE_ONLY,
+      reason: stalePending(n, n.extraction.status)
+        ? UNREADABLE.STALE
+        : (UNREADABLE[n.extraction.reason ?? n.extraction.status] ?? UNREADABLE.IMAGE_ONLY),
       similar: (n.pastRounds ?? []).slice(0, 3).map((r) => ({
         title: r.title,
         date: monthDay(r.postedAt),

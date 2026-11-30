@@ -34,7 +34,7 @@ export interface TidiedNotice {
   at: string;
 }
 
-export type ReasonIcon = "image" | "attachment" | "roster" | "mismatch" | "pending";
+export type ReasonIcon = "image" | "attachment" | "roster" | "mismatch" | "pending" | "info";
 
 export interface ChangeItem {
   field: string;
