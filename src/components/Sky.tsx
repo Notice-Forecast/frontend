@@ -146,7 +146,7 @@ export default function Sky({ sky }: { sky: SkyKind }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-0 mx-auto overflow-hidden sm:max-w-phone bg-linear-to-b from-sky-top to-sky-bottom"
+      className="pointer-events-none fixed inset-0 mx-auto overflow-hidden sm:max-w-phone lg:max-w-none bg-linear-to-b from-sky-top to-sky-bottom"
     >
       <span className="absolute inset-x-0 top-0 h-55 bg-linear-to-b from-[rgba(10,12,18,0.28)] to-transparent" />
       <span className="absolute inset-x-0 bottom-0 h-130 bg-linear-to-t from-[rgba(220,230,245,0.07)] to-transparent" />

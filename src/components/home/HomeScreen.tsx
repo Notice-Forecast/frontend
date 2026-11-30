@@ -1,4 +1,7 @@
 import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
+import PcHeader from "./PcHeader";
+import Today from "./Today";
 import Logo from "@/components/Logo";
 import Sky from "@/components/Sky";
 import { NavTheme } from "@/components/TabBar";
@@ -196,11 +199,12 @@ export default function HomeScreen({ briefing, failed, onRetry }: Props) {
   const sky = (briefing && SKY_OF[briefing.status]) ?? "clear";
 
   return (
-    <div data-theme={sky} className="relative min-h-dvh pb-32 text-ink">
+    <div data-theme={sky} className="relative min-h-dvh pb-32 text-ink lg:flex lg:flex-col lg:pb-0">
       <Sky sky={sky} />
       <WeatherDefs />
-      <div className="relative mx-auto max-w-content">
-        <header className="flex h-14 items-center justify-between pt-3 pr-4 pl-5">
+      <PcHeader />
+      <div className="relative mx-auto max-w-content lg:flex lg:w-full lg:max-w-300 lg:flex-1 lg:flex-col lg:pb-8">
+        <header className="flex h-14 items-center justify-between pt-3 pr-4 pl-5 lg:hidden">
           <Logo />
           <Link
             href="/notifications"
@@ -224,6 +228,46 @@ export default function HomeScreen({ briefing, failed, onRetry }: Props) {
   );
 }
 
+// PC 배치: 위 줄 큰 카드·예보, 아래 줄 마감 충돌·새 안내, 오른쪽에 7일 안에 마감
+function pcGrid({
+  alert,
+  done,
+  clash,
+  news,
+  forecast,
+  week,
+}: Pick<Briefing, "alert" | "done" | "clash" | "news" | "forecast" | "week">) {
+  const line = (a: string, b: string, split: number) =>
+    Array.from({ length: 10 }, (_, i) => (a && b ? (i < split ? a : b) : a || b)).join(" ");
+  const rows = [
+    alert || done || forecast
+      ? line(alert ? "card" : done ? "done" : "", forecast ? "fc" : "", 6)
+      : "",
+    clash || news ? line(clash ? "clash" : "", news ? "news" : "", 5) : "",
+  ].filter(Boolean);
+  const cols = "repeat(10, minmax(0, 1fr))";
+  return {
+    "--areas": rows.length
+      ? rows.map((row) => `'${row}${week ? " week" : ""}'`).join(" ")
+      : week
+        ? "'week'"
+        : "none",
+    "--cols": rows.length && week ? `${cols} 420px` : rows.length ? cols : "minmax(0, 1fr)",
+    "--rows":
+      rows.length > 1
+        ? "minmax(min-content, 0.8fr) minmax(min-content, 1.2fr)"
+        : "minmax(min-content, 1fr)",
+  } as CSSProperties;
+}
+
+function Area({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div style={{ gridArea: name }} className="lg:flex lg:flex-col lg:*:flex-1">
+      {children}
+    </div>
+  );
+}
+
 function BriefingView({
   status,
   label,
@@ -235,28 +279,55 @@ function BriefingView({
   clash,
   news,
 }: Briefing) {
-  const newsCard = news && <NewsCard {...news} />;
-
+  const newsCard = news && (
+    <Area name="news">
+      <NewsCard {...news} />
+    </Area>
+  );
   return (
     <>
-      <section className="px-4 pt-10 pb-8 text-center">
+      <section className="px-4 pt-10 pb-8 text-center lg:pt-8 lg:pb-7">
         <p className="inline-flex items-center gap-2 text-hero-condition font-semibold">
           <WeatherIcon kind={status} size={30} />
           {label ?? KIND_LABEL[status]}
         </p>
-        <p className="mt-2 text-hero-number tabular-nums [text-shadow:0_4px_24px_rgba(0,0,0,0.18)]">
+        <p className="mt-2 text-hero-number tabular-nums [text-shadow:0_4px_24px_rgba(0,0,0,0.18)] lg:text-[112px] lg:leading-28">
           {statusCount ?? 0}
         </p>
+        <Today />
       </section>
 
-      <main className="flex flex-col gap-4 px-4">
-        {alert && <TodayCard {...alert} />}
-        {done && <Done items={done} />}
-        {clash && <ClashCard {...clash} />}
+      <main
+        style={pcGrid({ alert, done, clash, news, forecast, week })}
+        className="flex flex-col gap-4 px-4 lg:grid lg:flex-1 lg:grid-cols-(--cols) lg:grid-rows-(--rows) lg:gap-5.5 lg:px-0 lg:[grid-template-areas:var(--areas)]"
+      >
+        {alert && (
+          <Area name="card">
+            <TodayCard {...alert} />
+          </Area>
+        )}
+        {done && (
+          <Area name="done">
+            <Done items={done} />
+          </Area>
+        )}
+        {clash && (
+          <Area name="clash">
+            <ClashCard {...clash} />
+          </Area>
+        )}
         {status !== "none" && newsCard}
-        {forecast && <ForecastPreview {...forecast} />}
+        {forecast && (
+          <Area name="fc">
+            <ForecastPreview {...forecast} />
+          </Area>
+        )}
         {status === "none" && newsCard}
-        {week && <Week {...week} />}
+        {week && (
+          <Area name="week">
+            <Week {...week} />
+          </Area>
+        )}
       </main>
     </>
   );

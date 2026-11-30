@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import AppFrame from "@/components/AppFrame";
 import TabBar from "@/components/TabBar";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
@@ -10,7 +11,13 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://notice-forecast.vercel.app"),
   title: { default: "공지예보", template: "%s | 공지예보" },
   description: DESCRIPTION,
-  openGraph: { type: "website", siteName: "공지예보", title: "공지예보", description: DESCRIPTION, locale: "ko_KR" },
+  openGraph: {
+    type: "website",
+    siteName: "공지예보",
+    title: "공지예보",
+    description: DESCRIPTION,
+    locale: "ko_KR",
+  },
   applicationName: "공지예보",
   appleWebApp: { capable: true, title: "공지예보", statusBarStyle: "default" },
   icons: {
@@ -33,10 +40,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="h-full antialiased">
       <body className="min-h-full sm:bg-surface-200">
-        <div className="relative mx-auto min-h-dvh bg-surface-000 sm:max-w-phone sm:shadow-(--shadow-pop)">
+        <AppFrame>
           {children}
           <TabBar />
-        </div>
+        </AppFrame>
         <ServiceWorkerRegister />
       </body>
     </html>
