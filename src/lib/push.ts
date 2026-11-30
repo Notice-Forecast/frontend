@@ -1,4 +1,5 @@
 import { API_BASE, deletePushSubscription, savePushSubscription } from "./api";
+import { getMeta } from "./db";
 
 const KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
@@ -51,12 +52,25 @@ export async function enablePush(): Promise<PushResult> {
   const sub =
     (await pushManager.getSubscription()) ??
     (await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(KEY) }));
+  await save(sub);
+  return "subscribed";
+}
+
+const save = (sub: PushSubscription) => {
   const { endpoint, keys } = sub.toJSON();
-  await savePushSubscription({
+  return savePushSubscription({
     endpoint: endpoint!,
     keys: { p256dh: keys!.p256dh, auth: keys!.auth },
   });
-  return "subscribed";
+};
+
+// 아이폰은 구독이 조용히 바뀌는 일이 있어서, 알림이 허용된 상태면 열 때마다 현재 구독을 다시 보낸다
+export async function syncPush() {
+  if (!KEY || !pushSupported() || Notification.permission !== "granted") return;
+  if (!(await getMeta("deviceId"))) return;
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = await reg?.pushManager.getSubscription();
+  if (sub) await save(sub);
 }
 
 export async function disablePush() {
