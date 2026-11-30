@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { BellPlus, Plus, Search } from "@/components/icons";
+import { BellOff, BellPlus, Plus, Search } from "@/components/icons";
 import { EmptyState, LoadError, Spinner } from "@/components/states";
-import { MatchBadge, outlineButton } from "@/components/ui";
+import { outlineButton } from "@/components/ui";
 import { getForecasts } from "@/lib/api";
 import { forecastMeta, forecastWhen } from "@/lib/forecastView";
 import { useFollows } from "@/lib/subscriptions";
@@ -98,6 +98,12 @@ function List({ data }: { data: Data }) {
       <span>예보 받기</span>
     </button>
   );
+  const unfollow = (f: ForecastSummary) => (
+    <button type="button" onClick={() => change(f.seriesId, null)} className={outlineButton}>
+      <BellOff size={17} strokeWidth={2.2} />
+      <span>예보 취소</span>
+    </button>
+  );
 
   return (
     <>
@@ -137,7 +143,7 @@ function List({ data }: { data: Data }) {
         <section className="pt-7">
           <h2 className="text-title-3 font-bold tracking-[-0.01em]">검색 결과 {items.length}</h2>
           <p className="mt-0.5 mb-1 text-footnote text-ink-muted">
-            구독 중인 예보는 오른쪽에 &apos;구독 중&apos;으로 표시돼요.
+            구독 중인 예보는 오른쪽에 &apos;예보 취소&apos; 버튼이 있어요.
           </p>
           <ul>
             {items.map((f) => (
@@ -145,7 +151,7 @@ function List({ data }: { data: Data }) {
                 key={f.seriesId}
                 item={f}
                 meta={forecastMeta(f)}
-                action={sourceOf(f) ? <MatchBadge small>구독 중</MatchBadge> : follow(f)}
+                action={sourceOf(f) ? unfollow(f) : follow(f)}
               />
             ))}
           </ul>
@@ -166,7 +172,7 @@ function List({ data }: { data: Data }) {
                     key={f.seriesId}
                     item={f}
                     meta={forecastMeta(f)}
-                    action={<MatchBadge small>구독 중</MatchBadge>}
+                    action={unfollow(f)}
                   />
                 ))}
               </ul>
