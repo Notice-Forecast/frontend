@@ -133,22 +133,30 @@ export function EmptyState({
   title,
   children,
   action,
+  large,
 }: {
   art: ArtName;
   title: ReactNode;
   children?: ReactNode;
   action?: ReactNode;
+  large?: boolean;
 }) {
   return (
     <div className="flex min-h-[55dvh] flex-col items-center justify-center px-8 pb-10 text-center">
-      <span className="float grid size-26 place-items-center rounded-full bg-brand-soft">
+      <span
+        className={`float grid size-26 place-items-center rounded-full bg-brand-soft ${large ? "lg:size-32" : ""}`}
+      >
         <EmptyArt name={art} />
       </span>
-      <h2 className="mt-5 max-w-75 text-[20px] leading-7 font-bold tracking-[-0.01em] text-balance">
+      <h2
+        className={`mt-5 max-w-75 text-[20px] leading-7 font-bold tracking-[-0.01em] text-balance ${large ? "lg:mt-6 lg:max-w-none lg:text-[26px] lg:leading-[34px]" : ""}`}
+      >
         {title}
       </h2>
       {children && (
-        <p className="mt-1.5 max-w-75 text-[15px] leading-[22px] text-ink-muted text-balance">
+        <p
+          className={`mt-1.5 max-w-75 text-[15px] leading-[22px] text-ink-muted text-balance ${large ? "lg:mt-2 lg:max-w-105 lg:text-[16px] lg:leading-6" : ""}`}
+        >
           {children}
         </p>
       )}
