@@ -246,7 +246,7 @@ function Readable(n: ReadableDetail & StatusHandler) {
     <>
       <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
         <div className="flex items-center gap-2">
-          {!n.applied && n.kind && <KindLabel kind={n.kind} />}
+          {!n.applied && n.myStatus !== "DISMISSED" && n.kind && <KindLabel kind={n.kind} />}
           <VerdictBadge planned={n.planned} applied={n.applied} info={n.info} verdict={n.verdict} />
           {n.simulated && <Simulated />}
           {n.due ? (
@@ -429,6 +429,7 @@ function Readable(n: ReadableDetail & StatusHandler) {
       <div aria-hidden className="h-44" />
       <div className="fixed inset-x-0 bottom-0 z-10 bg-[linear-gradient(180deg,transparent,var(--color-surface-000)_24px)] px-4 pt-7 pb-[calc(28px+env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-phone">
         <PlanButtons
+          key={`${n.id}-${n.myStatus}`}
           id={n.id}
           title={n.title}
           deadlineAt={n.deadlineAt}

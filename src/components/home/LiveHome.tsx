@@ -11,6 +11,7 @@ import { getProfile } from "@/lib/profile";
 import { shouldAskNotify } from "@/lib/push";
 import type { Briefing } from "@/types/briefing";
 import HomeScreen from "./HomeScreen";
+import { useResume } from "@/lib/useResume";
 
 async function load() {
   const profile = await getProfile();
@@ -44,6 +45,7 @@ export default function LiveHome() {
   const [briefing, setBriefing] = useState<Briefing>();
   const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState(0);
+  useResume(() => setVersion((v) => v + 1));
 
   useEffect(() => {
     if (shouldAskNotify()) return router.replace("/onboarding/notify");

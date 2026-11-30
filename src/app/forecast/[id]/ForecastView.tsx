@@ -30,21 +30,24 @@ export default function ForecastView({ id }: { id: number }) {
     Promise.all([getForecast(id), getForecasts().catch(() => null)])
       .then(async ([detail, list]) => {
         const forecast = toForecast(detail);
-        const last = forecast.latestNoticeId
-          ? await getNotice(forecast.latestNoticeId).catch(() => null)
-          : null;
+        const last =
+          !detail.department && forecast.latestNoticeId
+            ? await getNotice(forecast.latestNoticeId).catch(() => null)
+            : null;
         setState({
           forecast,
-          dept: last && deptName(last),
+          dept: detail.department ?? (last && deptName(last)),
           source: detail.follow
-            ? (list?.following.find((f) => f.seriesId === id)?.source ?? "MANUAL")
+            ? (detail.follow.source ??
+              list?.following.find((f) => f.seriesId === id)?.source ??
+              "MANUAL")
             : null,
           suggested: Boolean(list?.recommended.some((f) => f.seriesId === id)),
         });
       })
       .catch((e) =>
         setState({
-          error: e instanceof ApiError && e.code === "SERIES_NOT_FOUND" ? "missing" : "failed",
+          error: e instanceof ApiError && e.status === 404 ? "missing" : "failed",
         })
       );
   }, [id, version]);
@@ -135,7 +138,7 @@ function Body({ forecast, dept, source, suggested }: Loaded) {
         <p className="text-callout text-ink-muted">{prep}</p>
       </Section>
 
-      <Subscription id={id} initial={source} suggested={suggested} />
+      <Subscription key={`${id}-${source}`} id={id} initial={source} suggested={suggested} />
     </>
   );
 }

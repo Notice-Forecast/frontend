@@ -9,6 +9,7 @@ import { getForecasts } from "@/lib/api";
 import { forecastMeta, forecastWhen } from "@/lib/forecastView";
 import { useFollows } from "@/lib/subscriptions";
 import type { ForecastList as Data, ForecastSummary } from "@/types/api";
+import { useResume } from "@/lib/useResume";
 
 function Item({ item, meta, action }: { item: ForecastSummary; meta: string; action: ReactNode }) {
   return (
@@ -24,13 +25,14 @@ function Item({ item, meta, action }: { item: ForecastSummary; meta: string; act
 }
 
 export default function ForecastList() {
-  const [data, setData] = useState<Data>();
+  const [data, setData] = useState<{ list: Data; at: number }>();
   const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState(0);
+  useResume(() => setVersion((v) => v + 1));
 
   useEffect(() => {
     getForecasts()
-      .then(setData)
+      .then((list) => setData({ list, at: Date.now() }))
       .catch(() => setFailed(true));
   }, [version]);
 
@@ -45,7 +47,7 @@ export default function ForecastList() {
       />
     );
   if (!data) return <Spinner label="예보를 불러오고 있어요" />;
-  return <List data={data} />;
+  return <List key={data.at} data={data.list} />;
 }
 
 function List({ data }: { data: Data }) {
@@ -85,13 +87,17 @@ function List({ data }: { data: Data }) {
   const subscribed = items.filter((f) => sourceOf(f));
   const recommended = items.filter((f) => !sourceOf(f));
   const follow = (f: ForecastSummary) => (
-    <button type="button" onClick={() => change(f.seriesId, "RECOMMENDED")} className={outlineButton}>
+    <button
+      type="button"
+      onClick={() =>
+        change(f.seriesId, data.recommended.some((r) => r.seriesId === f.seriesId) ? "RECOMMENDED" : "MANUAL")
+      }
+      className={outlineButton}
+    >
       <BellPlus size={17} strokeWidth={2.2} />
       <span>예보 받기</span>
     </button>
   );
-  const meta = (f: ForecastSummary) =>
-    sourceOf(f) === "MANUAL" ? `${forecastMeta(f)} · 직접 구독` : forecastMeta(f);
 
   return (
     <>
@@ -138,7 +144,7 @@ function List({ data }: { data: Data }) {
               <Item
                 key={f.seriesId}
                 item={f}
-                meta={meta(f)}
+                meta={forecastMeta(f)}
                 action={sourceOf(f) ? <MatchBadge small>구독 중</MatchBadge> : follow(f)}
               />
             ))}
@@ -159,7 +165,7 @@ function List({ data }: { data: Data }) {
                   <Item
                     key={f.seriesId}
                     item={f}
-                    meta={meta(f)}
+                    meta={forecastMeta(f)}
                     action={<MatchBadge small>구독 중</MatchBadge>}
                   />
                 ))}
@@ -190,7 +196,7 @@ function List({ data }: { data: Data }) {
                 <Item
                   key={f.seriesId}
                   item={f}
-                  meta={meta(f)}
+                  meta={forecastMeta(f)}
                   action={follow(f)}
                 />
               ))}

@@ -80,7 +80,7 @@ export default function ScrollChips<K extends string>({
         className="flex cursor-grab touch-pan-x gap-2 overflow-x-auto overscroll-x-contain select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {chips
-          .filter((chip, i) => i === 0 || chip.count > 0)
+          .filter((chip, i) => i === 0 || chip.count > 0 || chip.key === value)
           .map((chip) => {
             const on = chip.key === value;
             return (
