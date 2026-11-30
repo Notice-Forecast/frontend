@@ -62,6 +62,7 @@ const REASON_ICON: Record<ReasonIcon, typeof Info> = {
   roster: List,
   mismatch: Alert,
   pending: Clock,
+  info: Info,
 };
 
 function VerdictBadge({
