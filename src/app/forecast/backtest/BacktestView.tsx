@@ -209,6 +209,10 @@ function PcView({ data }: { data: Backtest }) {
           <div className="flex items-center gap-5">
             <span className="hidden gap-3.5 text-[12px] text-ink-muted xl:inline-flex">
               <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-4.5 rounded-full bg-brand/15" />
+                적중 범위
+              </span>
+              <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-4.5 rounded-full bg-surface-200 ring-2 ring-pre ring-inset" />
                 예측 기간
               </span>
@@ -266,7 +270,7 @@ function PcView({ data }: { data: Backtest }) {
                   {dates(item)}
                 </span>
               </span>
-              <Bar item={item} />
+              <Bar item={item} band />
               <span
                 className={`text-right text-[14px] font-bold ${item.result === "HIT" ? "text-brand-text" : "text-warning-text"}`}
               >
