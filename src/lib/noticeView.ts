@@ -16,6 +16,7 @@ import type { Kind } from "./kind";
 import type { Profile } from "./profile";
 import { type Seen, unseenChange } from "./seen";
 import { eulReul } from "./josa";
+import { safeUrl } from "./safeUrl";
 
 const TOPIC_OF: Record<string, Topic> = {
   ACADEMIC: "ACADEMIC",
@@ -229,8 +230,8 @@ export function toDetail(n: Notice, profile: Profile, seen: Seen = {}): NoticeDe
     dept: deptName(n),
     posted: monthDay(n.postedAt),
     source: `${n.sourceName}${n.department ? ` ${n.department}` : ""} 공지`,
-    url: n.sourceUrl,
-    attachments: n.attachments ?? [],
+    url: safeUrl(n.sourceUrl),
+    attachments: (n.attachments ?? []).map((a) => ({ ...a, url: safeUrl(a.url) })),
     previous: previousOf(n),
   };
 
