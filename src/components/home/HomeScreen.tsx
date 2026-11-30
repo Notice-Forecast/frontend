@@ -109,8 +109,7 @@ function NewsCard({ count, items }: News) {
   return (
     <article className="glass rounded-lg px-5 pt-4 text-ink">
       <p className={`${cardHead} mb-0! text-(--news)`}>
-        <Info size={14} />
-        새 안내 {count}건
+        <Info size={14} />새 안내 {count}건
       </p>
       {items.map((n) => (
         <Link key={n.href} href={n.href} className="block border-b border-line py-3 text-ink">
@@ -176,10 +175,10 @@ function Done({ items }: { items: DoneItem[] }) {
           key={title}
           className="grid min-h-13 grid-cols-[28px_1fr_auto] items-center gap-2 border-b border-line text-callout last:border-0"
         >
-          <span className="grid size-5.5 place-items-center rounded-full bg-today text-sky-top">
-            <Check size={14} strokeWidth={3} />
+          <span className="grid size-4.5 place-items-center rounded-full border-[1.5px] border-white text-white">
+            <Check size={10} strokeWidth={3.5} />
           </span>
-          {title}
+          <span className="line-clamp-2">{title}</span>
           <span className="text-footnote text-ink-muted tabular-nums">{date} 완료</span>
         </div>
       ))}
@@ -229,8 +228,6 @@ function BriefingView({
   status,
   label,
   statusCount,
-  count,
-  summary,
   alert,
   done,
   forecast,
@@ -238,26 +235,27 @@ function BriefingView({
   clash,
   news,
 }: Briefing) {
+  const newsCard = news && <NewsCard {...news} />;
+
   return (
     <>
-      <section className="px-4 py-10 text-center">
+      <section className="px-4 pt-10 pb-8 text-center">
         <p className="inline-flex items-center gap-2 text-hero-condition font-semibold">
           <WeatherIcon kind={status} size={30} />
-          {label ?? KIND_LABEL[status]} {statusCount}
+          {label ?? KIND_LABEL[status]}
         </p>
         <p className="mt-2 text-hero-number tabular-nums [text-shadow:0_4px_24px_rgba(0,0,0,0.18)]">
-          {count}
+          {statusCount ?? 0}
         </p>
-        <p className="mt-1.5 text-hero-condition">오늘 시작할 일</p>
-        <p className="mt-1.5 text-headline font-medium text-ink-muted">{summary}</p>
       </section>
 
       <main className="flex flex-col gap-4 px-4">
         {alert && <TodayCard {...alert} />}
         {done && <Done items={done} />}
         {clash && <ClashCard {...clash} />}
-        {news && <NewsCard {...news} />}
+        {status !== "none" && newsCard}
         {forecast && <ForecastPreview {...forecast} />}
+        {status === "none" && newsCard}
         {week && <Week {...week} />}
       </main>
     </>

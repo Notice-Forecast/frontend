@@ -10,7 +10,7 @@ import type {
   Reading,
   TidiedNotice,
 } from "@/types/notice";
-import { dateTime, daysLeft, due, isPast, monthDay, stamp, toTime, withinHours } from "./dates";
+import { dateTime, due, isPast, monthDay, stamp, toTime, withinHours } from "./dates";
 import { CHECK_HINT, judge, type Verdict } from "./judge";
 import type { Kind } from "./kind";
 import type { Profile } from "./profile";

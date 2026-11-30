@@ -1,9 +1,19 @@
 import type { Notice, NoticeListItem } from "@/types/api";
 import type { AlertCard, Briefing, Clash, News, WeekItem } from "@/types/briefing";
-import { DAY, dateTime, daysLeft, due, isPast, monthDay, toTime, weekday, withinHours } from "./dates";
+import {
+  DAY,
+  dateTime,
+  daysLeft,
+  due,
+  isPast,
+  monthDay,
+  toTime,
+  weekday,
+  withinHours,
+} from "./dates";
 import { deptName } from "./noticeView";
 import { judge } from "./judge";
-import { KIND_LABEL, type Kind } from "./kind";
+import type { Kind } from "./kind";
 import type { Profile } from "./profile";
 import { type Seen, unseenChange } from "./seen";
 
@@ -39,21 +49,20 @@ export function buildBriefing(
 ): Briefing {
   const planned = (n: NoticeListItem) => n.myStatus === "PLANNED";
   const mine = open.filter(
-    (n) => n.myStatus !== "DISMISSED" && n.myStatus !== "APPLIED" && (planned(n) || fits(n, profile))
+    (n) =>
+      n.myStatus !== "DISMISSED" && n.myStatus !== "APPLIED" && (planned(n) || fits(n, profile))
   );
 
   const tasks: Task[] = [];
   for (const n of mine) {
     const href = `/notices/${n.id}`;
-    if (n.deadlineAt && withinHours(n.deadlineAt, 72, now)) {
+    if (planned(n) && n.deadlineAt && withinHours(n.deadlineAt, 72, now)) {
       tasks.push({
         kind: "deadline",
         card: {
           kind: "deadline",
           title: `${n.title} ${due(n.deadlineAt, now)} 마감`,
-          body: planned(n)
-            ? "신청 예정으로 둔 공지예요. 마감 전에 꼭 신청하세요."
-            : "나에게 맞는 공지예요. 마감이 3일도 안 남았어요.",
+          body: "신청 예정으로 둔 공지예요. 마감 전에 꼭 신청하세요.",
           meta: `${deptName(n)} · 마감 ${dateTime(n.deadlineAt)}`,
           href,
         },
@@ -134,7 +143,7 @@ export function buildBriefing(
   });
 
   const byWeek = new Map<number, NoticeListItem[]>();
-  for (const n of mine) {
+  for (const n of mine.filter(planned)) {
     if (!n.deadlineAt || isPast(n.deadlineAt, now)) continue;
     const key = mondayOf(n.deadlineAt);
     byWeek.set(key, [...(byWeek.get(key) ?? []), n]);
@@ -152,11 +161,16 @@ export function buildBriefing(
           : `${monthDay(new Date(crowded[0] * DAY).toISOString())} 주`,
     items: crowded[1]
       .sort((a, b) => toTime(a.deadlineAt!) - toTime(b.deadlineAt!))
-      .map((n) => ({ href: `/notices/${n.id}`, title: `${monthDay(n.deadlineAt!, true)} · ${n.title}` })),
+      .map((n) => ({
+        href: `/notices/${n.id}`,
+        title: `${monthDay(n.deadlineAt!, true)} · ${n.title}`,
+      })),
   };
 
   const fresh = open
-    .filter((n) => n.kind === "INFO" && n.isNew && n.myStatus !== "DISMISSED" && visible(n, profile))
+    .filter(
+      (n) => n.kind === "INFO" && n.isNew && n.myStatus !== "DISMISSED" && visible(n, profile)
+    )
     .sort((a, b) => toTime(b.postedAt) - toTime(a.postedAt));
   const news: News | undefined = fresh.length
     ? {
@@ -170,7 +184,12 @@ export function buildBriefing(
     : undefined;
 
   const done = applied
-    .filter((n) => n.myStatus === "APPLIED" && n.myStatusUpdatedAt && mondayOf(n.myStatusUpdatedAt) === thisWeek)
+    .filter(
+      (n) =>
+        n.myStatus === "APPLIED" &&
+        n.myStatusUpdatedAt &&
+        mondayOf(n.myStatusUpdatedAt) === thisWeek
+    )
     .map((n) => ({ title: n.title, date: monthDay(n.myStatusUpdatedAt!) }));
 
   const shared = {
@@ -184,11 +203,6 @@ export function buildBriefing(
       ...shared,
       status: top.kind,
       statusCount: count(top.kind),
-      count: tasks.length,
-      summary: order
-        .filter((kind) => count(kind))
-        .map((kind) => `${KIND_LABEL[kind]} ${count(kind)}`)
-        .join(" · "),
       alert: top.card,
     };
   }
@@ -200,17 +214,13 @@ export function buildBriefing(
       status: "prep",
       label: "신청 중",
       statusCount: active,
-      count: tasks.length,
-      summary: top ? `준비 시작 ${count("prep")}` : "오늘 시작할 준비는 없어요",
       alert: top?.card,
     };
   }
 
   return {
-    ...shared,
+    news,
     status: "none",
-    count: 0,
-    summary: done.length ? `이번 주 신청 ${done.length}건을 모두 끝냈어요` : "오늘은 챙길 공지가 없어요",
     done: done.length ? done : undefined,
   };
 }

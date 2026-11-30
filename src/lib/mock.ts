@@ -38,8 +38,6 @@ export const briefings: Record<Sky, Briefing> = {
   storm: {
     status: "deadline",
     statusCount: 1,
-    count: 2,
-    summary: "오늘 18:00 마감 · 예보 1",
     alert: {
       kind: "deadline",
       title: "계절학기 수강신청 오늘 18:00 마감",
@@ -68,8 +66,6 @@ export const briefings: Record<Sky, Briefing> = {
   caution: {
     status: "changed",
     statusCount: 1,
-    count: 1,
-    summary: "기숙사 제출 서류 추가 · 예보 1",
     alert: {
       kind: "changed",
       title: "동계 기숙사 입사 신청 — 제출 서류 추가",
@@ -86,8 +82,6 @@ export const briefings: Record<Sky, Briefing> = {
   cloudy: {
     status: "new",
     statusCount: 1,
-    count: 1,
-    summary: "나에게 해당되는 공지 · 예보 1",
     alert: {
       kind: "new",
       title: "동계 기숙사 입사 신청 — 해당돼요",
@@ -101,8 +95,6 @@ export const briefings: Record<Sky, Briefing> = {
   clear: {
     status: "prep",
     statusCount: 1,
-    count: 1,
-    summary: "건강 확인 서류 발급 · 예보 1",
     alert: {
       kind: "prep",
       title: "건강 확인 서류 오늘 발급하기",
@@ -122,8 +114,6 @@ export const briefings: Record<Sky, Briefing> = {
   },
   rainbow: {
     status: "none",
-    count: 0,
-    summary: "이번 주 신청 3건을 모두 끝냈어요",
     done: [
       { title: "계절학기 수강신청", date: "11/18" },
       { title: "동계 기숙사 입사 신청", date: "11/19" },
@@ -132,4 +122,3 @@ export const briefings: Record<Sky, Briefing> = {
     forecast: scholarship,
   },
 };
-
