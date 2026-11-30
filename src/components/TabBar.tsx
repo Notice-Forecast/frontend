@@ -1,5 +1,6 @@
 "use client";
 
+import { isWideRoute } from "./AppFrame";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
@@ -97,7 +98,8 @@ const LensTabs = () =>
 
 export default function TabBar() {
   const router = useRouter();
-  const index = tabOf(usePathname());
+  const pathname = usePathname();
+  const index = tabOf(pathname);
   const sky = useSyncExternalStore(
     subscribe,
     () => theme,
@@ -295,7 +297,7 @@ export default function TabBar() {
     <div
       data-theme={sky}
       className={`pointer-events-none fixed inset-x-0 bottom-0 z-10 bg-linear-to-t from-(--nav-fade) from-60% to-transparent px-4 pt-10 pb-[max(20px,calc(env(safe-area-inset-bottom)-12px))] sm:mx-auto sm:max-w-phone ${
-        index === 0 ? "lg:hidden" : ""
+        isWideRoute(pathname) ? "lg:hidden" : ""
       }`}
     >
       <svg width="0" height="0" className="absolute" aria-hidden>

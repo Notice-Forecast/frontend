@@ -254,7 +254,6 @@
   transform-origin: 50% 50%;
 }
 
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -364,5 +363,18 @@
   .read-scan,
   .read-reading {
     display: none;
+  }
+}
+
+@utility scroll-slim {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(34, 40, 49, 0.16);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(34, 40, 49, 0.3);
   }
 }

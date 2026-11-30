@@ -1,12 +1,12 @@
 import Logo from "@/components/Logo";
 
 export const split =
-  "lg:mx-auto lg:grid lg:min-h-0 lg:w-full lg:max-w-300 lg:flex-1 lg:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] lg:grid-rows-[1fr_auto_auto_1fr_auto] lg:bg-[linear-gradient(var(--color-line),var(--color-line))] lg:bg-[length:1px_100%] lg:bg-[position:45%_0] lg:bg-no-repeat lg:[grid-template-areas:'._main'_'intro_main'_'aside_main'_'._main'_'._foot']";
+  "lg:mx-auto lg:grid lg:min-h-0 lg:w-full lg:max-w-[min(75rem,calc(100%-4rem))] lg:flex-1 lg:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] lg:grid-rows-[1fr_auto_auto_1fr_auto] lg:bg-[linear-gradient(var(--color-line),var(--color-line))] lg:bg-[length:1px_100%] lg:bg-[position:45%_0] lg:bg-no-repeat lg:[grid-template-areas:'._main'_'intro_main'_'aside_main'_'._main'_'._foot']";
 
 export function PcBar() {
   return (
     <header className="hidden h-16 flex-none items-center border-b border-line px-10 lg:flex">
-      <Logo size={32} />
+      <Logo size={32} tile />
     </header>
   );
 }

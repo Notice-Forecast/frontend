@@ -27,10 +27,17 @@ export default function NoticeItem({
   due,
   match,
   href,
-}: NoticeRow) {
+  active,
+}: NoticeRow & { active?: boolean }) {
   const tone = (kind && KIND_TEXT[kind]) ?? "text-ink-muted";
   return (
-    <Link href={href} className="block border-b border-line py-4 text-ink last:border-0">
+    <Link
+      href={href}
+      scroll={false}
+      className={`block border-b border-line py-4 text-ink last:border-0 lg:rounded-[14px] lg:px-4 ${
+        active ? "lg:border-transparent lg:bg-surface-200" : ""
+      }`}
+    >
       {(kind || due) && (
         <span className="mb-1.5 flex items-center justify-between text-label font-bold">
           {kind ? (

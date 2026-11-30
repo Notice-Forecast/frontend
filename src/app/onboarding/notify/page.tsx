@@ -1,5 +1,5 @@
 import BackButton from "@/components/BackButton";
-import Logo from "@/components/Logo";
+import PushPreview from "@/components/PushPreview";
 import { Bell, Calendar, Clock, Info, Rays, Refresh } from "@/components/icons";
 import { Section } from "@/components/ui";
 import { PcBar, Step, pcTitle, split } from "../pc";
@@ -45,22 +45,10 @@ export default function NotifyPage() {
         </section>
 
         <div className="hidden pt-8 pr-12 [grid-area:aside] lg:block">
-          <div className="rounded-2xl bg-surface-200 p-5">
-            <div className="rounded-[14px] bg-surface-000 px-3.5 py-3 shadow-[0_8px_24px_rgba(15,23,34,0.12),0_0_0_1px_rgba(15,23,34,0.06)]">
-              <p className="flex items-center gap-2 text-[12px] text-ink-muted">
-                <span className="text-ink [&>span]:gap-1.5 [&>span]:text-[12px] [&>span]:font-bold">
-                  <Logo size={18} />
-                </span>
-                <span className="ml-auto">지금</span>
-              </p>
-              <p className="mt-1.5 text-[14px] leading-5 font-bold">
-                공지 변경 · 계절학기 수강신청
-              </p>
-              <p className="mt-0.5 text-[13px] leading-[19px]">
-                마감이 11/16 18:00에서 11/18 18:00로 바뀌었어요.
-              </p>
-            </div>
-          </div>
+          <PushPreview
+            title="공지 변경 · 계절학기 수강신청"
+            body="마감이 11/16 18:00에서 11/18 18:00로 바뀌었어요."
+          />
         </div>
 
         <Section title="아이폰이라면" className="standalone:hidden lg:hidden">

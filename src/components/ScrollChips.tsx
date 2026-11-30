@@ -66,7 +66,7 @@ export default function ScrollChips<K extends string>({
   };
 
   return (
-    <div className="relative mx-5">
+    <div className="relative mx-5 lg:mx-0 lg:min-w-0 lg:flex-1">
       <div
         ref={row}
         role="radiogroup"
