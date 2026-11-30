@@ -120,7 +120,11 @@ export function buildBriefing(
     return {
       day: left === 0 ? "오늘" : weekday(n.deadlineAt!),
       kind: task?.kind ?? null,
-      note: planned(n) ? "신청 예정" : "해당",
+      note: planned(n)
+        ? "신청 예정"
+        : judge(n.conditions, profile).verdict === "conditional"
+          ? "조건부"
+          : "해당",
       title: n.title,
       bar: [0, Math.max(10, Math.round(((left + 1) / 7) * 100))],
       hot: left <= 2,

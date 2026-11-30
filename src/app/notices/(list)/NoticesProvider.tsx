@@ -6,6 +6,7 @@ import { getAllNotices } from "@/lib/api";
 import { sortNotices } from "@/lib/noticeView";
 import { getProfile } from "@/lib/profile";
 import { getSeen } from "@/lib/seen";
+import { useResume } from "@/lib/useResume";
 
 type Data = ReturnType<typeof sortNotices>;
 
@@ -35,6 +36,7 @@ export default function NoticesProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Data>();
   const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState(0);
+  useResume(() => setVersion((v) => v + 1));
 
   useEffect(() => {
     load()

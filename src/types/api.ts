@@ -173,8 +173,9 @@ export interface ForecastDetail extends Omit<ForecastSummary, "pastCount"> {
   reason: string;
   past: { term: string; postedAt: string; noticeId: number }[];
   prepare: string[];
-  follow: { notify: ForecastNotify } | null;
+  follow: { notify: ForecastNotify; source?: FollowSource } | null;
   semesterEnd?: string;
+  department?: string | null;
 }
 
 export type NotificationType =

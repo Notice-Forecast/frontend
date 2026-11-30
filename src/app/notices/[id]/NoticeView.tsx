@@ -49,7 +49,7 @@ export default function NoticeView({ id }: { id: number }) {
       })
       .catch((e) =>
         setState({
-          error: e instanceof ApiError && e.code === "NOTICE_NOT_FOUND" ? "missing" : "failed",
+          error: e instanceof ApiError && e.status === 404 ? "missing" : "failed",
         })
       );
   }, [id, version, router]);

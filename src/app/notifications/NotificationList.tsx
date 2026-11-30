@@ -20,9 +20,13 @@ const TYPE: Record<NotificationType, { label: string; tone: string; kind?: Kind 
   SERIES_POSTED: { label: "예보 게시", tone: "text-brand-text" },
 };
 
+const sinceMonday = () => (new Date(Date.now() + 9 * 3600_000).getUTCDay() + 6) % 7;
+
 const dayLabel = (at: string) => {
   const ago = -daysLeft(at);
-  return ago <= 0 ? "오늘" : ago === 1 ? "어제" : "이번 주";
+  if (ago <= 0) return "오늘";
+  if (ago === 1) return "어제";
+  return ago <= sinceMonday() ? "이번 주" : "지난주";
 };
 
 const hrefOf = (n: NotificationItem) => (n.noticeId ? `/notices/${n.noticeId}` : undefined);
