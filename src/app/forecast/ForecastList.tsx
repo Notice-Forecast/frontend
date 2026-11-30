@@ -58,7 +58,11 @@ function List({ data }: { data: Data }) {
   useEffect(() => {
     if (!q) return;
     const timer = setTimeout(
-      () => getForecasts(q).then((data) => setFound({ q, data }), () => {}),
+      () =>
+        getForecasts(q).then(
+          (data) => setFound({ q, data }),
+          () => {}
+        ),
       300
     );
     return () => clearTimeout(timer);
@@ -66,9 +70,11 @@ function List({ data }: { data: Data }) {
 
   const searched = q && found?.q === q ? found.data : undefined;
   const searching = Boolean(q) && !searched;
-  const items = searched
-    ? [...searched.following, ...searched.recommended]
-    : [...data.following, ...data.recommended].filter((f) => f.name.includes(q));
+  const uniq = (list: ForecastSummary[]) => [...new Map(list.map((f) => [f.seriesId, f])).values()];
+  const source = searched ?? data;
+  const items = uniq([...source.following, ...source.recommended, ...(source.all ?? [])]).filter(
+    (f) => searched || f.name.includes(q)
+  );
   const {
     follows: subs,
     change,
@@ -85,12 +91,20 @@ function List({ data }: { data: Data }) {
       ? subs[f.seriesId]
       : (searched?.following.find((x) => x.seriesId === f.seriesId)?.source ?? null);
   const subscribed = items.filter((f) => sourceOf(f));
-  const recommended = items.filter((f) => !sourceOf(f));
+  const recommended = items.filter(
+    (f) => !sourceOf(f) && data.recommended.some((r) => r.seriesId === f.seriesId)
+  );
+  const others = (data.all ?? []).filter(
+    (f) => !sourceOf(f) && !data.recommended.some((r) => r.seriesId === f.seriesId)
+  );
   const follow = (f: ForecastSummary) => (
     <button
       type="button"
       onClick={() =>
-        change(f.seriesId, data.recommended.some((r) => r.seriesId === f.seriesId) ? "RECOMMENDED" : "MANUAL")
+        change(
+          f.seriesId,
+          data.recommended.some((r) => r.seriesId === f.seriesId) ? "RECOMMENDED" : "MANUAL"
+        )
       }
       className={outlineButton}
     >
@@ -136,8 +150,7 @@ function List({ data }: { data: Data }) {
           }
         >
           매 학기 반복되는 공지만 예보해요.
-          <br />
-          더 짧은 이름으로 찾아보세요. 예: 졸업, 장학
+          <br />더 짧은 이름으로 찾아보세요. 예: 졸업, 장학
         </EmptyState>
       ) : q ? (
         <section className="pt-7">
@@ -168,12 +181,7 @@ function List({ data }: { data: Data }) {
             {subscribed.length ? (
               <ul>
                 {subscribed.map((f) => (
-                  <Item
-                    key={f.seriesId}
-                    item={f}
-                    meta={forecastMeta(f)}
-                    action={unfollow(f)}
-                  />
+                  <Item key={f.seriesId} item={f} meta={forecastMeta(f)} action={unfollow(f)} />
                 ))}
               </ul>
             ) : (
@@ -199,12 +207,7 @@ function List({ data }: { data: Data }) {
             </p>
             <ul>
               {recommended.map((f) => (
-                <Item
-                  key={f.seriesId}
-                  item={f}
-                  meta={forecastMeta(f)}
-                  action={follow(f)}
-                />
+                <Item key={f.seriesId} item={f} meta={forecastMeta(f)} action={follow(f)} />
               ))}
             </ul>
             {!recommended.length && (
@@ -215,6 +218,19 @@ function List({ data }: { data: Data }) {
               </p>
             )}
           </section>
+
+          {others.length > 0 && (
+            <section className="-mx-5 mt-2 border-t-8 border-surface-200 px-5 pt-7">
+              <h2 className="mb-1 text-title-3 font-bold tracking-[-0.01em]">
+                그 외 {others.length}
+              </h2>
+              <ul>
+                {others.map((f) => (
+                  <Item key={f.seriesId} item={f} meta={forecastMeta(f)} action={follow(f)} />
+                ))}
+              </ul>
+            </section>
+          )}
         </>
       )}
     </>

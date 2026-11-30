@@ -169,6 +169,7 @@ export interface ForecastFollow extends ForecastSummary {
 export interface ForecastList {
   following: ForecastFollow[];
   recommended: ForecastSummary[];
+  all?: ForecastSummary[];
 }
 
 export interface ForecastDetail extends Omit<ForecastSummary, "pastCount"> {
