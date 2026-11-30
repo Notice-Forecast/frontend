@@ -31,7 +31,7 @@ const EMPTY: Profile = {
   grade: "",
   status: "",
   gpa: null,
-  dormNotices: true,
+  dormNotices: false,
   intl: false,
 };
 
