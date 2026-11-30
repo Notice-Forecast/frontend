@@ -3,7 +3,8 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-const WIDE = /^\/(home\/[^/]+|notices(\/hidden|\/dismissed)?|forecast|onboarding(\/notify)?|settings)?$/;
+const WIDE =
+  /^\/(home\/[^/]+|notices(\/hidden|\/dismissed)?|forecast(\/backtest)?|onboarding(\/notify)?|settings)?$/;
 
 export const isWideRoute = (path: string) => WIDE.test(path);
 
