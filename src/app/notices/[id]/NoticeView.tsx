@@ -12,6 +12,8 @@ import { cacheNotices, getCachedNotice } from "@/lib/db";
 import { toDetail } from "@/lib/noticeView";
 import { getProfile, type Profile } from "@/lib/profile";
 import { getSeen, markSeen, type Seen } from "@/lib/seen";
+import { useWide } from "@/lib/useWide";
+import { useNotices } from "../(list)/NoticesProvider";
 import type { MyStatus, Notice } from "@/types/api";
 import NoticeBody from "./NoticeBody";
 
@@ -29,14 +31,17 @@ async function load(id: number) {
     cacheNotices([notice]).catch(() => {});
     return notice;
   } catch (e) {
-    const cached = e instanceof ApiError ? undefined : await getCachedNotice(id).catch(() => undefined);
+    const cached =
+      e instanceof ApiError ? undefined : await getCachedNotice(id).catch(() => undefined);
     if (!cached) throw e;
     return cached;
   }
 }
 
-export default function NoticeView({ id }: { id: number }) {
+export default function NoticeView({ id, embedded }: { id: number; embedded?: boolean }) {
   const router = useRouter();
+  const wide = useWide();
+  const { reload } = useNotices();
   const [state, setState] = useState<State>(null);
   const [version, setVersion] = useState(0);
 
@@ -54,6 +59,10 @@ export default function NoticeView({ id }: { id: number }) {
       );
   }, [id, version, router]);
 
+  useEffect(() => {
+    if (wide && !embedded) router.replace(`/notices?id=${id}`);
+  }, [wide, embedded, id, router]);
+
   const loaded = state && "notice" in state ? state : undefined;
   const detail = loaded && toDetail(loaded.notice, loaded.profile, loaded.seen);
 
@@ -62,7 +71,28 @@ export default function NoticeView({ id }: { id: number }) {
     const notice = { ...loaded.notice, myStatus };
     setState({ ...loaded, notice });
     cacheNotices([notice]).catch(() => {});
+    reload();
   };
+
+  const body = detail ? (
+    <NoticeBody {...detail} onStatus={onStatus} />
+  ) : !state ? (
+    <Spinner label="공지를 불러오고 있어요" />
+  ) : "error" in state && state.error === "missing" ? (
+    <EmptyState art="clouds" title="공지를 찾을 수 없어요">
+      삭제됐거나 주소가 바뀐 공지예요.
+    </EmptyState>
+  ) : (
+    <LoadError
+      what="공지"
+      onRetry={() => {
+        setState(null);
+        setVersion((v) => v + 1);
+      }}
+    />
+  );
+
+  if (embedded) return body;
 
   return (
     <div className="mx-auto max-w-content">
@@ -85,23 +115,7 @@ export default function NoticeView({ id }: { id: number }) {
           ) : undefined
         }
       />
-      {detail ? (
-        <NoticeBody {...detail} onStatus={onStatus} />
-      ) : !state ? (
-        <Spinner label="공지를 불러오고 있어요" />
-      ) : "error" in state && state.error === "missing" ? (
-        <EmptyState art="clouds" title="공지를 찾을 수 없어요">
-          삭제됐거나 주소가 바뀐 공지예요.
-        </EmptyState>
-      ) : (
-        <LoadError
-          what="공지"
-          onRetry={() => {
-            setState(null);
-            setVersion((v) => v + 1);
-          }}
-        />
-      )}
+      {body}
     </div>
   );
 }

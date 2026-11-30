@@ -6,6 +6,7 @@ import ScrollChips from "@/components/ScrollChips";
 import { ChevronRight } from "@/components/icons";
 import { EmptyState, LoadError, Spinner } from "@/components/states";
 import { useNotices } from "../NoticesProvider";
+import SplitView, { useSelected } from "../SplitView";
 
 const FILTERS = ["전체", "학년", "학적", "학과", "기타"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -13,20 +14,25 @@ type Filter = (typeof FILTERS)[number];
 export default function HiddenList() {
   const { data, failed, reload } = useNotices();
   const [filter, setFilter] = useState<Filter>("전체");
+  const items = data?.hidden ?? [];
+  const shown = filter === "전체" ? items : items.filter((n) => n.by === filter);
+  const { selected, hrefOf } = useSelected(
+    "/notices/hidden",
+    shown.map((n) => n.id)
+  );
 
   if (failed) return <LoadError what="공지" onRetry={reload} />;
   if (!data) return <Spinner label="공지를 불러오고 있어요" />;
 
-  const items = data.hidden;
   const count = (by: Filter) =>
     by === "전체" ? items.length : items.filter((n) => n.by === by).length;
-  const shown = filter === "전체" ? items : items.filter((n) => n.by === filter);
 
   return (
-    <>
-      {items.length ? (
-        <>
-          <div className="-mx-5 pt-3">
+    <SplitView
+      selected={selected}
+      filters={
+        items.length > 0 && (
+          <div className="-mx-5 pt-3 lg:mx-0 lg:pt-0">
             <ScrollChips
               label="숨긴 이유로 거르기"
               chips={FILTERS.map((key) => ({ key, label: key, count: count(key) }))}
@@ -34,12 +40,20 @@ export default function HiddenList() {
               onChange={setFilter}
             />
           </div>
+        )
+      }
+    >
+      {items.length ? (
+        <>
           <ul>
             {shown.map(({ id, title, reason }) => (
               <li key={id} className="border-b border-line last:border-0">
                 <Link
-                  href={`/notices/${id}`}
-                  className="flex min-h-tap items-center gap-3 py-4 text-ink"
+                  href={hrefOf(id)}
+                  scroll={false}
+                  className={`flex min-h-tap items-center gap-3 py-4 text-ink lg:rounded-[14px] lg:px-4 ${
+                    id === selected ? "lg:bg-surface-200" : ""
+                  }`}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-2 text-body leading-[23px]">{title}</span>
@@ -60,6 +74,6 @@ export default function HiddenList() {
           지금 열린 공지는 모두 내 학과·학년·학적에 맞았어요.
         </EmptyState>
       )}
-    </>
+    </SplitView>
   );
 }

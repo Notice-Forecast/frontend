@@ -6,7 +6,7 @@ export const split =
 export function PcBar() {
   return (
     <header className="hidden h-16 flex-none items-center border-b border-line px-10 lg:flex">
-      <Logo size={32} />
+      <Logo size={32} tile />
     </header>
   );
 }

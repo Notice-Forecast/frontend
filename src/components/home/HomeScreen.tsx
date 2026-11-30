@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import PcHeader from "./PcHeader";
+import PcHeader from "@/components/PcHeader";
 import Today from "./Today";
 import Logo from "@/components/Logo";
 import Sky from "@/components/Sky";
@@ -202,7 +202,7 @@ export default function HomeScreen({ briefing, failed, onRetry }: Props) {
     <div data-theme={sky} className="relative min-h-dvh pb-32 text-ink lg:flex lg:flex-col lg:pb-0">
       <Sky sky={sky} />
       <WeatherDefs />
-      <PcHeader />
+      <PcHeader sky />
       <div className="relative mx-auto max-w-content lg:flex lg:w-full lg:max-w-300 lg:flex-1 lg:flex-col lg:pb-8">
         <header className="flex h-14 items-center justify-between pt-3 pr-4 pl-5 lg:hidden">
           <Logo />
@@ -229,42 +229,48 @@ export default function HomeScreen({ briefing, failed, onRetry }: Props) {
 }
 
 // PC 배치: 위 줄 큰 카드·예보, 아래 줄 마감 충돌·새 안내, 오른쪽에 7일 안에 마감
-function pcGrid({
-  alert,
-  done,
-  clash,
-  news,
-  forecast,
-  week,
-}: Pick<Briefing, "alert" | "done" | "clash" | "news" | "forecast" | "week">) {
-  const line = (a: string, b: string, split: number) =>
-    Array.from({ length: 10 }, (_, i) => (a && b ? (i < split ? a : b) : a || b)).join(" ");
-  const rows = [
-    alert || done || forecast
-      ? line(alert ? "card" : done ? "done" : "", forecast ? "fc" : "", 6)
-      : "",
-    clash || news ? line(clash ? "clash" : "", news ? "news" : "", 5) : "",
-  ].filter(Boolean);
-  const cols = "repeat(10, minmax(0, 1fr))";
-  return {
-    "--areas": rows.length
-      ? rows.map((row) => `'${row}${week ? " week" : ""}'`).join(" ")
-      : week
-        ? "'week'"
-        : "none",
-    "--cols": rows.length && week ? `${cols} 420px` : rows.length ? cols : "minmax(0, 1fr)",
-    "--rows":
-      rows.length > 1
-        ? "minmax(min-content, 0.8fr) minmax(min-content, 1.2fr)"
-        : "minmax(min-content, 1fr)",
-  } as CSSProperties;
-}
+const repeat = (name: string, n: number) => Array(n).fill(name).join(" ");
 
-function Area({ name, children }: { name: string; children: ReactNode }) {
+const PC_GRID = {
+  "--areas": `'${repeat("top", 6)} ${repeat("fc", 4)} week' '${repeat("clash", 5)} ${repeat("news", 5)} week'`,
+  "--cols": "repeat(10, minmax(0, 1fr)) 420px",
+} as CSSProperties;
+
+const PC_GRID_DONE = {
+  "--areas": `'${repeat("top", 6)} ${repeat("fc", 4)}' '${repeat("news", 10)}'`,
+  "--cols": "repeat(10, minmax(0, 1fr))",
+} as CSSProperties;
+
+function Area({ name, pcOnly, children }: { name: string; pcOnly?: boolean; children: ReactNode }) {
   return (
-    <div style={{ gridArea: name }} className="lg:flex lg:flex-col lg:*:flex-1">
+    <div
+      style={{ gridArea: name }}
+      className={`lg:flex lg:flex-col lg:*:flex-1 ${pcOnly ? "hidden" : ""}`}
+    >
       {children}
     </div>
+  );
+}
+
+function EmptyCard({
+  name,
+  head,
+  title,
+  body,
+}: {
+  name: string;
+  head: ReactNode;
+  title: string;
+  body: string;
+}) {
+  return (
+    <Area name={name} pcOnly>
+      <article className="glass rounded-lg px-5 pt-4 pb-5 text-ink">
+        {head}
+        <p className="text-headline">{title}</p>
+        <p className="mt-1.5 text-callout text-ink-muted">{body}</p>
+      </article>
+    </Area>
   );
 }
 
@@ -278,11 +284,23 @@ function BriefingView({
   week,
   clash,
   news,
+  filtered,
 }: Briefing) {
-  const newsCard = news && (
+  const newsCard = news ? (
     <Area name="news">
       <NewsCard {...news} />
     </Area>
+  ) : (
+    <EmptyCard
+      name="news"
+      head={
+        <p className={`${cardHead} text-(--news)`}>
+          <Info size={14} />새 안내
+        </p>
+      }
+      title="새 안내 공지가 없어요"
+      body="학생 대상 안내 공지가 올라오면 여기에 모아 둘게요."
+    />
   );
   return (
     <>
@@ -298,37 +316,94 @@ function BriefingView({
       </section>
 
       <main
-        style={pcGrid({ alert, done, clash, news, forecast, week })}
-        className="flex flex-col gap-4 px-4 lg:grid lg:flex-1 lg:grid-cols-(--cols) lg:grid-rows-(--rows) lg:gap-5.5 lg:px-0 lg:[grid-template-areas:var(--areas)]"
+        style={status === "none" ? PC_GRID_DONE : PC_GRID}
+        className="flex flex-col gap-4 px-4 lg:grid lg:grid-cols-(--cols) lg:grid-rows-[minmax(190px,auto)_minmax(284px,auto)] lg:gap-5.5 lg:px-0 lg:[grid-template-areas:var(--areas)]"
       >
-        {alert && (
-          <Area name="card">
+        {alert ? (
+          <Area name="top">
             <TodayCard {...alert} />
           </Area>
-        )}
-        {done && (
-          <Area name="done">
+        ) : done ? (
+          <Area name="top">
             <Done items={done} />
           </Area>
+        ) : status === "none" ? (
+          <EmptyCard
+            name="top"
+            head={<p className={`${cardHead} text-ink-muted`}>이번 주 끝낸 신청</p>}
+            title="이번 주에 끝낸 신청이 아직 없어요"
+            body="신청을 마치고 '신청 완료'로 표시하면 여기에 모여요."
+          />
+        ) : (
+          <EmptyCard
+            name="top"
+            head={<p className={`${cardHead} text-ink-muted`}>오늘</p>}
+            title="오늘 새로 챙길 공지가 없어요"
+            body="새 공지나 마감이 생기면 여기에 먼저 보여 드릴게요."
+          />
         )}
-        {clash && (
+        {clash ? (
           <Area name="clash">
             <ClashCard {...clash} />
           </Area>
+        ) : (
+          status !== "none" && (
+            <EmptyCard
+              name="clash"
+              head={
+                <p className={`${cardHead} text-caution`}>
+                  <AlertIcon size={14} />
+                  마감 충돌
+                </p>
+              }
+              title="겹치는 마감이 없어요"
+              body="신청 예정 공지의 마감이 한 주에 3건 이상 몰리면 알려 드릴게요."
+            />
+          )
         )}
         {status !== "none" && newsCard}
-        {forecast && (
+        {forecast ? (
           <Area name="fc">
             <ForecastPreview {...forecast} />
           </Area>
+        ) : (
+          <EmptyCard
+            name="fc"
+            head={
+              <p className={`${cardHead} text-brand-text`}>
+                <Rays size={14} className="flex-none" />
+                예보
+              </p>
+            }
+            title="곧 올라올 예보가 없어요"
+            body="예보 탭에서 반복 공지를 받아 두면 올라올 때쯤 여기에 보여요."
+          />
         )}
         {status === "none" && newsCard}
-        {week && (
+        {week ? (
           <Area name="week">
             <Week {...week} />
           </Area>
+        ) : (
+          status !== "none" && (
+            <EmptyCard
+              name="week"
+              head={<p className={`${cardHead} text-ink-muted`}>7일 안에 마감</p>}
+              title="7일 안에 마감되는 공지가 없어요"
+              body="마감이 가까워지면 날짜 순서대로 보여 드릴게요."
+            />
+          )
         )}
       </main>
+      {filtered?.hidden ? (
+        <Link
+          href="/notices/hidden"
+          className="mt-2 hidden min-h-tap items-center justify-center gap-1 text-[13px] leading-[18px] text-ink/82 lg:flex"
+        >
+          이번 주 새 공지 {filtered.total}건 중 {filtered.hidden}건은 대상이 아니라 숨겼어요
+          <ChevronRight size={14} />
+        </Link>
+      ) : null}
     </>
   );
 }

@@ -244,7 +244,7 @@ type StatusHandler = { onStatus?: (status: MyStatus | null) => void };
 function Readable(n: ReadableDetail & StatusHandler) {
   return (
     <>
-      <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
+      <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7 lg:border-b lg:border-line lg:pt-7.5">
         <div className="flex items-center gap-2">
           {!n.applied && n.myStatus !== "DISMISSED" && n.kind && <KindLabel kind={n.kind} />}
           <VerdictBadge planned={n.planned} applied={n.applied} info={n.info} verdict={n.verdict} />
@@ -263,7 +263,9 @@ function Readable(n: ReadableDetail & StatusHandler) {
             )
           )}
         </div>
-        <h1 className="mt-4 text-title-1 tracking-[-0.01em]">{n.title}</h1>
+        <h1 className="mt-4 text-title-1 tracking-[-0.01em] lg:mt-3.5 lg:text-[26px] lg:leading-[35px]">
+          {n.title}
+        </h1>
         <Muted className="mt-2">
           {n.dept} · {n.posted} 게시{n.revised && ` · ${n.revised} 수정`}
           {n.deadline && ` · 마감 ${n.deadline}`}
@@ -426,8 +428,16 @@ function Readable(n: ReadableDetail & StatusHandler) {
           <Report id={n.id} info />
         </section>
       )}
-      <div aria-hidden className="h-44" />
-      <div className="fixed inset-x-0 bottom-0 z-10 bg-[linear-gradient(180deg,transparent,var(--color-surface-000)_24px)] px-4 pt-7 pb-[calc(28px+env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-phone">
+      <div aria-hidden className="h-44 lg:h-6" />
+      <div className="fixed inset-x-0 bottom-0 z-10 bg-[linear-gradient(180deg,transparent,var(--color-surface-000)_24px)] px-4 pt-7 pb-[calc(28px+env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-phone lg:sticky lg:mx-0 lg:mt-auto lg:flex lg:max-w-none lg:items-center lg:gap-4 lg:border-t lg:border-line lg:bg-none lg:bg-surface-000 lg:px-5 lg:pt-3.5 lg:pb-4.5">
+        <a
+          href={n.url}
+          target="_blank"
+          rel="noreferrer"
+          className="hidden min-h-tap flex-none items-center text-[15px] font-semibold text-brand-text underline underline-offset-4 lg:inline-flex"
+        >
+          원문 보기
+        </a>
         <PlanButtons
           key={`${n.id}-${n.myStatus}`}
           id={n.id}
@@ -453,11 +463,13 @@ function Unreadable(n: UnreadableDetail) {
 
   return (
     <>
-      <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7">
+      <section className="border-b-8 border-surface-200 px-5 pt-5 pb-7 lg:border-b lg:border-line lg:pt-7.5">
         <span className="inline-flex h-7 items-center text-label font-bold text-ink-muted">
           원문 확인 필요
         </span>
-        <h1 className="mt-3 text-title-1 tracking-[-0.01em]">{n.title}</h1>
+        <h1 className="mt-3 text-title-1 tracking-[-0.01em] lg:text-[26px] lg:leading-[35px]">
+          {n.title}
+        </h1>
         <Muted className="mt-2">
           {n.dept} · {n.posted} 게시
         </Muted>

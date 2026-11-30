@@ -77,7 +77,7 @@ export default function PlanButtons({ id, title, deadlineAt, url, info, initial,
     <>
       <p
         aria-live="polite"
-        className={`mb-2.5 text-center text-footnote ${error ? "text-warning-text" : "text-ink-muted"}`}
+        className={`mb-2.5 text-center text-footnote lg:mb-0 lg:flex-1 lg:text-right ${error ? "text-warning-text" : "text-ink-muted"}`}
       >
         {message}
       </p>
@@ -87,7 +87,7 @@ export default function PlanButtons({ id, title, deadlineAt, url, info, initial,
           type="button"
           aria-pressed={status === "DISMISSED"}
           onClick={() => change(status === "DISMISSED" ? null : "DISMISSED")}
-          className={`w-full gap-2 ${
+          className={`w-full gap-2 lg:w-auto lg:px-6 ${
             status === "DISMISSED"
               ? `${pressed} border-line-strong bg-surface-200 text-ink-muted`
               : secondaryButton
@@ -97,8 +97,12 @@ export default function PlanButtons({ id, title, deadlineAt, url, info, initial,
           관심 없음
         </button>
       ) : status === "PLANNED" ? (
-        <div className="flex gap-2">
-          <button type="button" onClick={() => change("APPLIED")} className={primaryButton}>
+        <div className="flex gap-2 lg:flex-none">
+          <button
+            type="button"
+            onClick={() => change("APPLIED")}
+            className={`${primaryButton} lg:w-auto lg:px-6`}
+          >
             신청 완료로 표시
           </button>
           {calendarButton}
@@ -108,15 +112,19 @@ export default function PlanButtons({ id, title, deadlineAt, url, info, initial,
           <button
             type="button"
             onClick={addToCalendar}
-            className="flex h-13 w-full items-center justify-center gap-2 rounded-md bg-surface-200 text-headline font-bold text-ink"
+            className="flex h-13 w-full items-center justify-center gap-2 rounded-md bg-surface-200 text-headline font-bold text-ink lg:w-auto lg:px-6"
           >
             <CalendarPlus size={20} className="flex-none" />
             캘린더에 추가
           </button>
         )
       ) : (
-        <div className="flex gap-2">
-          <button type="button" onClick={() => change("PLANNED")} className={primaryButton}>
+        <div className="flex gap-2 lg:flex-none">
+          <button
+            type="button"
+            onClick={() => change("PLANNED")}
+            className={`${primaryButton} lg:w-auto lg:px-6`}
+          >
             신청 예정
           </button>
           <button
