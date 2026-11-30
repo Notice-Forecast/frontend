@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Info } from "@/components/icons";
-import { primaryButton } from "@/components/ui";
+import { primaryButton, secondaryButton } from "@/components/ui";
+import { setAllAlerts } from "@/lib/alerts";
 import { enablePush, markNotifyAsked, type PushResult } from "@/lib/push";
 
 const MESSAGE: Partial<Record<PushResult, string>> = {
@@ -12,7 +13,7 @@ const MESSAGE: Partial<Record<PushResult, string>> = {
   denied: "알림이 꺼져 있어요. 브라우저 설정에서 공지예보 알림을 허용한 뒤 다시 눌러 주세요.",
 };
 
-export default function AllowButton() {
+export default function NotifyActions() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
@@ -22,9 +23,18 @@ export default function AllowButton() {
   const allow = async () => {
     setBusy(true);
     const result = await enablePush().catch(() => undefined);
-    if (result === "subscribed" || result === "granted") return router.push("/");
+    if (result === "subscribed" || result === "granted") {
+      await setAllAlerts(true).catch(() => {});
+      return router.push("/");
+    }
     setMessage((result && MESSAGE[result]) ?? "알림을 켜지 못했어요. 잠시 후 다시 눌러 주세요.");
     setBusy(false);
+  };
+
+  const later = async () => {
+    setBusy(true);
+    await setAllAlerts(false).catch(() => {});
+    router.push("/");
   };
 
   return (
@@ -37,6 +47,9 @@ export default function AllowButton() {
       )}
       <button type="button" onClick={allow} disabled={busy} className={primaryButton}>
         {busy ? "알림 켜는 중…" : "알림 허용하기"}
+      </button>
+      <button type="button" onClick={later} disabled={busy} className={secondaryButton}>
+        나중에 할게요
       </button>
     </>
   );

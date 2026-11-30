@@ -143,7 +143,7 @@ function List({ data }: { data: Data }) {
         <section className="pt-7">
           <h2 className="text-title-3 font-bold tracking-[-0.01em]">검색 결과 {items.length}</h2>
           <p className="mt-0.5 mb-1 text-footnote text-ink-muted">
-            구독 중인 예보는 오른쪽에 &apos;예보 취소&apos; 버튼이 있어요.
+            받고 있는 예보는 오른쪽에 &apos;예보 취소&apos; 버튼이 있어요.
           </p>
           <ul>
             {items.map((f) => (
@@ -160,7 +160,7 @@ function List({ data }: { data: Data }) {
         <>
           <section className="pt-7">
             <h2 className="text-title-3 font-bold tracking-[-0.01em]">
-              구독 중 {subscribed.length}
+              공지 예보 {subscribed.length}
             </h2>
             <p className="mt-0.5 mb-1 text-footnote text-ink-muted">
               공지가 올라오면 알림을 보내요.
@@ -183,7 +183,7 @@ function List({ data }: { data: Data }) {
                 </span>
                 <p className="min-w-0 flex-1 text-footnote text-ink-muted text-pretty">
                   <span className="block text-body leading-[22px] font-semibold text-ink">
-                    아직 구독한 예보가 없어요
+                    아직 받는 공지 예보가 없어요
                   </span>
                   아래 추천에서 <span className="whitespace-nowrap">‘예보 받기’를</span> 누르면
                   공지가 올라올 때 알려드려요.

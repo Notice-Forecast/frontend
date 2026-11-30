@@ -122,6 +122,8 @@ export interface AlertSettings {
   prepStart: boolean;
   noticeChanged: boolean;
   deadline: boolean;
+  infoNotice?: boolean;
+  seriesPosted?: boolean;
 }
 
 export interface MatchFilter {

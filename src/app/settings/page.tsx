@@ -3,6 +3,7 @@ import AlertSettings from "./AlertSettings";
 import AlertVolume from "./AlertVolume";
 import IcsButton from "./IcsButton";
 import ProfileRows from "./ProfileRows";
+import ResetButton from "./ResetButton";
 
 export const metadata = { title: "내 정보·알림" };
 
@@ -14,15 +15,17 @@ export default function SettingsPage() {
         <AlertVolume />
       </header>
 
+      <Section title="내 정보">
+        <ProfileRows />
+      </Section>
+
       <AlertSettings />
 
       <Section title="캘린더">
         <IcsButton />
       </Section>
 
-      <Section title="내 정보">
-        <ProfileRows />
-      </Section>
+      <ResetButton />
     </main>
   );
 }
