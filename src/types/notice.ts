@@ -55,7 +55,7 @@ export interface ChangeGroup {
 export interface PreviousRound {
   href: string;
   summary: string;
-  differences: { field: string; before: string; after: string }[];
+  differences: ChangeItem[];
 }
 
 interface DetailBase {
