@@ -295,10 +295,10 @@
   border-radius: 3px;
   padding: 1px 2px;
   background-color: var(--color-evidence);
-  animation: read-mark 0.48s ease-out var(--at) both;
+  animation: read-mark 0.48s ease-out var(--at, 0s) both;
 }
 .read-in {
-  animation: read-rise 0.6s ease-out var(--at) both;
+  animation: read-rise 0.6s ease-out var(--at, 0s) both;
 }
 .read-scan {
   animation: read-scan 8s linear 0.36s both;
@@ -307,7 +307,7 @@
   animation: read-fade 0.48s ease-in 8.4s reverse both;
 }
 .read-verdict {
-  animation: read-pop 0.72s ease-out 9.12s both;
+  animation: read-pop 0.72s ease-out var(--at, 9.12s) both;
 }
 
 @keyframes read-mark {
