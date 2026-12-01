@@ -50,10 +50,7 @@ export default function SettingsPage() {
 
         <aside className="sticky top-7 hidden pt-15 xl:block">
           <p className="mb-2.5 text-[13px] font-bold text-ink-muted">이렇게 알려드려요</p>
-          <PushPreview
-            title="마감 임박 · 계절학기 수강신청"
-            body="오늘 18:00에 마감돼요. 신청 예정으로 둔 공지예요."
-          />
+          <PushPreview title="계절학기 수강신청" body="오늘 18:00 마감이에요" />
           <p className="mt-3 text-[13px] leading-[19px] text-ink-muted">
             웹 푸시는 이 브라우저에서만 받아요. 다른 기기에서도 받으려면 그 기기에서 켜 주세요.
           </p>

@@ -207,8 +207,8 @@ export interface Backtest {
     name: string;
     predictedFrom: string;
     predictedTo: string;
-    actual: string;
-    result: "HIT" | "LATE" | "EARLY";
+    actual: string | null;
+    result: "HIT" | "LATE" | "EARLY" | "MISSING";
     offsetDays?: number;
   }[];
 }

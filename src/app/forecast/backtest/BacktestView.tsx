@@ -33,20 +33,24 @@ const legend = (
 );
 
 const resultText = ({ result, offsetDays }: Item) =>
-  result === "HIT" ? "적중" : `${offsetDays ?? 0}일 ${result === "LATE" ? "늦음" : "빠름"}`;
+  result === "HIT"
+    ? "적중"
+    : result === "MISSING"
+      ? "안 올라옴"
+      : `${offsetDays ?? 0}일 ${result === "LATE" ? "늦음" : "빠름"}`;
 
 const dates = (item: Item) =>
-  `예측 ${monthDay(item.predictedFrom)}~${monthDay(item.predictedTo)} · 실제 ${monthDay(item.actual)}`;
+  `예측 ${monthDay(item.predictedFrom)}~${monthDay(item.predictedTo)} · ${item.actual ? `실제 ${monthDay(item.actual)}` : "이번 학기 게시 없음"}`;
 
 function Bar({ item, band }: { item: Item; band?: boolean }) {
   const from = toTime(item.predictedFrom);
   const to = toTime(item.predictedTo);
-  const actual = toTime(item.actual);
+  const actual = item.actual ? toTime(item.actual) : null;
   const center = (from + to) / 2;
   const hitFrom = center - 7 * DAY;
   const hitTo = center + 7 * DAY;
-  const start = Math.min(hitFrom, actual) - 3 * DAY;
-  const span = Math.max(hitTo, actual) + 3 * DAY - start;
+  const start = Math.min(hitFrom, actual ?? hitFrom) - 3 * DAY;
+  const span = Math.max(hitTo, actual ?? hitTo) + 3 * DAY - start;
   const pos = (t: number) => ((t - start) / span) * 100;
 
   return (
@@ -62,10 +66,12 @@ function Bar({ item, band }: { item: Item; band?: boolean }) {
         className="absolute top-0.5 h-2.5 rounded-full bg-surface-200 ring-2 ring-pre ring-inset"
         style={{ left: `${pos(from)}%`, width: `${pos(to) - pos(from)}%` }}
       />
-      <span
-        className={`absolute top-px size-3 -translate-x-1/2 rounded-full ring-2 ring-surface-000 ${item.result === "HIT" ? "bg-brand" : "bg-warning"}`}
-        style={{ left: `${pos(actual)}%` }}
-      />
+      {actual !== null && (
+        <span
+          className={`absolute top-px size-3 -translate-x-1/2 rounded-full ring-2 ring-surface-000 ${item.result === "HIT" ? "bg-brand" : "bg-warning"}`}
+          style={{ left: `${pos(actual)}%` }}
+        />
+      )}
     </span>
   );
 }
