@@ -41,12 +41,12 @@ function TodayCard({ kind, title, body, meta, href }: AlertCard) {
 
 function ForecastPreview({ category, range, body, meta, href }: ForecastCard) {
   return (
-    <Link href={href} className="glass block rounded-lg px-5 pt-4 pb-5 text-ink">
+    <Link href={href} className="glass @container block rounded-lg px-5 pt-4 pb-5 text-ink">
       <p className={`${cardHead} text-brand-text`}>
         <Rays size={14} className="flex-none" />
         <span className="line-clamp-1">예보 · {category}</span>
       </p>
-      <p className="text-[44px] leading-12 font-light tracking-[-0.03em] whitespace-nowrap tabular-nums lg:text-[clamp(30px,3.2vw,44px)]">
+      <p className="text-[clamp(24px,17cqi,44px)] leading-12 font-light tracking-[-0.03em] whitespace-nowrap tabular-nums">
         {range}
       </p>
       <p className="mt-2 text-callout">{body}</p>
