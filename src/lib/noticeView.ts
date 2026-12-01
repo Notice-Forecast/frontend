@@ -1,6 +1,7 @@
 import type { Notice, NoticeListItem, Topic } from "@/types/api";
 import type {
   ChangeGroup,
+  ChangeItem,
   HiddenNotice,
   Match,
   NoticeDetail,
@@ -85,6 +86,38 @@ const listOf = (value: string | null) =>
     .map((v) => v.trim())
     .filter(Boolean);
 
+const DOC: Record<string, string> = {
+  RECOMMENDATION: "추천서",
+  CERTIFICATE: "증명서",
+  SELF_INTRODUCTION: "자기소개서",
+  APPLICATION_FORM: "신청서",
+  OTHER: "기타 서류",
+};
+
+const without = (list: string[], remove: string[]) => {
+  const rest = [...remove];
+  return list.filter((v) => {
+    const i = rest.indexOf(v);
+    if (i < 0) return true;
+    rest.splice(i, 1);
+    return false;
+  });
+};
+
+function diffDocs(before: string | null, after: string | null) {
+  const from = listOf(before).map((d) => DOC[d] ?? d);
+  const to = listOf(after).map((d) => DOC[d] ?? d);
+  return { added: without(to, from), removed: without(from, to) };
+}
+
+function changeItem(c: Pick<Notice["changes"][number], "field" | "before" | "after">): ChangeItem {
+  const field = FIELD[c.field] ?? c.field;
+  if (c.field === "CONDITIONS")
+    return { field, text: "바뀐 조건은 아래 조건 충족 여부에서 확인할 수 있어요." };
+  if (c.field === "DOCUMENTS") return { field, ...diffDocs(c.before, c.after) };
+  return { field, before: asDate(c.before), after: asDate(c.after) };
+}
+
 const stepsOf = (text: string) =>
   text
     .split(/\s*(?:→|->|\n)\s*|(?<=[.!?])\s+/)
@@ -99,19 +132,7 @@ function groupChanges(n: Notice, verdict: string | undefined): ChangeGroup[] {
     .map(([, list], i) => ({
       at: dateTime(list[0].changedAt),
       summary: i === 0 ? (n.changeSummary ?? undefined) : undefined,
-      items: list.map((c) => {
-        const field = FIELD[c.field] ?? c.field;
-        if (c.field === "CONDITIONS")
-          return { field, text: "바뀐 조건은 아래 조건 충족 여부에서 확인할 수 있어요." };
-        if (c.field !== "DOCUMENTS") return { field, before: asDate(c.before), after: asDate(c.after) };
-        const before = listOf(c.before);
-        const after = listOf(c.after);
-        return {
-          field,
-          added: after.filter((d) => !before.includes(d)),
-          removed: before.filter((d) => !after.includes(d)),
-        };
-      }),
+      items: list.map(changeItem),
       regrade:
         verdict && list.some((c) => c.field === "CONDITIONS")
           ? `바뀐 자격으로 다시 판정했어요 · ${verdict}`
@@ -122,7 +143,7 @@ function groupChanges(n: Notice, verdict: string | undefined): ChangeGroup[] {
 function noteOf(n: Notice, planned: boolean) {
   const latest = Math.max(...n.changes.map((c) => c.revision));
   const docs = n.changes.find((c) => c.revision === latest && c.field === "DOCUMENTS");
-  const added = docs ? listOf(docs.after).filter((d) => !listOf(docs.before).includes(d)) : [];
+  const added = docs ? diffDocs(docs.before, docs.after).added : [];
   if (added.length) return `준비물 목록에도 ${added.join(", ")}${eulReul(added.join(", "))} 넣어 두었어요.`;
   return planned ? "신청 예정이라 변경 알림을 보내드렸어요." : "바뀐 항목만 골라 알려 드려요.";
 }
@@ -157,11 +178,7 @@ const previousOf = (n: Notice): PreviousRound | undefined =>
   n.previousRound && {
     href: `/notices/${n.previousRound.noticeId}`,
     summary: n.previousRound.summary,
-    differences: n.previousRound.differences.map((d) => ({
-      field: FIELD[d.field] ?? d.field,
-      before: asDate(d.before),
-      after: asDate(d.after),
-    })),
+    differences: n.previousRound.differences.map(changeItem),
   };
 
 function matchOf(n: NoticeListItem, verdict: Verdict, hint?: string): Match {

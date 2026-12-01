@@ -119,6 +119,7 @@ self.addEventListener("push", (e) => {
     self.registration.showNotification(title || "공지예보", {
       body: body || undefined,
       tag: noticeId ? `notice-${noticeId}` : undefined,
+      renotify: Boolean(noticeId),
       icon: "/icon-192x192.png",
       badge: "/icon-192x192.png",
       data: { url, noticeId },

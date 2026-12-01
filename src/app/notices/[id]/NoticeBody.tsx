@@ -152,13 +152,7 @@ function Previous({ previous }: { previous?: PreviousRound }) {
     <Section title="지난 회차와 비교">
       <p className="text-body font-semibold">{previous.summary}</p>
       {previous.differences.map((d) => (
-        <div key={d.field}>
-          <p className="mt-3 text-footnote text-ink-muted">{d.field}</p>
-          <p className="mt-0.5 text-body">
-            <span className="text-ink-muted line-through">{d.before}</span> →{" "}
-            <strong className="font-bold">{d.after}</strong>
-          </p>
-        </div>
+        <Change key={d.field} item={d} />
       ))}
       <Link
         href={previous.href}
