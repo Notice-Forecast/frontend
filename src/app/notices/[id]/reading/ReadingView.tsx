@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import PcHeader from "@/components/PcHeader";
 import { CalendarCheck, ChevronLeft, ChevronRight } from "@/components/icons";
 import { EmptyState, LoadError, Spinner } from "@/components/states";
@@ -23,8 +23,33 @@ import { getProfile } from "@/lib/profile";
 import { useWide } from "@/lib/useWide";
 import type { Reading } from "@/types/notice";
 
-const at = (step: number) => 1.68 + step * 1.44;
-const delay = (seconds: number) => ({ "--at": `${seconds}s` }) as CSSProperties;
+const SCAN_START = 0.36;
+const SCAN_RUN = 8 * 0.945;
+const ROW_GAP = 0.24;
+
+// 스캐너가 지나가는 순간 형광펜을 칠하고, 그 형광펜이 나온 카드 칸을 띄운다
+function syncToScan(root: HTMLElement) {
+  const box = root.querySelector<HTMLElement>("[data-scan-box]");
+  if (!box) return;
+  const set = (el: HTMLElement, t: number) => el.style.setProperty("--at", `${t.toFixed(2)}s`);
+  const first = new Map<string, number>();
+  for (const mark of box.querySelectorAll<HTMLElement>("[data-key]")) {
+    const t = SCAN_START + ((mark.offsetTop + mark.offsetHeight / 2) / box.offsetHeight) * SCAN_RUN;
+    set(mark, t);
+    const key = mark.dataset.key!;
+    if (!first.has(key)) first.set(key, t);
+  }
+  let later = SCAN_START + SCAN_RUN;
+  let end = later;
+  for (const row of root.querySelectorAll<HTMLElement>("[data-field]")) {
+    const hit = first.get(row.dataset.field!);
+    const t = hit === undefined ? (later += ROW_GAP) : hit + ROW_GAP;
+    set(row, t);
+    end = Math.max(end, t);
+  }
+  const verdict = root.querySelector<HTMLElement>(".read-verdict");
+  if (verdict) set(verdict, end + 0.6);
+}
 
 function Verdict({ verdict }: Pick<Reading, "verdict">) {
   if (verdict === "planned") return <MatchBadge icon={CalendarCheck}>신청 예정</MatchBadge>;
@@ -54,10 +79,16 @@ function Body({
   href,
   wide,
 }: Reading & { wide: boolean }) {
-  let mark = 0;
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (root.current) syncToScan(root.current);
+  }, []);
   const Title = wide ? "h2" : "h1";
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_64px_minmax(0,1fr)] lg:items-start lg:border-t lg:border-line lg:pt-7">
+    <div
+      ref={root}
+      className="lg:grid lg:grid-cols-[minmax(0,1fr)_64px_minmax(0,1fr)] lg:items-start lg:border-t lg:border-line lg:pt-7"
+    >
       <section className="px-5 pt-5 lg:p-0">
         <p className="mb-3.5 hidden items-center gap-2 text-[13px] font-bold text-ink-muted lg:flex">
           {step(1)}원문
@@ -68,7 +99,10 @@ function Body({
         <Title className="mt-1.5 text-title-2 lg:mt-1 lg:text-[22px] lg:leading-[30px] lg:font-bold lg:tracking-[-0.01em]">
           {title}
         </Title>
-        <div className="relative mt-4 space-y-1.5 overflow-hidden rounded-md bg-surface-200 p-4 text-callout leading-6.5 shadow-(--shadow-inset)">
+        <div
+          data-scan-box
+          className="relative mt-4 space-y-1.5 overflow-hidden rounded-md bg-surface-200 p-4 text-callout leading-6.5 shadow-(--shadow-inset)"
+        >
           <span
             aria-hidden
             className="read-scan absolute inset-x-0 h-0.5 bg-linear-to-r from-transparent via-brand to-transparent shadow-[0_0_12px_var(--color-brand)]"
@@ -79,8 +113,8 @@ function Body({
               <p key={i} className={evidence ? "" : "text-ink-muted"}>
                 {parts.map((part, j) =>
                   j % 2 ? (
-                    <span key={j} className="read-hl" style={delay(at(mark++))}>
-                      {part}
+                    <span key={j} data-key={part.split("::")[0]} className="read-hl">
+                      {part.slice(part.indexOf("::") + 2)}
                     </span>
                   ) : (
                     part
@@ -107,11 +141,11 @@ function Body({
           </span>
         </div>
         <div className="lg:rounded-[14px] lg:border lg:border-line lg:px-5.5 lg:py-1">
-          {fields.map(([label, value], i) => (
+          {fields.map(([label, value]) => (
             <div
               key={label}
+              data-field={label}
               className="read-in grid min-h-13 grid-cols-[52px_1fr] items-center gap-3 border-b border-line py-2 last:border-0 lg:min-h-14 lg:grid-cols-[64px_1fr]"
-              style={delay(at(i) + 0.48)}
             >
               <span className="text-label text-ink-muted">{label}</span>
               <span className="text-body font-semibold lg:text-[16px]">{value}</span>
