@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import WeatherIcon, { WeatherDefs } from "@/components/WeatherIcon";
+import PcHeader from "@/components/PcHeader";
 import { Gear, Rays } from "@/components/icons";
 import { EmptyState, LoadError, Spinner, emptyLink } from "@/components/states";
 import { PageHeader } from "@/components/ui";
@@ -162,51 +163,59 @@ export default function NotificationList() {
   }, [version]);
 
   return (
-    <div className="mx-auto max-w-content pb-10">
+    <div className="pb-10">
       <WeatherDefs />
-      <PageHeader
-        title="알림 내역"
-        back="/"
-        action={
-          <Link
-            href="/settings"
-            aria-label="알림 설정"
-            className="grid size-tap place-items-center rounded-md text-ink"
+      <PcHeader />
+      <div className="mx-auto max-w-content">
+        <div className="lg:hidden">
+          <PageHeader
+            title="알림 내역"
+            back="/"
+            action={
+              <Link
+                href="/settings"
+                aria-label="알림 설정"
+                className="grid size-tap place-items-center rounded-md text-ink"
+              >
+                <Gear size={22} />
+              </Link>
+            }
+          />
+        </div>
+        <h1 className="hidden px-5 pt-8 text-[28px] leading-9 font-bold tracking-[-0.01em] lg:block">
+          알림 내역
+        </h1>
+        {state === "failed" ? (
+          <LoadError
+            what="알림 내역"
+            onRetry={() => {
+              setState(null);
+              setVersion((v) => v + 1);
+            }}
+          />
+        ) : !state ? (
+          <Spinner label="알림 내역을 불러오고 있어요" />
+        ) : !state.items.length ? (
+          <EmptyState
+            art="bell"
+            title="아직 받은 알림이 없어요"
+            action={
+              <Link href="/settings" className={emptyLink}>
+                알림 설정 보기
+              </Link>
+            }
           >
-            <Gear size={22} />
-          </Link>
-        }
-      />
-      {state === "failed" ? (
-        <LoadError
-          what="알림 내역"
-          onRetry={() => {
-            setState(null);
-            setVersion((v) => v + 1);
-          }}
-        />
-      ) : !state ? (
-        <Spinner label="알림 내역을 불러오고 있어요" />
-      ) : !state.items.length ? (
-        <EmptyState
-          art="bell"
-          title="아직 받은 알림이 없어요"
-          action={
-            <Link href="/settings" className={emptyLink}>
-              알림 설정 보기
-            </Link>
-          }
-        >
-          신청 예정으로 둔 공지의 마감·변경 알림이 오면 여기서 다시 볼 수 있어요.
-        </EmptyState>
-      ) : (
-        <main className="px-5">
-          <p className="mt-3 rounded-sm bg-surface-200 px-3 py-2.5 text-footnote text-ink-muted">
-            최근 7일 동안 보낸 알림이에요. 푸시를 놓쳐도 여기서 다시 볼 수 있어요.
-          </p>
-          <NotificationGroups {...state} />
-        </main>
-      )}
+            신청 예정으로 둔 공지의 마감·변경 알림이 오면 여기서 다시 볼 수 있어요.
+          </EmptyState>
+        ) : (
+          <main className="px-5">
+            <p className="mt-3 rounded-sm bg-surface-200 px-3 py-2.5 text-footnote text-ink-muted">
+              최근 7일 동안 보낸 알림이에요. 푸시를 놓쳐도 여기서 다시 볼 수 있어요.
+            </p>
+            <NotificationGroups {...state} />
+          </main>
+        )}
+      </div>
     </div>
   );
 }
