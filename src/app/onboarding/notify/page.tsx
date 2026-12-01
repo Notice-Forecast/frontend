@@ -46,8 +46,8 @@ export default function NotifyPage() {
 
         <div className="hidden pt-8 pr-12 [grid-area:aside] lg:block">
           <PushPreview
-            title="공지 변경 · 계절학기 수강신청"
-            body="마감이 11/16 18:00에서 11/18 18:00로 바뀌었어요."
+            title="계절학기 수강신청"
+            body="신청 마감이 11/16 18:00에서 11/18 18:00로 바뀌었어요."
           />
         </div>
 
