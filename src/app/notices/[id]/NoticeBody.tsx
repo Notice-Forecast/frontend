@@ -97,6 +97,13 @@ const Simulated = () => (
 );
 
 function Change({ item }: { item: ChangeGroup["items"][number] }) {
+  if (item.text)
+    return (
+      <>
+        <p className="mt-3.5 text-footnote text-ink-muted">{item.field}</p>
+        <p className="mt-0.5 text-body">{item.text}</p>
+      </>
+    );
   if (item.added || item.removed)
     return (
       <>
@@ -131,12 +138,13 @@ function Change({ item }: { item: ChangeGroup["items"][number] }) {
 }
 
 const briefChange = (item: ChangeGroup["items"][number]) =>
-  item.added || item.removed
+  item.text ??
+  (item.added || item.removed
     ? [
         ...(item.added ?? []).map((d) => `+ ${d}`),
         ...(item.removed ?? []).map((d) => `- ${d}`),
       ].join(", ")
-    : null;
+    : null);
 
 function Previous({ previous }: { previous?: PreviousRound }) {
   if (!previous) return null;
