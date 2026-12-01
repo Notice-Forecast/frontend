@@ -127,8 +127,13 @@ function noteOf(n: Notice, planned: boolean) {
 
 export const deptName = (n: Pick<Notice, "department" | "sourceName">) => n.department ?? n.sourceName;
 
-const asDate = (value: string | null) =>
-  value && /^\d{4}-\d{2}-\d{2}/.test(value) ? dateTime(value) : (value ?? "없음");
+const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}/.test(v) && !Number.isNaN(toTime(v));
+
+const asDate = (value: string | null) => {
+  const items = listOf(value);
+  if (!items.length) return value || "없음";
+  return items.every(isDate) ? items.map(dateTime).join(", ") : (value as string);
+};
 
 interface KindInput {
   id: number;
