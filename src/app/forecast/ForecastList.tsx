@@ -206,23 +206,27 @@ function List({ data, footer }: { data: Data; footer: ReactNode }) {
             </EmptyState>
           ) : q ? (
             <section className="pt-7 lg:pt-5">
-              <h2 className="text-title-3 font-bold tracking-[-0.01em] lg:inline lg:pl-4 lg:text-[16px]">
-                검색 결과 {items.length}
-              </h2>
-              <p className="mt-0.5 mb-1 text-footnote text-ink-muted lg:mb-2 lg:ml-2 lg:inline">
-                받고 있는 예보는 오른쪽에 &apos;예보 취소&apos; 버튼이 있어요.
-              </p>
+              <div className="lg:mb-2 lg:flex lg:items-baseline lg:gap-2 lg:pl-4">
+                <h2 className="flex-none text-title-3 font-bold tracking-[-0.01em] lg:text-[16px]">
+                  검색 결과 {items.length}
+                </h2>
+                <p className="mt-0.5 mb-1 text-footnote text-ink-muted lg:m-0 lg:min-w-0">
+                  받고 있는 예보는 오른쪽에 &apos;예보 취소&apos; 버튼이 있어요.
+                </p>
+              </div>
               <ul>{items.map((f) => row(f, sourceOf(f) ? unfollow(f) : follow(f)))}</ul>
             </section>
           ) : (
             <>
               <section className="pt-7 lg:pt-5">
-                <h2 className="text-title-3 font-bold tracking-[-0.01em] lg:inline lg:pl-4 lg:text-[16px]">
-                  공지 예보 {subscribed.length}
-                </h2>
-                <p className="mt-0.5 mb-1 text-footnote text-ink-muted lg:mb-2 lg:ml-2 lg:inline">
-                  공지가 올라오면 알림을 보내요.
-                </p>
+                <div className="lg:mb-2 lg:flex lg:items-baseline lg:gap-2 lg:pl-4">
+                  <h2 className="flex-none text-title-3 font-bold tracking-[-0.01em] lg:text-[16px]">
+                    공지 예보 {subscribed.length}
+                  </h2>
+                  <p className="mt-0.5 mb-1 text-footnote text-ink-muted lg:m-0 lg:min-w-0">
+                    공지가 올라오면 알림을 보내요.
+                  </p>
+                </div>
                 {subscribed.length ? (
                   <ul>{subscribed.map((f) => row(f, unfollow(f)))}</ul>
                 ) : (
@@ -242,12 +246,14 @@ function List({ data, footer }: { data: Data; footer: ReactNode }) {
               </section>
 
               <section className="-mx-5 mt-2 border-t-8 border-surface-200 px-5 pt-7 lg:mx-0 lg:mt-4 lg:border-t lg:border-line lg:px-0 lg:pt-5">
-                <h2 className="text-title-3 font-bold tracking-[-0.01em] lg:inline lg:pl-4 lg:text-[16px]">
-                  추천 {recommended.length}
-                </h2>
-                <p className="mt-0.5 mb-1 text-footnote text-ink-muted lg:mb-2 lg:ml-2 lg:inline">
-                  내 정보와 맞는 반복 공지예요. 구독하기 전에는 알림을 보내지 않아요.
-                </p>
+                <div className="lg:mb-2 lg:flex lg:items-baseline lg:gap-2 lg:pl-4">
+                  <h2 className="flex-none text-title-3 font-bold tracking-[-0.01em] lg:text-[16px]">
+                    추천 {recommended.length}
+                  </h2>
+                  <p className="mt-0.5 mb-1 text-footnote text-ink-muted lg:m-0 lg:min-w-0">
+                    내 정보와 맞는 반복 공지예요. 구독하기 전에는 알림을 보내지 않아요.
+                  </p>
+                </div>
                 <ul>{recommended.map((f) => row(f, follow(f)))}</ul>
                 {!recommended.length && (
                   <p className="py-6 text-center text-callout text-ink-muted">
