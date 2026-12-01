@@ -344,15 +344,17 @@ export function toDetail(n: Notice, profile: Profile, seen: Seen = {}): NoticeDe
 }
 
 type Find = (text: string) => string | undefined;
+type Target = { key: string; find: Find };
 
 const exact = (target: string): Find => (text) => (text.includes(target) ? target : undefined);
+const tag = (key: string, text: string) => `[[${key}::${text}]]`;
 
-function markIn(line: string, find: Find) {
+function markIn(line: string, { key, find }: Target) {
   const parts = splitMarks(line);
   for (let i = 0; i < parts.length; i += 2) {
     const hit = find(parts[i]);
     if (!hit) continue;
-    parts[i] = parts[i].replace(hit, `[[${hit}]]`);
+    parts[i] = parts[i].replace(hit, () => tag(key, hit));
     return parts.map((part, j) => (j % 2 ? `[[${part}]]` : part)).join("");
   }
 }
@@ -370,35 +372,36 @@ function dueFind(at: string | null): Find | undefined {
 
 function readingLines(
   body: string | null | undefined,
-  quotes: string[],
-  extras: Find[],
+  quotes: { key: string; text: string }[],
+  extras: Target[],
   summary: string
 ) {
-  if (!body) return quotes.length ? quotes.map((q) => `[[${q}]]`) : [summary];
+  if (!body) return quotes.length ? quotes.map((q) => tag(q.key, q.text)) : [summary];
   const lines = body
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
-  const place = (find: Find) =>
+  const place = (target: Target) =>
     lines.some((line, i) => {
-      const next = markIn(line, find);
+      const next = markIn(line, target);
       if (next) lines[i] = next;
       return !!next;
     });
-  const left = quotes.filter((q) => !place(exact(q)));
+  const left = quotes.filter((q) => !place({ key: q.key, find: exact(q.text) }));
   extras.forEach(place);
-  return [...lines, ...left.map((q) => `[[${q}]]`)];
+  return [...lines, ...left.map((q) => tag(q.key, q.text))];
 }
 
 export function toReading(n: Notice, profile: Profile): Reading | null {
   const detail = toDetail(n, profile);
   if (detail.unreadable || !n.card) return null;
   const { card } = n;
-  const quotes = [
-    ...new Set(card.conditions.flatMap((c) => (c.evidence ? [c.evidence] : []))),
-  ];
   const join = (items: string[]) => items.join(" · ");
   const loose = (field: string) => field === "FREE_TEXT" || field === "SELF_CHOICE";
+  const quotes: { key: string; text: string }[] = [];
+  for (const c of card.conditions)
+    if (c.evidence && !quotes.some((q) => q.text === c.evidence))
+      quotes.push({ key: loose(c.field) ? "자격" : "대상", text: c.evidence });
   const labels = detail.conditions.map((c) => c.label);
   const pick = (wanted: boolean) =>
     labels.filter((_, i) => loose(card.conditions[i].field) === wanted);
@@ -415,18 +418,22 @@ export function toReading(n: Notice, profile: Profile): Reading | null {
   if (card.howToApply) fields.push(["신청", card.howToApply]);
   if (card.contact) fields.push(["문의", card.contact]);
 
-  const extras = [
-    ...new Set(
-      [card.howToApply, card.contact, ...card.documents.map((d) => d.name)].filter(
-        (v): v is string => !!v && v.length >= 4
-      )
-    ),
-  ].map(exact);
+  const extras: Target[] = [];
+  const seen = new Set<string>();
+  const add = (key: string, value?: string | null) => {
+    if (!value || value.length < 4 || seen.has(value)) return;
+    seen.add(value);
+    extras.push({ key, find: exact(value) });
+  };
+  add("신청", card.howToApply);
+  add("문의", card.contact);
+  card.documents.forEach((d) => add("서류", d.name));
   const due = dueFind(n.deadlineAt);
+  if (due) extras.push({ key: "마감", find: due });
   const lines = readingLines(
     n.extraction.bodyPreview,
     quotes,
-    due ? [...extras, due] : extras,
+    extras,
     card.summary || "원문에서 근거 문장을 찾지 못했어요."
   );
 
