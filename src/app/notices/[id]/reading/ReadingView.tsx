@@ -76,7 +76,7 @@ function Body({
           {lines.map((line, i) => {
             const parts = splitMarks(line);
             return (
-              <p key={i} className={parts.length > 1 ? "" : "text-ink-muted"}>
+              <p key={i} className={evidence ? "" : "text-ink-muted"}>
                 {parts.map((part, j) =>
                   j % 2 ? (
                     <span key={j} className="read-hl" style={delay(at(mark++))}>

@@ -75,6 +75,7 @@ export interface Notice {
     status: ExtractionStatus;
     reason: ExtractionReason | null;
     extractedAt: string | null;
+    bodyPreview?: string | null;
   };
   card: Card | null;
   topic?: Topic | null;

@@ -342,11 +342,31 @@ export function toDetail(n: Notice, profile: Profile, seen: Seen = {}): NoticeDe
   };
 }
 
+function readingLines(body: string | null | undefined, quotes: string[], summary: string) {
+  if (!body) return quotes.length ? quotes.map((q) => `[[${q}]]`) : [summary];
+  const left = [...quotes];
+  const lines = body
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      for (const q of [...left]) {
+        if (!line.includes(q)) continue;
+        line = line.replace(q, `[[${q}]]`);
+        left.splice(left.indexOf(q), 1);
+      }
+      return line;
+    });
+  return [...lines, ...left.map((q) => `[[${q}]]`)];
+}
+
 export function toReading(n: Notice, profile: Profile): Reading | null {
   const detail = toDetail(n, profile);
   if (detail.unreadable || !n.card) return null;
   const { card } = n;
-  const quotes = [...new Set(card.conditions.map((c) => c.evidence).filter(Boolean))];
+  const quotes = [
+    ...new Set(card.conditions.flatMap((c) => (c.evidence ? [c.evidence] : []))),
+  ];
   const join = (items: string[]) => items.join(" · ");
   const loose = (field: string) => field === "FREE_TEXT" || field === "SELF_CHOICE";
   const labels = detail.conditions.map((c) => c.label);
@@ -369,9 +389,11 @@ export function toReading(n: Notice, profile: Profile): Reading | null {
     dept: detail.dept,
     posted: detail.posted,
     title: n.title,
-    lines: quotes.length
-      ? quotes.map((q) => `[[${q}]]`)
-      : [card.summary || "원문에서 근거 문장을 찾지 못했어요."],
+    lines: readingLines(
+      n.extraction.bodyPreview,
+      quotes,
+      card.summary || "원문에서 근거 문장을 찾지 못했어요."
+    ),
     evidence: quotes.length,
     fields,
     verdict: detail.planned ? "planned" : detail.info ? "info" : (detail.verdict ?? "eligible"),
