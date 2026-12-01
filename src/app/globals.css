@@ -306,9 +306,6 @@
 .read-reading {
   animation: read-fade 0.48s ease-in 8.4s reverse both;
 }
-.read-done {
-  animation: read-fade 0.48s ease-out 8.88s both;
-}
 .read-verdict {
   animation: read-pop 0.72s ease-out 9.12s both;
 }
@@ -356,7 +353,6 @@
 @media (prefers-reduced-motion: reduce) {
   .read-hl,
   .read-in,
-  .read-done,
   .read-verdict {
     animation: none;
   }
