@@ -92,7 +92,7 @@ function VerdictBadge({
 
 const Simulated = () => (
   <span className="rounded-full bg-surface-200 px-2.5 py-1 text-caption font-semibold text-ink-muted">
-    가상
+    시연용
   </span>
 );
 
@@ -275,7 +275,7 @@ function Readable(n: ReadableDetail & StatusHandler) {
         {n.summary && <p className="mt-3.5 text-body leading-6">{n.summary}</p>}
         {n.simulated && (
           <p className="mt-3.5 text-footnote text-ink-muted">
-            시연을 위해 변경 내역을 가상으로 만든 공지예요.
+            시연을 위해 변경 내역을 만든 공지예요. 실제 공지는 바뀌지 않았어요.
           </p>
         )}
         <div className="mt-3.5 flex items-center gap-1.5 rounded-sm bg-surface-200 px-3 py-2.5 text-footnote text-ink-muted">
