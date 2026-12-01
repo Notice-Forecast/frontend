@@ -17,6 +17,7 @@ import type { Kind } from "./kind";
 import type { Profile } from "./profile";
 import { type Seen, unseenChange } from "./seen";
 import { eulReul } from "./josa";
+import { splitMarks } from "./marks";
 import { safeUrl } from "./safeUrl";
 
 const TOPIC_OF: Record<string, Topic> = {
@@ -342,21 +343,50 @@ export function toDetail(n: Notice, profile: Profile, seen: Seen = {}): NoticeDe
   };
 }
 
-function readingLines(body: string | null | undefined, quotes: string[], summary: string) {
+type Find = (text: string) => string | undefined;
+
+const exact = (target: string): Find => (text) => (text.includes(target) ? target : undefined);
+
+function markIn(line: string, find: Find) {
+  const parts = splitMarks(line);
+  for (let i = 0; i < parts.length; i += 2) {
+    const hit = find(parts[i]);
+    if (!hit) continue;
+    parts[i] = parts[i].replace(hit, `[[${hit}]]`);
+    return parts.map((part, j) => (j % 2 ? `[[${part}]]` : part)).join("");
+  }
+}
+
+const DUE_WORD = /마감|기한|기간|까지|접수/;
+
+function dueFind(at: string | null): Find | undefined {
+  const [, m, d] = at?.match(/^\d{4}-(\d{2})-(\d{2})/) ?? [];
+  if (!m) return;
+  const date = new RegExp(
+    `(?:\\d{4}\\s*[.년/-]\\s*)?0?${+m}\\s*[.월/-]\\s*0?${+d}(?!\\d)\\s*\\.?\\s*일?(?:\\s*\\([월화수목금토일]\\))?`
+  );
+  return (text) => (DUE_WORD.test(text) ? text.match(date)?.[0] : undefined);
+}
+
+function readingLines(
+  body: string | null | undefined,
+  quotes: string[],
+  extras: Find[],
+  summary: string
+) {
   if (!body) return quotes.length ? quotes.map((q) => `[[${q}]]`) : [summary];
-  const left = [...quotes];
   const lines = body
     .split("\n")
     .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      for (const q of [...left]) {
-        if (!line.includes(q)) continue;
-        line = line.replace(q, `[[${q}]]`);
-        left.splice(left.indexOf(q), 1);
-      }
-      return line;
+    .filter(Boolean);
+  const place = (find: Find) =>
+    lines.some((line, i) => {
+      const next = markIn(line, find);
+      if (next) lines[i] = next;
+      return !!next;
     });
+  const left = quotes.filter((q) => !place(exact(q)));
+  extras.forEach(place);
   return [...lines, ...left.map((q) => `[[${q}]]`)];
 }
 
@@ -385,16 +415,27 @@ export function toReading(n: Notice, profile: Profile): Reading | null {
   if (card.howToApply) fields.push(["신청", card.howToApply]);
   if (card.contact) fields.push(["문의", card.contact]);
 
+  const extras = [
+    ...new Set(
+      [card.howToApply, card.contact, ...card.documents.map((d) => d.name)].filter(
+        (v): v is string => !!v && v.length >= 4
+      )
+    ),
+  ].map(exact);
+  const due = dueFind(n.deadlineAt);
+  const lines = readingLines(
+    n.extraction.bodyPreview,
+    quotes,
+    due ? [...extras, due] : extras,
+    card.summary || "원문에서 근거 문장을 찾지 못했어요."
+  );
+
   return {
     dept: detail.dept,
     posted: detail.posted,
     title: n.title,
-    lines: readingLines(
-      n.extraction.bodyPreview,
-      quotes,
-      card.summary || "원문에서 근거 문장을 찾지 못했어요."
-    ),
-    evidence: quotes.length,
+    lines,
+    evidence: lines.join("").split("[[").length - 1,
     fields,
     verdict: detail.planned ? "planned" : detail.info ? "info" : (detail.verdict ?? "eligible"),
     kind: detail.kind,

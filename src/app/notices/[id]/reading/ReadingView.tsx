@@ -102,11 +102,8 @@ function Body({
             <span className="hidden lg:contents">{step(2)}</span>
             행동 카드
           </h2>
-          <span className="relative text-label text-ink-muted">
-            <span className="read-reading absolute right-0 whitespace-nowrap">AI가 읽는 중…</span>
-            <span className="read-done whitespace-nowrap">
-              {evidence ? `근거 ${evidence}문장 연결됨` : "정리 완료"}
-            </span>
+          <span className="read-reading text-label whitespace-nowrap text-ink-muted">
+            AI가 읽는 중…
           </span>
         </div>
         <div className="lg:rounded-[14px] lg:border lg:border-line lg:px-5.5 lg:py-1">
