@@ -14,7 +14,10 @@ export default function ListTabs({
   const pathname = usePathname();
 
   return (
-    <nav aria-label="공지 보기" className="flex gap-6 border-b border-line lg:gap-4.5 lg:border-0">
+    <nav
+      aria-label="공지 보기"
+      className="flex gap-6 border-b border-line lg:max-w-full lg:gap-3.5 lg:overflow-x-auto lg:border-0 lg:[scrollbar-width:none] xl:gap-4.5"
+    >
       {tabs.map(({ href, label, count }, i) => {
         const active = pathname === href;
         return (

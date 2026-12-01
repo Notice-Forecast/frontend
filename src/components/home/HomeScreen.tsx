@@ -46,7 +46,9 @@ function ForecastPreview({ category, range, body, meta, href }: ForecastCard) {
         <Rays size={14} className="flex-none" />
         <span className="line-clamp-1">예보 · {category}</span>
       </p>
-      <p className="text-[44px] leading-12 font-light tracking-[-0.03em] tabular-nums">{range}</p>
+      <p className="text-[44px] leading-12 font-light tracking-[-0.03em] whitespace-nowrap tabular-nums lg:text-[clamp(30px,3.2vw,44px)]">
+        {range}
+      </p>
       <p className="mt-2 text-callout">{body}</p>
       <p className="mt-1.5 text-footnote text-ink-muted">{meta}</p>
     </Link>

@@ -43,11 +43,11 @@ export default function ListHeader() {
 
   return (
     <header
-      className={`px-5 pt-6 lg:flex lg:items-end lg:gap-5.5 lg:border-b lg:border-line lg:px-0 lg:pt-5 lg:pr-6 lg:[grid-area:head] ${
+      className={`px-5 pt-6 lg:flex lg:flex-col lg:items-start lg:gap-1 lg:border-b xl:flex-row xl:items-end xl:gap-5.5 lg:border-line lg:px-0 lg:pt-5 lg:pr-6 lg:[grid-area:head] ${
         pathname.endsWith("/dismissed") ? "" : "lg:border-r"
       }`}
     >
-      <h1 className="mb-3 text-title-1 tracking-[-0.01em] lg:mb-1 lg:text-[28px] lg:leading-9">
+      <h1 className="mb-3 text-title-1 tracking-[-0.01em] lg:mb-0 lg:text-[28px] lg:leading-9 xl:mb-1">
         공지
       </h1>
       <ListTabs
