@@ -101,6 +101,8 @@ function groupChanges(n: Notice, verdict: string | undefined): ChangeGroup[] {
       summary: i === 0 ? (n.changeSummary ?? undefined) : undefined,
       items: list.map((c) => {
         const field = FIELD[c.field] ?? c.field;
+        if (c.field === "CONDITIONS")
+          return { field, text: "바뀐 조건은 아래 조건 충족 여부에서 확인할 수 있어요." };
         if (c.field !== "DOCUMENTS") return { field, before: asDate(c.before), after: asDate(c.after) };
         const before = listOf(c.before);
         const after = listOf(c.after);

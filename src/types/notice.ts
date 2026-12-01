@@ -42,6 +42,7 @@ export interface ChangeItem {
   after?: string;
   added?: string[];
   removed?: string[];
+  text?: string;
 }
 
 export interface ChangeGroup {
