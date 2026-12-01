@@ -3,10 +3,9 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-const WIDE =
-  /^\/(home\/[^/]+|notices(\/hidden|\/dismissed)?|forecast(\/backtest)?|onboarding(\/notify)?|settings(\/profile)?|offline|notices\/\d+\/reading)?$/;
+const NARROW = /^\/(notices|forecast)\/\d+$/;
 
-export const isWideRoute = (path: string) => WIDE.test(path);
+export const isWideRoute = (path: string) => !NARROW.test(path);
 
 export default function AppFrame({ children }: { children: ReactNode }) {
   const wide = isWideRoute(usePathname());
